@@ -10,6 +10,8 @@ Read before changing code. These are project-level instructions distilled from t
 - Three requirement tabs: Blueprints & Formulas, Materials, Planetary Industry. PI has Recommendations and Capacity. PI shopping list collapsed by default but copy remains available. Dividers and tables share axes. Use one status system: Needed, Available, Acquired, To Make (localized); planned output is not inventory.
 - Profile shows main character name/portrait. Account Settings contains connected characters, permissions, industrial and structure settings. Add Character and Sign Out are accessible; guest/manual operation remains available. Keep login technical details out of the user interface.
 
+- Onboarding is independent of profile completion: persist the welcome acknowledgement per browser/origin before showing it; all dismissal paths must suppress future automatic prompts. Returning users and ESI callbacks must not reopen onboarding. Never reset acknowledgement on normal plan changes, refreshes or app settings resets.
+
 ## UX Writing
 Simplify language, not information. Write natural adult Spanish and English at a sixth-to-ninth-grade reading level. Answer what the user needs to know, what to do, what result to expect, and any condition that changes the meaning. Example: “Si produces estos materiales en lugar de comprarlos, podrías ahorrar 559 M ISK. Es una estimación basada en tu plan, no en lo que ya tienes.” Distinguish gross purchase avoidance from net savings, cash from economic profit, estimates from actual receipts. Details go into contextual help or expandable sections; material limitations remain visible. Avoid redundant text and jargon. Use abbreviated copyable quantities in prose. Do not change formulas to simplify wording.
 
