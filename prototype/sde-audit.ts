@@ -27,9 +27,9 @@ for(const r of rows){
   const x=r.activities?.[key];if(!x||!x.products?.length)continue;
   if(x.products.length!==1){skipped++;continue;}
   const p=x.products[0];
-  if(!int(p.typeID)||!int(p.quantity)||!int(x.time))throw Error('Unexpected activity product schema');
+  if(!int(p.typeID)||!int(p.quantity)||!int(x.time))throw Error('Unexpected activity product schema: '+JSON.stringify({bp,key,product:p,time:x.time,activityKeys:Object.keys(x)}));
   const materials=x.materials??[];
-  if(!Array.isArray(materials)||materials.some((m:Record<string,unknown>)=>!int(m.typeID)||!int(m.quantity)))throw Error('Unexpected activity materials schema');
+  if(!Array.isArray(materials)||materials.some((m:Record<string,unknown>)=>!int(m.typeID)||!int(m.quantity)))throw Error('Unexpected activity materials schema: '+JSON.stringify({bp,key,example:materials.find((m:Record<string,unknown>)=>!int(m.typeID)||!int(m.quantity))}));
   const id=[bp,a,p.typeID].join(':');if(all.has(id))throw Error('Duplicate activity key');
   all.set(id,{bp,a,out:p.quantity,m:materials.map((m:{typeID:number;quantity:number})=>[m.typeID,m.quantity]),t:x.time});products.add(p.typeID);
  }
