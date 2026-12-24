@@ -1,0 +1,16 @@
+import {parseISK,exactISK,resolvePrice,copyGesture} from './interactions.ts';
+import assert from 'node:assert/strict';
+const settings = {1:'12.50'}, auto = {1:'10.01'};
+assert.deepEqual(resolvePrice(1,{1:'0'},settings,auto),{source:'manual',value:0n});
+assert.deepEqual(resolvePrice(1,{},settings,auto),{source:'settings',value:1250n});
+assert.deepEqual(resolvePrice(1,{},{},auto),{source:'automatic',value:1001n});
+assert.equal(resolvePrice(2,{},{},auto).value,null);
+assert.equal(exactISK(parseISK('999999999999999999.99')),'999999999999999999.99');
+for(const s of ['-1','1.001','NaN','1e3','']) assert.throws(()=>parseISK(s));
+let copies=0, edits=0;
+const g=copyGesture(()=>copies++,()=>edits++,20);
+g.click(1); g.click(2); g.doubleClick(); await new Promise(r=>setTimeout(r,30));
+assert.equal(copies,0); assert.equal(edits,1);
+g.click(1); await new Promise(r=>setTimeout(r,30)); assert.equal(copies,1);
+g.click(0); assert.equal(copies,2); assert.equal(g.key('F2'),true); assert.equal(edits,2);
+console.log('PASS 16 interaction assertions');
