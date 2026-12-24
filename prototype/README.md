@@ -57,3 +57,11 @@ Additional modules added and exercised locally with fixtures:
 - Total: 93 local deterministic assertions across six test files; latest CI runs the same suite plus browser scenarios. Check the commit-specific run before claiming remote success.
 
 Next work: production-quality shared state and normal React components, complete versioned storage migration and authenticated ESI transport with pagination/retry/cache handling, full catalog and blueprint/fee parity. Preserve the legacy site until release gates pass, including real-account SSO and data checks. No production changes made.
+
+## Integrated React Design/Dashboard/Settings slice — 2026-12-24
+
+Added `app.html` and `app/`: ordinary React components, shared calculation model and CSS. Includes actual item image URLs from the EVE image service (product 4247, blueprint 4315, nine material type IDs); 48px product and 26px row images. Each label is copyable without a duplicate copy icon; missing images use a reserved fallback. This is a development-only UI with one fixture recipe, not a replacement for main.
+
+Runs, ME and TE are compact controls. ME changes material requirements; TE changes base blueprint job duration from the catalog's 900 seconds/run (no skills/structure/rigs, no multi-job scheduling). Design and Dashboard share one ledger, including manual-price overrides, missing inventory state and sales-channel fees. Settings here is a simulation control page, not a real ESI login or station manager. Draft persistence uses a separate development key; unreadable data is preserved, not overwritten.
+
+First integrated compile and Chromium run [51629731089](https://github.com/evi-industrial/evi-industrial.github.io/actions/runs/51629731089) succeeded (three browser scenarios including the two renderer comparisons). CDN images were stubbed to check correct type URLs and layout presence; live CDN availability and subjective visual quality are not yet verified. Follow-up tests add a corrupt-draft preservation scenario and 14 deterministic shared-model assertions; see CI for commit `abae48635001239e84332b02622c17049f83c7f4`. No production deployment, no real ESI access. Remaining: complete production Settings/ESI transport, catalog, facilities/blueprint and job calculation, saved/active plans, PI and ice. 
