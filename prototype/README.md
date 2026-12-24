@@ -36,3 +36,24 @@ node --experimental-strip-types interaction.test.ts
 tsc --strict --target ES2022 --module ES2022 --moduleResolution bundler --rewriteRelativeImportExtensions --outDir web compare.ts engine.ts helium.ts interactions.ts
 ```
 For this legacy comparison spike only, copy compare.html into web/ and supply compatible React/ReactDOM UMD scripts in web/vendor/react.js and react-dom.js; serve locally and open compare.html?renderer=vanilla or ?renderer=react. Do not ship these old libraries. Next: implement and measure the modern React/Vite variant with supported dependencies on a suitable environment; compare equivalent behavior and check real browser/storage/SSO separately. The current HTML loads both test libraries, so it is not appropriate for bundle-size comparison.
+
+## Modern React gate and first Settings/ESI boundaries — 2026-12-24
+
+Verified on GitHub Actions run [51624750003](https://github.com/evi-industrial/evi-industrial.github.io/actions/runs/51624750003), commit `23fa114cb421f09c3623452e96420849e49a466c`. React/ReactDOM 19.3.1, TypeScript 5.9.3, Vite 7.3.8, Playwright 1.66.1. Typecheck, build, 49 engine/interaction/reservation assertions and both Chromium browser scenarios passed. Browser cases exercised actual browser clipboard and localStorage, including reload. No live ESI.
+
+| Metric (single exploratory run) | Native | React |
+|---|---:|---:|
+| Startup | 88 ms | 75 ms |
+| Median interaction (10 updates) | 6 ms | 7 ms |
+| Loaded JS, gzip | 5,576 bytes | 76,123 bytes |
+
+Decision: proceed with React for maintainable staged UI, TypeScript engines independent of renderer, Vite build. These are tiny-prototype timings, not proof of production performance or of React being faster. Modern adapter still reuses the comparison view and synchronous rendering for parity; actual app should use normal React components. Direct dependency versions pinned after this run; a committed transitive lockfile is still pending. Workflow is scoped to the development branch, read-only repository permissions, no deploy step.
+
+Additional modules added and exercised locally with fixtures:
+- `reservations.ts`: ordered project reservation and observed changes across matching station/scope. 13 assertions. Never interpret observed deltas as purchase history.
+- `accounting.ts`: explicit paid lots, outstanding purchases, opportunity value and paid/pending expenses. 13 assertions. Lots are assumed already assigned and reconciled; they never add physical inventory. Actual purchase prices remain fixed. Reject duplicate IDs and impossible allocations. Totals are unavailable when necessary inputs are unknown. Not a full EVE fee engine.
+- `esi-inventory.ts`: 18 assertions. Accept only complete, fresh, internally consistent pages for selected characters and station; reject duplicate asset IDs, incomplete pages and expired caches. Distinguish time observed from oldest data source. Implements loose personal hangar scope only, excludes containers, singleton/blueprint items, corp assets; no network transport or token access. See https://developers.eveonline.com/docs/services/esi/pagination/x-pages/ and https://developers.eveonline.com/docs/services/esi/best-practices/. Transport must provide actual verified headers and scope; do not assume all ESI endpoints expose all headers.
+- `settings.ts`: 13 assertions. Typed defaults (Jita Buy both directions) and read-only preview of legacy station/language/basic plan intent. Original storage untouched; no vault reads, no activation, no guessing unconverted prices, recipes, PI, costs or history. Not a complete migration.
+- Total: 93 local deterministic assertions across six test files; latest CI runs the same suite plus browser scenarios. Check the commit-specific run before claiming remote success.
+
+Next work: production-quality shared state and normal React components, complete versioned storage migration and authenticated ESI transport with pagination/retry/cache handling, full catalog and blueprint/fee parity. Preserve the legacy site until release gates pass, including real-account SSO and data checks. No production changes made.
