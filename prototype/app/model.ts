@@ -3,7 +3,7 @@ import {accountProject} from '../accounting.ts';
 import {helium} from '../helium.ts';
 import {resolvePrice,parseISK} from '../interactions.ts';
 import type {Overrides} from '../interactions.ts';
-import type {Inventory,SaleChannel} from '../engine.ts';
+import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
 export type Draft={runs:number;me:number;te:number;manual:Overrides};
 export const initialDraft:Draft={runs:200,me:10,te:20,manual:{}};
 export const initialStock:Inventory={status:'confirmed',stationId:'demo',quantities:{16274:60000,16273:63000}};
@@ -17,9 +17,9 @@ export function readDraft(storage:Pick<Storage,'getItem'>):Draft {
   const manual:Overrides={};for(const m of helium.materials)if(Object.hasOwn(d.manual,m.id)){parseISK(d.manual[m.id]);manual[m.id]=d.manual[m.id];}
   return {runs:d.runs,me:d.me,te:d.te,manual};
 }
-export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel){
+export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides}){
   if(!Number.isInteger(d.te)||d.te<0||d.te>20)throw RangeError('Invalid TE');
-  const rows=allocate(requirements(helium,d.runs,d.me),inventory,'demo').map(r=>({...r,price:resolvePrice(r.id,d.manual,settingsPrices,automatic)}));
+  const rows=(context?.rows??allocate(requirements(helium,d.runs,d.me),inventory,'demo')).map(r=>({...r,price:resolvePrice(r.id,d.manual,context?.settingsPrices??settingsPrices,automatic)}));
   const prices=Object.fromEntries(rows.filter(r=>r.price.value!==null).map(r=>[r.id,r.price.value!]));
   const units=d.runs*helium.output;
   const sale=saleLedger(BigInt(units)*100000n,channel,337,150,1000000n);
