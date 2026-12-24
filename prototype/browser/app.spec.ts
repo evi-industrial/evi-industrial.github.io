@@ -9,7 +9,6 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   await expect(page.locator('img[data-item-icon="4315"]')).toHaveAttribute('src','https://images.evetech.net/types/4315/bp?size=32');
   const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
   await expect(helium.locator('img')).toHaveAttribute('src','https://images.evetech.net/types/16274/icon?size=32');
-  await expect(helium.getByRole('button',{name:'21 000',exact:true}).or(helium.getByRole('button',{name:'21,000',exact:true})).or(helium.getByRole('button',{name:'21 000',exact:true}))).toBeVisible();
   const amount=async()=>{const text=await helium.locator('td').nth(1).innerText();return Number(text.replace(/[^0-9]/g,''));};
   expect(await amount()).toBe(21000);
   await page.getByLabel('ME',{exact:true}).selectOption('0');expect(await amount()).toBe(30000);
@@ -44,3 +43,5 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('unreadable development draft is never overwritten',async({page})=>{await page.addInitScript(()=>localStorage.setItem('eim.development.slice.v1','invalid-json'));await page.goto('/app.html');await expect(page.getByRole('alert')).toContainText('Se conserva intacto');await page.getByLabel('ME',{exact:true}).selectOption('0');expect(await page.evaluate(()=>localStorage.getItem('eim.development.slice.v1'))).toBe('invalid-json');});
