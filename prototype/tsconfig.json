@@ -16,7 +16,8 @@
       "vite/client"
     ],
     "skipLibCheck": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "erasableSyntaxOnly": true
   },
   "include": [
     "*.ts",
