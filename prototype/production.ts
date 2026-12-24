@@ -43,7 +43,7 @@ export function planProduction(catalog:Catalog,rootId:number,runs:number,buildId
   const count=Math.ceil(totalRuns/config.maxRunsPerJob);if(count>100000||jobs.length+count>100000)throw Error('Too many jobs');
   for(let left=totalRuns;left>0;){
    const n=Math.min(left,config.maxRunsPerJob);left-=n;
-   const baseSeconds=Math.ceil(multiply(r.baseSeconds,n)*(100-config.te)/100);
+   const baseSeconds=Number((BigInt(multiply(r.baseSeconds,n))*BigInt(100-config.te)+99n)/100n);
    jobs.push({productId:id,blueprintId:r.blueprintId,activity:r.activity,runs:n,output:multiply(n,r.output),baseSeconds});
    for(const m of requirements(r,n,config.me))demand.set(m.id,add(demand.get(m.id)??0,m.quantity));
   }
