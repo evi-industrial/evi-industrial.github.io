@@ -1,0 +1,28 @@
+name: Architecture spike (no deployment)
+on:
+  push:
+    branches: ['develop/industry-manager-consolidation']
+    paths: ['prototype/**', '.github/workflows/architecture-spike.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm ls --depth=0
+      - run: npm run typecheck
+      - run: npm run test:engine
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
