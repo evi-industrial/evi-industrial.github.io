@@ -59,8 +59,10 @@ if(process.argv.includes('--candidate')){
   names[record.typeID]={name:record.name.en,published:typeof record.published==='boolean'?record.published:null};
  }
  const missingNames=[...ids].filter(id=>!Object.hasOwn(names,id));
- if(missingNames.length)throw Error('Missing referenced types '+missingNames.slice(0,20).join(','));
- const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants,names,excluded:{multipleOutputs:skipped,zeroDuration}};
+ const quarantined=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].some(id=>!Object.hasOwn(names,id)));
+ const usable=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].every(id=>Object.hasOwn(names,id)));
+ if(!usable.length||!usable.some(r=>r.productId===4247))throw Error('Incomplete type table: baseline product unavailable');
+ const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants:usable,names,quarantine:{missingTypeIds:missingNames,variants:quarantined},excluded:{multipleOutputs:skipped,zeroDuration}};
  writeFileSync('catalog-candidate.json',JSON.stringify(candidate)+'\n',{flag:'wx'});
- console.log(JSON.stringify({candidateVariants:variants.length,referencedTypes:ids.size,publishedProductVariants:variants.filter(r=>names[r.productId].published===true&&names[r.bp].published===true).length,unknownPublication:variants.filter(r=>names[r.productId].published===null||names[r.bp].published===null).length}));
+ console.log(JSON.stringify({candidateVariants:usable.length,quarantinedVariants:quarantined.length,missingTypeIds:missingNames.length,referencedTypes:ids.size,publishedProductVariants:usable.filter(r=>names[r.productId].published===true&&names[r.bp].published===true).length,unknownPublication:usable.filter(r=>names[r.productId].published===null||names[r.bp].published===null).length}));
 }
