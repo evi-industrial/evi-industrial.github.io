@@ -45,3 +45,41 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
 });
 
 test('unreadable development draft is never overwritten',async({page})=>{await page.addInitScript(()=>localStorage.setItem('eim.development.slice.v1','invalid-json'));await page.goto('/app.html');await expect(page.getByRole('alert')).toContainText('Se conserva intacto');await page.getByLabel('ME',{exact:true}).selectOption('0');expect(await page.evaluate(()=>localStorage.getItem('eim.development.slice.v1'))).toBe('invalid-json');});
+
+test('Settings persists and active projects share one station allocation',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
+ const amount=async()=>Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''));
+ await page.getByLabel('Nombre del plan').fill('First');
+ await page.getByRole('button',{name:'Empezar proyecto'}).click();
+ await expect(page.getByRole('button',{name:'First',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();
+ expect(await amount()).toBe(81000);
+ await page.getByLabel('Nombre del plan').fill('Second');
+ await page.getByRole('button',{name:'Guardar plan'}).click();
+ await page.getByRole('button',{name:'Planes',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Second',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByLabel('Estación de inventario (simulada)').selectOption('demo-empty');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ expect(await amount()).toBe(81000);
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByLabel('Estación de inventario (simulada)').selectOption('demo');
+ await page.getByRole('button',{name:'120.00',exact:true}).dblclick();
+ await page.getByRole('textbox',{name:'Precio manual'}).fill('140.00');
+ await page.getByRole('textbox',{name:'Precio manual'}).press('Enter');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await expect(helium.getByRole('button',{name:'140.00',exact:true})).toBeVisible();
+ await helium.getByRole('button',{name:'140.00',exact:true}).dblclick();
+ await page.getByRole('textbox',{name:'Precio manual'}).fill('0');
+ await page.getByRole('textbox',{name:'Precio manual'}).press('Enter');
+ await page.reload();
+ await expect(helium.getByRole('button',{name:'0.00',exact:true})).toBeVisible();
+ await helium.getByRole('button',{name:'Restaurar',exact:true}).click();
+ await expect(helium.getByRole('button',{name:'140.00',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Planes',exact:true}).click();
+ await expect(page.getByRole('button',{name:'First',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Second',exact:true})).toBeVisible();
+});
