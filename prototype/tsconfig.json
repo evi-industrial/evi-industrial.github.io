@@ -15,10 +15,13 @@
       "node",
       "vite/client"
     ],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "jsx": "react-jsx"
   },
   "include": [
     "*.ts",
-    "browser/*.ts"
+    "browser/*.ts",
+    "app/**/*.ts",
+    "app/**/*.tsx"
   ]
 }
