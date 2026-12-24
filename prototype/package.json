@@ -3,22 +3,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:engine": "node --experimental-strip-types engine.test.ts && node --experimental-strip-types interaction.test.ts && node --experimental-strip-types reservations.test.ts && node --experimental-strip-types accounting.test.ts",
+    "test:engine": "node --experimental-strip-types engine.test.ts && node --experimental-strip-types interaction.test.ts && node --experimental-strip-types reservations.test.ts && node --experimental-strip-types accounting.test.ts && node --experimental-strip-types esi-inventory.test.ts && node --experimental-strip-types settings.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "vite build",
     "preview": "vite preview",
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@types/node": "^22.0.0",
-    "@playwright/test": "^1.55.0",
-    "typescript": "^5.8.3",
-    "vite": "^7.0.0"
+    "@playwright/test": "1.66.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
   }
 }
