@@ -1,5 +1,5 @@
 // Read-only current CCP blueprint audit. Does not overwrite the extracted baseline.
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 const origin='https://sde.evetech.net';
 const latest=origin+'/tranquility/latest/';
 const legacy=JSON.parse(readFileSync(new URL('./catalog/recipes.json',import.meta.url),'utf8')) as Record<string,{bp:number;a:string;out:number;m:number[][];t:number}>;
@@ -42,3 +42,25 @@ for(const [id,r] of Object.entries(legacy)){const current=all.get([r.bp,r.a,id].
 const newlySeen=[...products].filter(id=>!Object.hasOwn(legacy,id));
 const fuel=all.get('4315:m:4247'),rifter=all.get('691:m:587');
 console.log(JSON.stringify({release:release.pathname,reportedRelease:manifest.release??null,build:manifest.build??manifest.buildNumber??null,tableVersion:table.version??null,blueprints:rows.length,singleOutputActivities:all.size,skippedMultipleOutputs:skipped,skippedZeroDuration:zeroDuration,legacyRecipes:Object.keys(legacy).length,unchanged,changed:changed.length,missing:missing.length,productIdsNotInLegacy:newlySeen.length,changedExamples:changed.slice(0,20),missingExamples:missing.slice(0,20),fuelMatches:!!fuel&&normalized(fuel)===normalized(legacy['4247']),rifterMatches:!!rifter&&normalized(rifter)===normalized(legacy['587'])}));
+
+if(process.argv.includes('--candidate')){
+ const typesTable=manifest.tables?.types??(Array.isArray(manifest.tables)?manifest.tables.find((x:Record<string,unknown>)=>x.name==='types'||x.table==='types'):undefined);
+ if(typeof typesTable?.jsonl?.url!=='string')throw Error('Type JSONL link absent');
+ const typesUrl=new URL(typesTable.jsonl.url,release);
+ if(typesUrl.origin!==origin||!typesUrl.pathname.startsWith(release.pathname)||!typesUrl.pathname.endsWith('/types.jsonl'))throw Error('Unpinned type table');
+ const typeResponse=await fetch(typesUrl,{redirect:'follow',credentials:'omit',signal:AbortSignal.timeout(90000)});
+ if(!typeResponse.ok||new URL(typeResponse.url).protocol!=='https:')throw Error('Invalid type table response');
+ const types=(await typeResponse.text()).trim().split(/\r?\n/).map(line=>JSON.parse(line));
+ const ids=new Set<number>();const variants=[...all.entries()].map(([key,r])=>{const productId=Number(key.split(':')[2]);ids.add(productId);ids.add(r.bp);for(const [id] of r.m)ids.add(id);return {productId,...r};});
+ const names:Record<number,{name:string;published:boolean|null}>={};
+ for(const record of types){
+  if(!ids.has(record.typeID))continue;
+  if(Object.hasOwn(names,record.typeID)||typeof record.name?.en!=='string'||!record.name.en)throw Error('Invalid referenced type '+record.typeID);
+  names[record.typeID]={name:record.name.en,published:typeof record.published==='boolean'?record.published:null};
+ }
+ const missingNames=[...ids].filter(id=>!Object.hasOwn(names,id));
+ if(missingNames.length)throw Error('Missing referenced types '+missingNames.slice(0,20).join(','));
+ const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants,names,excluded:{multipleOutputs:skipped,zeroDuration}};
+ writeFileSync('catalog-candidate.json',JSON.stringify(candidate)+'\n',{flag:'wx'});
+ console.log(JSON.stringify({candidateVariants:variants.length,referencedTypes:ids.size,publishedProductVariants:variants.filter(r=>names[r.productId].published===true&&names[r.bp].published===true).length,unknownPublication:variants.filter(r=>names[r.productId].published===null||names[r.bp].published===null).length}));
+}
