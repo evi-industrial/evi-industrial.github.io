@@ -1,0 +1,20 @@
+name: Current CCP data audit (read only)
+on:
+  push:
+    branches: ['develop/industry-manager-consolidation']
+    paths: ['prototype/sde-audit.ts', '.github/workflows/sde-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --experimental-strip-types prototype/sde-audit.ts
