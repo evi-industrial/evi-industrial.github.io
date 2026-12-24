@@ -13,7 +13,7 @@ export const storageKey='eim.development.slice.v1';
 export function readDraft(storage:Pick<Storage,'getItem'>):Draft {
   const raw=storage.getItem(storageKey);if(raw===null)return initialDraft;
   const d=JSON.parse(raw) as Draft;
-  if(!Number.isSafeInteger(d.runs)||d.runs<1||d.runs>100000||!Number.isInteger(d.me)||d.me<0||d.me>10||!Number.isInteger(d.te)||d.te<0||d.te>20||!d.manual||typeof d.manual!=='object'||Array.isArray(d.manual))throw Error('Invalid draft');
+  if(!Number.isSafeInteger(d.runs)||d.runs<1||d.runs>100000||!Number.isInteger(d.me)||d.me<0||d.me>10||!Number.isInteger(d.te)||d.te<0||d.te>20||d.te%2!==0||!d.manual||typeof d.manual!=='object'||Array.isArray(d.manual))throw Error('Invalid draft');
   const manual:Overrides={};for(const m of helium.materials)if(Object.hasOwn(d.manual,m.id)){parseISK(d.manual[m.id]);manual[m.id]=d.manual[m.id];}
   return {runs:d.runs,me:d.me,te:d.te,manual};
 }
