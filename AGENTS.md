@@ -12,6 +12,8 @@ Read before changing code. These are project-level instructions distilled from t
 
 - Onboarding is independent of profile completion: persist the welcome acknowledgement per browser/origin before showing it; all dismissal paths must suppress future automatic prompts. Returning users and ESI callbacks must not reopen onboarding. Never reset acknowledgement on normal plan changes, refreshes or app settings resets.
 
+- Automation first: use the information already authorized by ESI to populate every dependent field and recalculate automatically. Prioritize station discovery and stock on startup and sign-in; honor ESI caches and avoid mandatory refresh/apply buttons. Station selection must filter quantities, never merge or overwrite the manual stock. Save facility choices per activity, use the correct system index, retain explicit user overrides, and flag unavailable taxes, rigs, services or yields rather than inventing values. Do not silently reauthorize or assume corporation access.
+
 ## UX Writing
 Simplify language, not information. Write natural adult Spanish and English at a sixth-to-ninth-grade reading level. Answer what the user needs to know, what to do, what result to expect, and any condition that changes the meaning. Example: “Si produces estos materiales en lugar de comprarlos, podrías ahorrar 559 M ISK. Es una estimación basada en tu plan, no en lo que ya tienes.” Distinguish gross purchase avoidance from net savings, cash from economic profit, estimates from actual receipts. Details go into contextual help or expandable sections; material limitations remain visible. Avoid redundant text and jargon. Use abbreviated copyable quantities in prose. Do not change formulas to simplify wording.
 
