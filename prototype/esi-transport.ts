@@ -5,12 +5,18 @@ export type AccessProvider=(characterId:string,renew:boolean)=>Promise<string>;
 const ESI='https://esi.evetech.net';
 const validId=(s:string)=>/^[1-9]\d*$/.test(s)&&Number.isSafeInteger(Number(s));
 export class EsiFailure extends Error {
-  constructor(public kind:'auth'|'rate'|'network'|'response'|'revision'|'cancelled',public retryAt?:number){super('ESI '+kind);this.name='EsiFailure';}
+  readonly kind:'auth'|'rate'|'network'|'response'|'revision'|'cancelled';
+  readonly retryAt?:number;
+  constructor(kind:EsiFailure['kind'],retryAt?:number){super('ESI '+kind);this.name='EsiFailure';this.kind=kind;this.retryAt=retryAt;}
 }
 // Transport only. Tokens remain in the authorization provider; do not persist or log them here.
 export class EsiAssets {
   private blockedUntil=0;
-  constructor(private readonly access:AccessProvider,private readonly fetcher:Fetcher=fetch,private readonly clock=Date.now,private readonly compatibilityDate='2026-12-23'){}
+  private readonly access:AccessProvider;
+  private readonly fetcher:Fetcher;
+  private readonly clock:()=>number;
+  private readonly compatibilityDate:string;
+  constructor(access:AccessProvider,fetcher:Fetcher=fetch,clock=Date.now,compatibilityDate='2026-12-23'){this.access=access;this.fetcher=fetcher;this.clock=clock;this.compatibilityDate=compatibilityDate;}
   private async getPage(id:string,page:number,signal?:AbortSignal):Promise<AssetPage>{
     if(signal?.aborted)throw new EsiFailure('cancelled');
     if(this.clock()<this.blockedUntil)throw new EsiFailure('rate',this.blockedUntil);
