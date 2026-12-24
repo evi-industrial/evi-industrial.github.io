@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {SsoClient,validateAccess,ssoPendingKey} from './sso.ts';
+const clock=()=>Date.parse('2026-12-24T10:00:00Z'),client='test-client',redirect='https://example.test/';
+const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'key1',alg:'RS256'};
+const enc=new TextEncoder(),b64=(x:Uint8Array)=>Buffer.from(x).toString('base64url');
+const claims={iss:'https://login.eveonline.com/',aud:[client,'EVE Online'],sub:'CHARACTER:EVE:123',name:'Test Pilot',scp:['esi-assets.read_assets.v1'],exp:clock()/1000+600};
+const sign=async(c:unknown)=>{const raw=b64(enc.encode(JSON.stringify({alg:'RS256',kid:'key1'})))+'.'+b64(enc.encode(JSON.stringify(c)));return raw+'.'+b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,enc.encode(raw))));};
+const token=await sign(claims);
+assert.equal((await validateAccess(token,client,[jwk],clock())).id,'123');
+await assert.rejects(validateAccess(token,'other',[jwk],clock()));
+await assert.rejects(validateAccess(await sign({...claims,exp:clock()/1000}),client,[jwk],clock()));
+await assert.rejects(validateAccess(await sign({...claims,iss:'https://evil.test/'}),client,[jwk],clock()));
+await assert.rejects(validateAccess(token,client,[],clock()));
+const tampered=token.split('.');tampered[1]=b64(enc.encode(JSON.stringify({...claims,sub:'CHARACTER:EVE:999'})));await assert.rejects(validateAccess(tampered.join('.'),client,[jwk],clock()));
+const mem=new Map<string,string>(),storage={getItem:(k:string)=>mem.get(k)??null,setItem:(k:string,v:string)=>{mem.set(k,v);},removeItem:(k:string)=>{mem.delete(k);}};
+let exchange=0,body:URLSearchParams|undefined,tokenResponse=token;
+const sso=new SsoClient(client,redirect,async(u,init)=>{
+ const url=new URL(String(u));assert.equal(url.origin,'https://login.eveonline.com');assert.equal(init?.redirect,'error');
+ if(url.pathname.includes('.well-known'))return Response.json({authorization_endpoint:'https://login.eveonline.com/v2/oauth/authorize',token_endpoint:'https://login.eveonline.com/v2/oauth/token',jwks_uri:'https://login.eveonline.com/jwks'});
+ if(url.pathname.endsWith('/token')){exchange++;body=init?.body as URLSearchParams;return Response.json({access_token:tokenResponse,refresh_token:'fixture-refresh'});}
+ return Response.json({keys:[jwk]});
+},clock);
+await assert.rejects(sso.begin('https://wrong.test/',claims.scp,storage));
+const auth=new URL(await sso.begin(redirect,claims.scp,storage));
+assert.equal(auth.searchParams.get('code_challenge_method'),'S256');
+assert.equal(auth.searchParams.has('code_verifier'),false);
+const pending=JSON.parse(mem.get(ssoPendingKey)!);assert.equal(auth.searchParams.get('code_challenge'),b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(pending.verifier)))));
+await assert.rejects(sso.finish(redirect+'?code=x&state=wrong',storage));assert.equal(mem.has(ssoPendingKey),false);assert.equal(exchange,0);
+const good=new URL(await sso.begin(redirect,claims.scp,storage));
+const callback=redirect+'?code=fixture&state='+good.searchParams.get('state');
+const session=await sso.finish(callback,storage);assert.equal(session.id,'123');assert.equal(body?.get('client_id'),client);assert.equal(body?.has('client_secret'),false);
+await assert.rejects(sso.finish(callback,storage));assert.equal(exchange,1);
+assert.equal((await sso.renew(session)).refresh,'fixture-refresh');
+tokenResponse=await sign({...claims,sub:'CHARACTER:EVE:999'});await assert.rejects(sso.renew(session));
+const malicious=new SsoClient(client,redirect,async()=>Response.json({authorization_endpoint:'https://evil.test',token_endpoint:'https://evil.test',jwks_uri:'https://evil.test'}),clock);
+await assert.rejects(malicious.begin(redirect,claims.scp,storage));
+console.log('PASS SSO PKCE, JWT signature, callback and refresh checks');
