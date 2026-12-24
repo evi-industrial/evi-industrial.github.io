@@ -12,7 +12,9 @@ const table=manifest.tables?.blueprints??(Array.isArray(manifest.tables)?manifes
 const path=table?.jsonl?.url;if(typeof path!=='string')throw Error('Blueprint JSONL link absent');
 const url=new URL(path,release);
 if(url.origin!==origin||!url.pathname.startsWith(release.pathname)||!url.pathname.endsWith('/blueprints.jsonl'))throw Error('Unpinned blueprint table');
-const data=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(90000)});
+// This is public static data, not an authenticated ESI request. CCP may redirect its pinned table to a CDN.
+const data=await fetch(url,{redirect:'follow',credentials:'omit',signal:AbortSignal.timeout(90000)});
+if(new URL(data.url).protocol!=='https:')throw Error('Insecure table response');
 if(!data.ok)throw Error('Blueprint table HTTP '+data.status);
 const rows=(await data.text()).trim().split(/\r?\n/).map(line=>JSON.parse(line));
 type Recipe={bp:number;a:string;out:number;m:number[][];t:number};
