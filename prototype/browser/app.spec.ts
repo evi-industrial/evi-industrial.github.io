@@ -299,14 +299,17 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
  const f=page.locator('.finance-editor');
- await f.getByLabel('Coste total contrato privado',{exact:true}).fill('1234');
+ const feeInput=f.getByLabel('Coste total contrato privado',{exact:true});await feeInput.fill('1234');await expect(feeInput).toHaveValue('1,234');
  await f.getByLabel('Método de compra',{exact:true}).selectOption('buy-order');
  await f.getByLabel('Transporte previsto por plan',{exact:true}).fill('500');
  await f.getByRole('button',{name:'Aplicar finanzas',exact:true}).click();
+ await expect(feeInput).toHaveValue('1,234.00');
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('eim.development.slice.v1')!).settings.finance?.privateContractFee)).toBe('1234');
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(page.locator('.ledger')).toContainText('Comisión orden de compra');
  await expect(page.locator('.ledger')).toContainText('Transporte');
  await expect(page.locator('.ledger')).not.toContainText('Impuesto de venta');
+ await expect(page.locator('.ledger'),await page.locator('.ledger').innerText()).toContainText('1,234.00 ISK');
  await expect(page.locator('.ledger').getByRole('button',{name:'1,234.00 ISK',exact:true})).toBeVisible();
  await page.reload();await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
