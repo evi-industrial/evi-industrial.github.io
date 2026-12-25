@@ -10,13 +10,15 @@ export function validateBlueprint(value:unknown,recipe:IndustrialRecipe):Bluepri
  if(b.unitPrice!==undefined){if(typeof b.unitPrice!=='string')throw Error('Invalid price');parseISK(b.unitPrice);}
  return {kind:b.kind,source:b.source,...(b.kind==='bpc'?{copyRuns:b.copyRuns}:{}),...(b.source==='purchase'&&b.unitPrice!==undefined?{unitPrice:b.unitPrice}:{})};
 }
-export function blueprintPlan(recipe:IndustrialRecipe,runs:number,intent?:BlueprintIntent){
+export function blueprintPlan(recipe:IndustrialRecipe,runs:number,intent?:BlueprintIntent,reserved=0){
  if(!intent)return null;
  const b=validateBlueprint(intent,recipe);
  if(!Number.isSafeInteger(runs)||runs<1)throw Error('Invalid runs');
  const count=b.kind==='bpc'?Math.ceil(runs/b.copyRuns!):1;
- const expense=b.source==='provided'?0n:b.unitPrice===undefined?null:BigInt(count)*parseISK(b.unitPrice);
- return {intent:b,count,expense,acquisition:b.source==='purchase'?'planned' as const:'declared' as const};
+ if(!Number.isSafeInteger(reserved)||reserved<0||reserved>count)throw Error('Invalid reservation');
+ const remaining=count-reserved;
+ const expense=b.source==='provided'||remaining===0?0n:b.unitPrice===undefined?null:BigInt(remaining)*parseISK(b.unitPrice);
+ return {intent:b,count,remaining,reserved,expense,acquisition:b.source==='purchase'?'planned' as const:'declared' as const};
 }
 export function blueprintRunChunks(runs:number,limit:number,copyRuns?:number):number[]{
  if(!Number.isSafeInteger(runs)||runs<1||!Number.isSafeInteger(limit)||limit<1||(copyRuns!==undefined&&(!Number.isSafeInteger(copyRuns)||copyRuns<1)))throw Error('Invalid runs');
