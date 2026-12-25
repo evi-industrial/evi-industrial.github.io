@@ -216,3 +216,5 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 @media(max-width:900px){.ice-pane:not([hidden]){grid-template-columns:minmax(0,1fr)}}
 
 .profit-missing .profit-fix{font:inherit;color:var(--accent);background:transparent;border:0;padding:0 4px;cursor:pointer}.profit-missing .profit-fix:hover{color:#f2f2f2}
+
+.stock-toolbar{display:flex;align-items:center;gap:12px;margin:12px 0}.stock-toolbar input{max-width:360px;min-width:0;flex:1}.stock-panel .material-block table{width:100%;table-layout:auto}.stock-panel .material-block td,.stock-panel .material-block th{text-align:left}.stock-panel .material-block :is(td,th):not(:first-child){text-align:right;white-space:nowrap}.stock-panel .material-block .item{white-space:normal}.stock-pagination{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px}.stock-empty{padding:12px;margin:0}

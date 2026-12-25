@@ -39,3 +39,6 @@ const swapped=movePriority(shared,'second',-1);
 assert.equal(draftScenario(swapped,initialStock).selected.rows.find(r=>r.id===16274)?.available,0);
 assert.equal(draftScenario(setProjectActive(shared,'second',false),initialStock).selected.rows.find(r=>r.id===16274)?.available,40500);
 assert.equal(draftScenario(shared,{...initialStock,stationId:'wrong'}).selected.rows.find(r=>r.id===16274)?.available,null);
+
+import {stockRows} from './stock-view.ts';
+const stockFixture={stationId:'A',status:'confirmed' as const,quantities:{1:100,2:50}};const stockNames=new Map([[1,'A'],[2,'B']]);const stockPlans=[{rows:[{id:1,name:'A',quantity:70,available:60,remaining:10}]},{rows:[{id:1,name:'A',quantity:20,available:20,remaining:0}]}];assert.deepEqual(stockRows(stockFixture,stockPlans,stockNames)?.map(r=>[r.id,r.quantity,r.reserved,r.free]),[[1,100,80,20],[2,50,0,50]]);assert.equal(stockRows({...stockFixture,status:'unknown'},stockPlans,stockNames),null);assert.equal(stockRows(stockFixture,[{rows:[{id:1,name:'A',quantity:70,available:null,remaining:null}]}],stockNames)?.[0].free,null);
