@@ -99,3 +99,5 @@ ESI is optional. Bind injected default browser fetch to globalThis; a Node-only 
 
 ## Conditional acquisition routes
 - Reactions appear only for a reaction recipe or actual reaction inputs/jobs. Invention appears only for blueprints with a published pinned-SDE invention route. Classify reaction products by dependency and lunar/datacore materials by SDE groups. Forecasts are separate alternatives: recursively aggregate uniquely identified reaction chains, leave ambiguous formulas as purchases, and show invention base probability with explicitly editable runs/copy and success assumptions. Never count expected invention successes as guaranteed or treat forecast inputs as confirmed inventory. Direct all-purchases copy includes canonical missing materials and originals; each alternative route has its own copy action to prevent double purchasing. Verify pinned source and exact engine math.
+
+- General export separates direct shopping from a full-plan report. Clearly label alternative routes; omit stale forecasts using a fingerprint of the current recipe, inventory, prices, language and settings.

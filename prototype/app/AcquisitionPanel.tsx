@@ -14,8 +14,8 @@ import {exactISK,parseISK,resolvePrice} from '../interactions.ts';
 import type {Overrides} from '../interactions.ts';
 import {Item,Value,NumberField} from './components.tsx';
 type T=(es:string,en:string)=>string;
-type Props={mode:'pi'|'ice';active:boolean;projectPending:bigint|null;strategyIntent?:'best'|'easy';applied:boolean;onStrategy:(strategy:'best'|'easy')=>void;onInvalidate:()=>void;onApply:(savings:bigint,expiresAt:number)=>void;catalog:CurrentCatalog;rows:readonly (Requirement&{price:{value:bigint|null}})[];settings:DemoSettings;onIceYield:(v:number)=>void;market:JitaMarket;manual:Overrides;settingsPrices:Overrides;copy:(s:string)=>void;t:T};
-export function AcquisitionPanel({mode,active,projectPending,strategyIntent,applied,onStrategy,onInvalidate,onApply,catalog,rows,settings,onIceYield,market,manual,settingsPrices,copy,t}:Props){
+type Props={mode:'pi'|'ice';active:boolean;projectPending:bigint|null;strategyIntent?:'best'|'easy';applied:boolean;onStrategy:(strategy:'best'|'easy')=>void;onInvalidate:()=>void;onApply:(savings:bigint,expiresAt:number)=>void;catalog:CurrentCatalog;rows:readonly (Requirement&{price:{value:bigint|null}})[];settings:DemoSettings;onIceYield:(v:number)=>void;onReport:(s:string)=>void;market:JitaMarket;manual:Overrides;settingsPrices:Overrides;copy:(s:string)=>void;t:T};
+export function AcquisitionPanel({mode,active,projectPending,strategyIntent,applied,onStrategy,onInvalidate,onApply,catalog,rows,settings,onIceYield,onReport,market,manual,settingsPrices,copy,t}:Props){
  const [iceYieldText,setIceYieldText]=useState('');
  const a=catalog.acquisition;
  const open=active?mode:null;
@@ -33,7 +33,11 @@ export function AcquisitionPanel({mode,active,projectPending,strategyIntent,appl
  const piKey=JSON.stringify({need:pi?[...pi]:null,prices:[...inputPrices].map(([id,p])=>[id,String(p)]),profiles:settings.piProfiles??[],schedule:settings.piSchedule??defaultPISchedule,options:settings.piOptions??defaultPIOptions,finance:settings.finance??financeDefaults});
  const piPlan=useMemo(()=>{if(open!=='pi'||!a||!pi||!requested)return null;try{const finance=settings.finance??financeDefaults;return optimizePI(pi,a.pi,settings.piProfiles??[],settings.piSchedule??defaultPISchedule,settings.piOptions??defaultPIOptions,inputPrices,{brokerBps:finance.purchaseChannel==='buy-order'?finance.purchaseBrokerBps:0,logistics:settings.piOptions?.logistics===undefined?null:parseISK(settings.piOptions.logistics)});}catch{return null;}},[open,a,piKey,requested]);
  const iceKey=JSON.stringify(ice?[...ice]:null);
- const icePlan=useMemo(()=>{if(open!=='ice'||!a||!ice||settings.iceYieldPpm===undefined)return null;try{return planIce(ice,a.ice,settings.iceYieldPpm,settings.iceRich??true,settings.iceRare??false);}catch{return null;}},[open,a,iceKey,settings.iceYieldPpm,settings.iceRich,settings.iceRare]);
+ const icePlan=useMemo(()=>{if(mode!=='ice'||!a||!ice||settings.iceYieldPpm===undefined)return null;try{return planIce(ice,a.ice,settings.iceYieldPpm,settings.iceRich??true,settings.iceRare??false);}catch{return null;}},[mode,a,iceKey,settings.iceYieldPpm,settings.iceRich,settings.iceRare]);
+ const reportItem=(id:number,q:number)=>(catalog.names.get(id)??String(id))+' '+q;
+ const reportSelection=piPlan?.[strategy];
+ const report=mode==='ice'?(icePlan?[t('Bloques a minar','Blocks to mine'),...icePlan.blocks.map(b=>reportItem(b.id,b.quantity)),t('Rendimiento previsto','Forecast yield'),...icePlan.coverage.map(r=>reportItem(r.id,r.output))].join('\n'):t('Configura la eficiencia o confirma el inventario.','Set refining yield or confirm inventory.')):!piRelevant?t('No requiere PI.','No PI required.'):reportSelection?[t('Producción prevista','Forecast production'),...reportSelection.jobs.map(j=>reportItem(j.id,j.output)),t('Compras del plan PI','PI plan purchases'),...[...reportSelection.buy].map(([id,q])=>reportItem(id,q))].join('\n'):t('Sin previsión PI calculada.','No PI forecast calculated.');
+ useEffect(()=>{if(mode==='ice'||open==='pi')onReport(report);},[mode,open,report,onReport]);
  if(!a||(!piRelevant&&!iceRelevant))return null;
  const num=(n:number)=><Value raw={String(n)} display={n.toLocaleString('en-US')} copy={copy}/>;
  const money=(n:bigint|null)=>n===null?'—':<Value raw={exactISK(n)} display={exactISK(n)+' ISK'} copy={copy}/>;
