@@ -20,10 +20,10 @@ import type {MarketQuote,Reference} from '../market.ts';
 import {resolvePrice,parseISK} from '../interactions.ts';
 import type {Overrides} from '../interactions.ts';
 import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
-export type Draft={runs:number;me:number;te:number;manual:Overrides;recipeKey?:string;salePrice?:string;installation?:string;blueprint?:BlueprintIntent;components?:string[];componentBlueprintCost?:string;purchases?:Purchase[]};
+export type Draft={runs:number;me:number;te:number;manual:Overrides;recipeKey?:string;salePrice?:string;installation?:string;blueprint?:BlueprintIntent;components?:string[];componentBlueprintCost?:string;purchases?:Purchase[];piStrategy?:'best'|'easy'};
 const fallback:IndustrialRecipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
 export function recipeFor(d:Draft,c?:CurrentCatalog):IndustrialRecipe{const key=d.recipeKey??defaultRecipeKey;const r=c?.recipes.get(key)??(!c&&key===defaultRecipeKey?fallback:undefined);if(!r)throw Error('Recipe unavailable: '+key);return r;}
-export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},salePrice:undefined,installation:undefined,blueprint:undefined,components:undefined,componentBlueprintCost:undefined,purchases:undefined};}
+export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},salePrice:undefined,installation:undefined,blueprint:undefined,components:undefined,componentBlueprintCost:undefined,purchases:undefined,piStrategy:undefined};}
 export function demandFor(d:Draft,c?:CurrentCatalog,p?:Profile){const r=recipeFor(d,c);return p||d.blueprint?.kind==='bpc'?plannedJobs(r,d.runs,d.me,d.te,p,d.blueprint?.copyRuns).materials:requirements(r,d.runs,r.activity==='reaction'?0:d.me);}
 export const initialDraft:Draft={runs:200,me:10,te:20,manual:{}};
 export const initialStock:Inventory={status:'confirmed',stationId:'demo',quantities:{16274:60000,16273:63000}};
@@ -41,10 +41,11 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   const blueprint=d.blueprint===undefined?undefined:validateBlueprint(d.blueprint,recipe);
   const components=d.components===undefined?undefined:catalog?validateComponents(catalog,recipe,d.components):d.components.length===0?[]:(()=>{throw Error('Component catalog missing');})();
   if(d.componentBlueprintCost!==undefined)parseISK(d.componentBlueprintCost);
+  if(d.piStrategy!==undefined&&d.piStrategy!=='best'&&d.piStrategy!=='easy')throw Error('Invalid PI strategy');
   const purchases=d.purchases===undefined?undefined:validatePurchases(d.purchases);
   const allowed=components?.length&&catalog?componentInputs(catalog,recipe,components):recipe.materials.map(m=>m.id);
   const manual:Overrides={};for(const id of allowed)if(Object.hasOwn(d.manual,id)){parseISK(d.manual[id]);manual[id]=d.manual[id];}
-  return {runs:d.runs,me:d.me,te:d.te,manual,...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(blueprint===undefined?{}:{blueprint}),...(components===undefined?{}:{components}),...(d.componentBlueprintCost===undefined?{}:{componentBlueprintCost:d.componentBlueprintCost}),...(purchases===undefined?{}:{purchases})};
+  return {runs:d.runs,me:d.me,te:d.te,manual,...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(blueprint===undefined?{}:{blueprint}),...(components===undefined?{}:{components}),...(d.componentBlueprintCost===undefined?{}:{componentBlueprintCost:d.componentBlueprintCost}),...(purchases===undefined?{}:{purchases}),...(d.piStrategy===undefined?{}:{piStrategy:d.piStrategy})};
 }
 export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;reservedBlueprints?:number;componentPlan?:ProductionPlan;finance?:FinanceSettings;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number}}){
   if(!Number.isInteger(d.te)||d.te<0||d.te>20)throw RangeError('Invalid TE');
