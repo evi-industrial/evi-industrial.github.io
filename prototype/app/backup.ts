@@ -2,7 +2,7 @@ import {initialDraft} from './model.ts';
 import {defaults,readWorkspace,workspaceKey} from './workspace.ts';
 import type {Workspace} from './workspace.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
-const keys=['language','channel','stationId','inventoryConfirmed','prices','marketMode','livePrices','buyReference','sellReference','industryProfiles','piProfiles','piSchedule','iceYieldPpm','iceRich','iceRare','finance','manualStations','esiSelection','guestStationId','productionPilot','productionStation','piCommitted'] as const;
+const keys=['language','channel','stationId','inventoryConfirmed','prices','marketMode','livePrices','buyReference','sellReference','industryProfiles','piProfiles','piSchedule','piOptions','iceYieldPpm','iceRich','iceRare','finance','manualStations','esiSelection','guestStationId','productionPilot','productionStation','piCommitted'] as const;
 function clean(w:Workspace,c?:CurrentCatalog):Workspace{
  const v=readWorkspace({getItem:k=>k===workspaceKey?JSON.stringify(w):null},c);
  const settings=Object.fromEntries(keys.filter(k=>v.settings[k]!==undefined).map(k=>[k,v.settings[k]])) as Workspace['settings'];
