@@ -1,4 +1,4 @@
-name: Integrate verified site candidate (no deployment)
+name: Integrate verified alternate-path authorization
 on:
   push:
     branches: ['develop/industry-manager-consolidation']
@@ -9,36 +9,49 @@ permissions:
 jobs:
   integrate:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: integration/site-next
+          ref: integration/next-auth
+      - name: Require successful pinned verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run watch 51712415262 --exit-status --interval 5
       - uses: actions/download-artifact@v4
         with:
           name: eim-review-candidate
-          run-id: 51707961287
+          run-id: 51712415262
           github-token: ${{ github.token }}
           path: /tmp/eim-candidate
-      - name: Verify and integrate the pinned candidate
+      - name: Validate, integrate and preserve the old entry
         shell: bash
         run: |
           set -euo pipefail
           test "$(git hash-object index.html)" = 5ef79203af835bbf007493fee4b0d0f55ddd7349
-          test ! -e next
+          git fetch --no-tags origin 0b675485231cc8954933632f909fbbf3057a446e
+          git show 0b675485231cc8954933632f909fbbf3057a446e:prototype/public/oauth-bridge.js >/tmp/oauth-bridge.js
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import {createHash} from 'node:crypto';
           import path from 'node:path';
           const root='/tmp/eim-candidate',m=JSON.parse(fs.readFileSync(root+'/manifest.json','utf8'));
-          if(m.commit!=='be84e765ca8bb3ba6b75db769253b2987a464401'||m.format!=='eim-development-candidate')throw Error('Unverified candidate');
+          if(m.commit!=='0b675485231cc8954933632f909fbbf3057a446e'||m.format!=='eim-development-candidate')throw Error('Unverified candidate');
           for(const f of m.files){if(!f.path.startsWith('site/')||f.path.includes('..'))throw Error('Invalid path');const b=fs.readFileSync(path.join(root,f.path));if(b.length!==f.bytes||createHash('sha256').update(b).digest('hex')!==f.sha256)throw Error('Digest mismatch');}
+          const old=fs.readFileSync('index.html','utf8'),bridge=fs.readFileSync('/tmp/oauth-bridge.js','utf8');
+          const marker='<script id="evi-return">',brand='<h1 class="brand-title">EVE Industry Manager</h1>';
+          if(!old.includes(marker)||!old.includes(brand)||bridge.includes('</script'))throw Error('Legacy entry mismatch');
+          const script='<script id="eim-next-return">'+bridge+'</script>';
+          const link='<a href="/next/" title="Nueva versión / New version" style="color:inherit;font-size:12px;white-space:nowrap;text-decoration:underline">Nueva versión ↗</a>';
+          const next=old.replace(marker,script+marker).replace(brand,brand+link);
+          if(next.replace(script,'').replace(link,'')!==old)throw Error('Unexpected legacy edit');
+          fs.writeFileSync('index.html',next);
           JS
-          cp -R /tmp/eim-candidate/site next
+          cp -R /tmp/eim-candidate/site/. next/
           cp /tmp/eim-candidate/manifest.json next/build-manifest.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- next
-          git commit -m "Integrate verified React site at /next/ without replacing legacy root"
-          git push origin HEAD:integration/site-next
+          git add -- index.html next
+          git commit -m "Enable new site OAuth callback and link without replacing legacy application"
+          git push origin HEAD:integration/next-auth
           git log -1 --format='%H'
