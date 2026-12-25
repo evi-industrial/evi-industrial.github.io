@@ -1,0 +1,30 @@
+name: Public Jita connectivity (read only)
+on:
+  push:
+    branches: ['develop/industry-manager-consolidation']
+    paths: ['.github/workflows/market-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check one public market type (no authentication)
+        run: |
+          cd prototype
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {JitaMarket,reference} from './market.ts';
+          const api=new JitaMarket();
+          const q=await api.get(4247);
+          const buy=reference(q,'jita-buy',Date.now()),sell=reference(q,'jita-sell',Date.now());
+          if(buy===undefined||sell===undefined)throw Error('One of the expected Jita quote sides is absent');
+          console.log(JSON.stringify({typeId:q.id,buy,sell,observedAt:new Date(q.observedAt).toISOString(),expiresAt:new Date(q.expiresAt).toISOString()}));
+          JS
