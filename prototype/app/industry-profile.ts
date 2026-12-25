@@ -1,0 +1,30 @@
+import {calculateJob,baseEfficiency,installationLedger} from '../industry.ts';
+import type {Efficiency,InstallationRates} from '../industry.ts';
+import type {IndustrialRecipe} from '../catalog.ts';
+import type {PublicIndustryData} from '../industry-data.ts';
+import type {Material} from '../engine.ts';
+export type Profile={systemId:string;maxRuns:number;efficiency:Efficiency;rates:InstallationRates};
+export const emptyProfile:Profile={systemId:'',maxRuns:0,efficiency:baseEfficiency,rates:{systemIndex:null,facilityTax:null,scc:null,alphaTax:null,additionalTax:null,costReductions:[]}};
+const integer=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=min&&n<=max;
+export function validateProfile(value:unknown):Profile{
+ if(!value||typeof value!=='object')throw Error('Invalid profile');const p=value as Profile;
+ if(typeof p.systemId!=='string'||(p.systemId!==''&&(!/^[1-9]\d*$/.test(p.systemId)||!integer(Number(p.systemId),1,Number.MAX_SAFE_INTEGER)))||!integer(p.maxRuns,0,100000)||!p.efficiency||!p.rates)throw Error('Invalid profile');
+ const reductions=(a:unknown)=>Array.isArray(a)&&a.length<=20&&a.every(n=>integer(n,0,1000000));
+ const e=p.efficiency,r=p.rates;
+ if(!reductions(e.materialReductions)||!reductions(e.timeReductions)||!reductions(e.otherSkillTimeReductions)||![e.industry,e.advancedIndustry,e.reactions].every(n=>integer(n,0,5))||!reductions(r.costReductions)||![r.systemIndex,r.facilityTax,r.scc,r.alphaTax,r.additionalTax].every(n=>n===null||integer(n,0,1000000)))throw Error('Invalid profile rates');
+ return structuredClone(p);
+}
+export function plannedJobs(recipe:IndustrialRecipe,runs:number,me:number,te:number,p?:Profile){
+ const limit=p?.maxRuns||runs;const materials=new Map<number,Material>();let seconds=0,jobs=0,units=0;
+ for(let left=runs;left>0;){const n=Math.min(left,limit);left-=n;jobs++;const j=calculateJob(recipe,n,me,te,p?.efficiency??baseEfficiency);seconds+=j.seconds;units+=j.units;for(const m of j.materials){const q=(materials.get(m.id)?.quantity??0)+m.quantity;if(!Number.isSafeInteger(q))throw Error('Unsafe requirement');materials.set(m.id,{...m,quantity:q});}}
+ if(!Number.isSafeInteger(seconds)||!Number.isSafeInteger(units))throw Error('Unsafe plan duration');
+ return {materials:[...materials.values()],seconds,jobs,units};
+}
+export function estimatedInstallation(recipe:IndustrialRecipe,runs:number,p:Profile|undefined,data:PublicIndustryData|null,now:number){
+ if(!p||!data||data.expiresAt<=now)return null;
+ const systemIndex=p.rates.systemIndex??data.systems.get(Number(p.systemId))?.get(recipe.activity)??null;
+ // Calculate the estimate per job, including fee rounding. Manual job cap is not proof of blueprint ownership.
+ let total=0n;const lines=new Map<string,bigint>();
+ for(let left=runs;left>0;){const n=Math.min(left,p.maxRuns||runs);left-=n;const cost=installationLedger(recipe,n,data.adjusted,{...p.rates,systemIndex});if(cost.total===null)return null;total+=cost.total;for(const l of cost.lines)lines.set(l.id,(lines.get(l.id)??0n)+l.amount);}
+ return {total,lines:[...lines].map(([id,amount])=>({id,amount})),systemIndex};
+}
