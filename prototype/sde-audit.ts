@@ -62,6 +62,16 @@ if(process.argv.includes('--candidate')){
   const res=await fetch(u,{redirect:'follow',credentials:'omit',signal:AbortSignal.timeout(90000)});if(!res.ok||new URL(res.url).protocol!=='https:')throw Error('Table fetch failed '+name);
   return {version:table.version??null,rows:(await res.text()).trim().split(/\r?\n/).map(line=>JSON.parse(line))};
  };
+ const groupTable=await loadTable('groups');
+ const groupNames=new Map<number,string>(groupTable.rows.flatMap(r=>int(r.groupID??r._key)&&typeof r.name?.en==='string'?[[r.groupID??r._key,r.name.en]]:[]));
+ const inventions:{source:number;target:number;chance:number;copies:number;seconds:number;materials:{id:number;quantity:number}[]}[]=[];
+ for(const r of rows){const x=r.activities?.invention;if(!x||!Array.isArray(x.products)||!Array.isArray(x.materials)||!int(x.time))continue;
+  if(x.materials.some((m:Record<string,unknown>)=>!int(m.typeID)||!int(m.quantity)))continue;
+  for(const p of x.products){if(!int(p.typeID)||!int(p.quantity)||typeof p.probability!=='number'||!Number.isFinite(p.probability)||p.probability<=0||p.probability>1)continue;
+   const materials=x.materials.map((m:{typeID:number;quantity:number})=>({id:m.typeID,quantity:m.quantity}));ids.add(r.blueprintTypeID);ids.add(p.typeID);for(const m of materials)ids.add(m.id);
+   inventions.push({source:r.blueprintTypeID,target:p.typeID,chance:p.probability,copies:p.quantity,seconds:x.time,materials});
+  }
+ }
  const pi=await loadTable('planetSchematics');
  const ice=await loadTable('typeMaterials');
  const planetary=pi.rows.map(r=>{
@@ -80,17 +90,17 @@ if(process.argv.includes('--candidate')){
   return {id,materials:r.materials.map((m:{materialTypeID:number;quantity:number})=>({id:m.materialTypeID,quantity:m.quantity}))};
  });
  if(iceMaterials.length!==iceIds.length||planetary.length<68)throw Error('Incomplete acquisition data');
- const names:Record<number,{name:string;published:boolean|null}>={};
+ const names:Record<number,{name:string;published:boolean|null;group?:string}>={};
  for(const record of types){
   if(!ids.has(record.typeID))continue;
   if(Object.hasOwn(names,record.typeID)||typeof record.name?.en!=='string'||!record.name.en)throw Error('Invalid referenced type '+record.typeID);
-  names[record.typeID]={name:record.name.en,published:typeof record.published==='boolean'?record.published:null};
+  names[record.typeID]={name:record.name.en,published:typeof record.published==='boolean'?record.published:null,group:groupNames.get(record.groupID)};
  }
  const missingNames=[...ids].filter(id=>!Object.hasOwn(names,id));
  const quarantined=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].some(id=>!Object.hasOwn(names,id)));
  const usable=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].every(id=>Object.hasOwn(names,id)));
  if(!usable.length||!usable.some(r=>r.productId===4247))throw Error('Incomplete type table: baseline product unavailable');
- const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants:usable,names,planetary,iceMaterials,planetaryTableVersion:pi.version,iceTableVersion:ice.version,quarantine:{missingTypeIds:missingNames,variants:quarantined},excluded:{multipleOutputs:skipped,zeroDuration}};
+ const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants:usable,names,planetary,iceMaterials,inventions:inventions.filter(r=>[r.source,r.target,...r.materials.map(m=>m.id)].every(id=>names[id])),planetaryTableVersion:pi.version,iceTableVersion:ice.version,quarantine:{missingTypeIds:missingNames,variants:quarantined},excluded:{multipleOutputs:skipped,zeroDuration}};
  if([...planetary.flatMap(r=>[r.output.id,...r.inputs.map((i:{id:number})=>i.id)]),...iceMaterials.flatMap(r=>[r.id,...r.materials.map((i:{id:number})=>i.id)])].some(id=>!names[id]))throw Error('Acquisition type names missing');
  const output=process.argv.find(x=>x.startsWith('--output='))?.slice(9)??'catalog-candidate.json';
  writeFileSync(output,JSON.stringify(candidate)+'\n',{flag:'wx'});

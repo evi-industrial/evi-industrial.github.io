@@ -11,3 +11,6 @@ assert.equal(c.recipes.get('691:m:587')?.baseSeconds,6000);
 assert.throws(()=>readCurrent({...raw,release:'latest'}));
 assert.throws(()=>readCurrent({...raw,variants:[...raw.variants,raw.variants.find((r:{productId:number;bp:number})=>r.productId===4247&&r.bp===4315)]}));
 console.log('PASS pinned current catalog and variant selection');
+
+assert.ok(c.inventions&&c.inventions.size>100,'pinned catalog contains invention routes');
+assert.ok(c.groups&&[...c.groups.values()].includes('Moon Materials'),'pinned groups classify lunar materials');
