@@ -28,15 +28,18 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   await expect(page.locator('.big')).toHaveText(edited);
   await expect(page.getByText('Impuesto de venta',{exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
-  await page.getByLabel('Método de venta').selectOption('market-order');
+  await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
+ await page.getByLabel('Método de venta').selectOption('market-order');
   await page.getByRole('button',{name:'Dashboard',exact:true}).click();
   await expect(page.getByText('Impuesto de venta',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
-  await page.getByLabel('Simular inventario confirmado').uncheck();
+  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
+ await page.getByLabel('Simular inventario confirmado').uncheck();
   await page.getByRole('button',{name:'Diseño',exact:true}).click();
   await expect(page.getByRole('button',{name:'Copiar lista'})).toBeDisabled();
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
-  await page.getByLabel('Idioma').selectOption('en');
+  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
+ await page.getByLabel('Idioma').selectOption('en');
   await page.getByRole('button',{name:'Design',exact:true}).click();
   await expect(page.getByRole('button',{name:'Materials',exact:true})).toBeVisible();
   await page.reload();
@@ -65,11 +68,14 @@ test('Settings persists and active projects share one station allocation',async(
  await page.getByRole('button',{name:'Planes',exact:true}).click();
  await expect(page.getByRole('button',{name:'Second',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Estación de inventario').selectOption('demo-empty');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(await amount()).toBe(81000);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Estación de inventario').selectOption('demo');
+ await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
  await page.getByRole('button',{name:'120.00',exact:true}).dblclick();
  await page.getByRole('textbox',{name:'Precio manual'}).fill('140.00');
  await page.getByRole('textbox',{name:'Precio manual'}).press('Enter');
@@ -110,6 +116,7 @@ test('published product selection, saved identity and live quotes do not leak de
  await page.getByLabel('Nombre del plan').fill('Rifter test');
  await page.getByRole('button',{name:'Guardar plan'}).click();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
  await page.getByLabel('Fuente de precios').selectOption('live');
  try{await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});}catch(e){console.log('Quote request ids:',requests,'Settings:',await page.locator('main').innerText());throw e;}
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
@@ -133,6 +140,7 @@ test('Settings industrial profile changes shared material quantities, job time a
  await page.route('https://esi.evetech.net/industry/systems/**',r=>r.fulfill({json:[{solar_system_id:30000142,cost_indices:[{activity:'manufacturing',cost_index:0.05}]}],headers:{expires:new Date(Date.now()+120000).toUTCString(),'access-control-allow-origin':'*'}}));
  await page.goto('/app.html');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
  await page.getByLabel('ID del sistema solar').fill('30000142');
  await page.getByLabel('Runs máximos por trabajo').fill('100');
  await page.getByLabel('Bonus materiales estructura (%)').fill('1');
@@ -151,6 +159,7 @@ test('Settings industrial profile changes shared material quantities, job time a
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(page.getByText('SCC',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
  await page.getByRole('button',{name:'Quitar perfil'}).click();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
@@ -188,6 +197,7 @@ test('component manufacturing recalculates materials and persists selected varia
  await page.reload();
  await expect(page.locator('.component-choice').first().getByRole('button',{name:'Fabricar',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Simular inventario confirmado').uncheck();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await expect(page.getByRole('button',{name:'Copiar lista'})).toBeDisabled();
@@ -197,6 +207,7 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
  await page.goto('/app.html');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'PI / Hielo',exact:true}).click();
  await page.getByLabel('Personaje PI',{exact:true}).fill('Manual pilot');
  await page.getByRole('button',{name:'Añadir personaje'}).click();
  await expect(page.getByText('Total disponible: 6',{exact:true})).toBeVisible();
@@ -222,6 +233,7 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  await page.getByRole('button',{name:'Minería de hielo',exact:true}).click();
  await expect(page.getByText('Bloques recomendados',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Simular inventario confirmado').uncheck();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await page.getByRole('button',{name:'PI / Hielo',exact:true}).click();
@@ -258,7 +270,8 @@ test('manual station observations update missing stock and keep purchase evidenc
  await page.goto('/app.html');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  const form=async(q:string)=>{
-  await page.getByRole('button',{name:'Importar lista',exact:true}).click();
+  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
+ await page.getByRole('button',{name:'Importar lista',exact:true}).click();
   await page.getByLabel('Nombre de estación',{exact:true}).fill('Test station');
   await page.getByLabel('Lista completa de materiales',{exact:true}).fill(q);
   await page.getByLabel('Confirmo que esta lista contiene todos los materiales de la estación',{exact:true}).check();
@@ -284,6 +297,7 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
  await page.goto('/app.html');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
  const f=page.locator('.finance-editor');
  await f.getByLabel('Coste total contrato privado',{exact:true}).fill('1234');
  await f.getByLabel('Método de compra',{exact:true}).selectOption('buy-order');
@@ -295,6 +309,7 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await expect(page.locator('.ledger')).not.toContainText('Impuesto de venta');
  await expect(page.locator('.ledger').getByRole('button',{name:'1234.00 ISK',exact:true})).toBeVisible();
  await page.reload();await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
  await expect(f.getByLabel('Coste total contrato privado',{exact:true})).toHaveValue('1234');
 });
 
@@ -314,7 +329,8 @@ test('active projects share stock in chosen priority and record comparable obser
  await page.goto('/app.html');
  const stock=async(q:number)=>{
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
-  await page.getByRole('button',{name:'Importar lista',exact:true}).click();
+  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
+ await page.getByRole('button',{name:'Importar lista',exact:true}).click();
   await page.getByLabel('Nombre de estación',{exact:true}).fill('Shared station');
   await page.getByLabel('Lista completa de materiales',{exact:true}).fill('Helium Isotopes '+q);
   await page.getByLabel('Confirmo que esta lista contiene todos los materiales de la estación',{exact:true}).check();
@@ -363,6 +379,7 @@ test('workspace backup downloads, refuses overwrite, and restores paused plans i
  await page.goto('/app.html');await page.getByLabel('Nombre del plan').fill('Backup fixture');
  await page.getByRole('button',{name:'Guardar plan',exact:true}).click();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Respaldo',exact:true}).click();
  const backup=page.locator('.backup-panel');
  const downloadPromise=page.waitForEvent('download');await backup.getByRole('button',{name:'Exportar datos'}).click();const download=await downloadPromise;
  const file=await download.path();expect(file).toBeTruthy();
@@ -372,7 +389,8 @@ test('workspace backup downloads, refuses overwrite, and restores paused plans i
  const fresh=await browser.newContext({baseURL:new URL(page.url()).origin});
  try{
   const p=await fresh.newPage();await p.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
-  await p.goto('/app.html');await p.getByRole('button',{name:'Ajustes',exact:true}).click();const panel=p.locator('.backup-panel');
+  await p.goto('/app.html');await p.getByRole('button',{name:'Ajustes',exact:true}).click();await p.locator('.settings-nav').getByRole('button',{name:'Respaldo',exact:true}).click();
+ const panel=p.locator('.backup-panel');
   await panel.getByLabel('Revisar copia JSON').setInputFiles(file!);await panel.getByRole('button',{name:'Restaurar copia'}).click();
   await p.getByRole('button',{name:'Planes',exact:true}).click();
   await expect(p.locator('.plan-entry').filter({hasText:'Backup fixture'})).toContainText('Revisión pendiente');
@@ -390,7 +408,8 @@ test('portfolio totals reflect saved projects and one shared inventory',async({p
  await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();await page.getByLabel('Nombre del plan').fill('Second balance');await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
  await expect(balance.locator('.heading>small')).toContainText('2 / 2');await expect(balance.locator('.portfolio-profit')).not.toHaveText(first);
  await page.locator('.plan-entry').filter({hasText:'Second balance'}).getByRole('button',{name:'Pausar',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText(first);
- await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText('—');
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
+ await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText('—');
 });
 
 test('financial disclosure uses one material row and exact copyable cost columns',async({page})=>{
