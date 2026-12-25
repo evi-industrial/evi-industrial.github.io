@@ -26,6 +26,17 @@ export function reference(q:MarketQuote|undefined,side:Reference,now:number):str
 export class JitaMarket{
  private readonly fetcher:typeof fetch;private readonly clock:()=>number;private readonly cache=new Map<number,MarketQuote>();private blockedUntil=0;
  constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock=Date.now){this.fetcher=fetcher;this.clock=clock;}
+ // Never retry sooner than the server's rate-limit window.
+ refreshDelay(quotes:ReadonlyMap<number,MarketQuote>,missing:number):number{
+  const now=this.clock(),expires=Math.min(...[...quotes.values()].map(q=>q.expiresAt));
+  const next=missing?Math.min(now+60000,expires+1000):expires+1000;
+  return Math.max(1000,this.blockedUntil-now,Number.isFinite(next)?next-now:60000);
+ }
+ cached(ids:readonly number[]):Map<number,MarketQuote>{
+  const now=this.clock(),out=new Map<number,MarketQuote>();
+  for(const id of ids){const q=this.cache.get(id);if(q&&q.expiresAt>now)out.set(id,q);}
+  return out;
+ }
  async get(id:number,signal?:AbortSignal):Promise<MarketQuote>{
   if(!validId(id)||signal?.aborted)throw Error('Invalid or cancelled market request');
   const existing=this.cache.get(id);if(existing&&existing.expiresAt>this.clock())return existing;

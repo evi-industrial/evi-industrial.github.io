@@ -37,6 +37,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const [blueprints,setBlueprints]=useState<Record<string,Revision<BlueprintRecord[]>>>({}),[colonies,setColonies]=useState<Record<string,Revision<Colony[]>>>({});
  const [jobs,setJobs]=useState<Record<string,Revision<IndustryJob[]>>>({});
  const [stationNamesLoading,setStationNamesLoading]=useState(false);
+ const [batchAuth,setBatchAuth]=useState('');
  const stationNames=useRef(new Map<string,{name:string;systemId:number}>());
  const [clock,setClock]=useState(Date.now()),[observationAt,setObservationAt]=useState<number|null>(null);
  const bp=useMemo(()=>new Set([...catalog.recipes.values()].map(r=>r.blueprintId)),[catalog]);
@@ -57,7 +58,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
   void (async()=>{try{
    const next=await loadStations(assets,scopeIds,bp,ctrl.signal);
    if(ctrl.signal.aborted)return;
-   setBatch({...next,stations:next.stations.map(s=>({...s,...stationNames.current.get(s.id)}))});setObservationAt(Date.now());setClock(Date.now());setStatus('ready');
+   setBatchAuth(authKey);setBatch({...next,stations:next.stations.map(s=>({...s,...stationNames.current.get(s.id)}))});setObservationAt(Date.now());setClock(Date.now());setStatus('ready');
    timer=setTimeout(()=>refresh(x=>x+1),Math.max(1000,next.expiresAt-Date.now()+1000));
    // Metadata and skills are optional; failure must not turn into zero skills or zero inventory.
    setStationNamesLoading(true);
@@ -77,11 +78,11 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
     if(c?.scopes.includes(jobScope))try{const j=await productionAssets.jobs(id,ctrl.signal);if(!ctrl.signal.aborted)setJobs(old=>({...old,[id]:j}));}catch{}
     if(c?.scopes.includes(planetScope))try{const p=await productionAssets.colonies(id,ctrl.signal);if(!ctrl.signal.aborted)setColonies(old=>({...old,[id]:p}));}catch{}
    }
-  }catch{if(!ctrl.signal.aborted){setBatch(null);setStatus('error');}}})();
+  }catch{if(!ctrl.signal.aborted){setBatch(null);setStatus('error');timer=setTimeout(()=>refresh(x=>x+1),60000);}}})();
   return()=>{ctrl.abort();if(timer!==undefined)clearTimeout(timer);};
  },[enabled,selected,key,authKey,accountStatus,bp,version]);
  useEffect(()=>{if(!selected)return;const timer=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(timer);},[selected]);
- const validBatch=batch&&batch.characters.join(',')===key&&batch.expiresAt>clock?batch:null;
+ const validBatch=selected&&enabled&&accountStatus==='ready'&&batch&&batchAuth===authKey&&batch.characters.join(',')===key&&batch.expiresAt>clock?batch:null;
  const stationId=selection?.stationId??'';
  const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Date.now()):{stationId,quantities:{},status:'unknown'},[validBatch,stationId,bp]);
  const login=async(extended=false)=>{if(!enabled||loginPending)return;setLoginPending(true);setError(false);try{const destination=await sso.begin(isNext()?callbackURL:location.href,extended?[...scopes,blueprintScope,planetScope,jobScope]:scopes,sessionStorage);if(isNext()){sessionStorage.setItem('eim.next.flow.v1',new URL(destination).searchParams.get('state')!);}else sessionStorage.removeItem('eim.next.flow.v1');location.assign(destination);}catch{setError(true);setLoginPending(false);}};
