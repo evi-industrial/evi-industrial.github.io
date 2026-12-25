@@ -1,3 +1,4 @@
+import type {EsiSelection} from './useEsi.ts';
 import {validateManualStations} from './manual-inventory.ts';
 import type {ManualStations} from './manual-inventory.ts';
 import {validateFinance} from './finance.ts';
@@ -17,7 +18,7 @@ import type {Profile} from './industry-profile.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations};
+export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string};
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[]};
 export const workspaceKey='eim.development.workspace.v1';
@@ -34,7 +35,10 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  const w=JSON.parse(raw) as Workspace;
  if(w.version!==1||!w.settings||!['es','en'].includes(w.settings.language)||!channels.includes(w.settings.channel)||typeof w.settings.stationId!=='string'||typeof w.settings.inventoryConfirmed!=='boolean'||!Array.isArray(w.plans))throw Error('Invalid workspace');
  const manualStations=w.settings.manualStations===undefined?undefined:validateManualStations(w.settings.manualStations);
- if(!['demo','demo-empty'].includes(w.settings.stationId)&&!manualStations?.[w.settings.stationId])throw Error('Unknown inventory station');
+ const isGuest=(id:string)=>['demo','demo-empty'].includes(id)||Boolean(manualStations?.[id]);
+ if(w.settings.guestStationId!==undefined&&(typeof w.settings.guestStationId!=='string'||!isGuest(w.settings.guestStationId)))throw Error('Unknown guest station');
+ if(w.settings.esiSelection!==undefined){const e=w.settings.esiSelection,validId=(id:unknown)=>typeof id==='string'&&/^[1-9]\d*$/.test(id)&&Number.isSafeInteger(Number(id));if(!e||!(e.stationId===null||validId(e.stationId))||!(e.characterIds===null||(Array.isArray(e.characterIds)&&e.characterIds.every(validId)&&new Set(e.characterIds).size===e.characterIds.length))||w.settings.stationId!==(e.stationId??'esi-pending'))throw Error('Invalid ESI selection');}
+ else if(!isGuest(w.settings.stationId))throw Error('Unknown inventory station');
  const allowed=['jita-buy','jita-sell','jita-split'];
  if(w.settings.marketMode!==undefined&&!['demo','live'].includes(w.settings.marketMode))throw Error('Invalid market mode');
  if([w.settings.buyReference,w.settings.sellReference].some(x=>x!==undefined&&!allowed.includes(x)))throw Error('Invalid market reference');
