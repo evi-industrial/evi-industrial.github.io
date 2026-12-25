@@ -12,3 +12,7 @@ assert.deepEqual(effectivePIProfiles([],c,s,{}),[]);
 assert.deepEqual(effectivePIProfiles([{id:'manual',name:'Pilot',maxPlanets:6,committed:0}],c,s,{'123':2}),[{id:'esi:123',name:'Pilot',maxPlanets:5,committed:2}]);
 assert.deepEqual(effectivePIProfiles([],c,s,{'123':6}),[]);
 console.log('PASS active skill profile, manual precedence and explicit PI availability');
+
+assert.equal(effectivePIProfiles([],c,s,{'123':2},{'123':4})[0].committed,4);
+assert.equal(effectivePIProfiles([],c,s,{}, {'123':4}).length,0);
+assert.equal(effectivePIProfiles([],c,s,{'123':0},{'123':6}).length,0);
