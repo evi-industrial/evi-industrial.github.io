@@ -371,3 +371,14 @@ test('workspace backup downloads, refuses overwrite, and restores paused plans i
   await expect(p.getByRole('button',{name:'Copiar lista',exact:true})).toBeDisabled();
  }finally{await fresh.close();}
 });
+
+test('portfolio totals reflect saved projects and one shared inventory',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');await page.getByLabel('Nombre del plan').fill('First balance');await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
+ const balance=page.locator('.portfolio-summary');await expect(balance).toBeVisible();
+ const first=await balance.locator('.portfolio-profit').innerText();expect(first).not.toBe('—');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();await page.getByLabel('Nombre del plan').fill('Second balance');await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
+ await expect(balance.locator('.heading>small')).toContainText('2 / 2');await expect(balance.locator('.portfolio-profit')).not.toHaveText(first);
+ await page.locator('.plan-entry').filter({hasText:'Second balance'}).getByRole('button',{name:'Pausar',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText(first);
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText('—');
+});
