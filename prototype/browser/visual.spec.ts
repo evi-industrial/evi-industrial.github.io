@@ -14,7 +14,7 @@ test('capture desktop and mobile review evidence',async({page})=>{
    const italics=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&getComputedStyle(e).fontStyle!=='normal'&&e.textContent?.trim()).map(e=>e.tagName+': '+e.textContent?.slice(0,80)));expect(italics).toEqual([]);
    const icons=await page.evaluate(()=>({loadedIcons:[...document.images].filter(i=>i.complete&&i.naturalWidth>0).length,totalIcons:document.images.length}));
    stats.push({page:key,width,...icons});
-   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+   const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.table-wrap');}).slice(0,10).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right}))}));expect(geometry.width,JSON.stringify({key,width,...geometry})).toBeLessThanOrEqual(width+1);
    await page.screenshot({path:dir+'/'+key+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});
    if(key==='design'){await expect(page.locator('.production img[data-item-icon="4247"]')).toBeVisible();await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveCount(0);for(const [tab,file] of [['Blueprints y fórmulas','blueprints'],['PI / Hielo','acquisition']]){await page.getByRole('button',{name:tab,exact:true}).click();await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.getByRole('button',{name:'Materiales',exact:true}).click();}
   }
