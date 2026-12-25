@@ -39,7 +39,7 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   await expect(page.getByRole('button',{name:'Copiar Lista'})).toBeDisabled();
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
   await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
- await page.getByLabel('Idioma').selectOption('en');
+ await page.locator('.language-toggle').getByRole('button',{name:'EN',exact:true}).click();
   await page.getByRole('button',{name:'Design',exact:true}).click();
   await expect(page.getByRole('button',{name:'Materials',exact:true})).toBeVisible();
   await page.reload();
@@ -434,7 +434,7 @@ test('US formatting groups during typing and preserves raw numeric calculations 
  const shown=row.getByRole('button',{name:'1,234,567.89',exact:true});await expect(shown).toBeVisible();
  await shown.click();await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe('1234567.89');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await page.getByLabel('Idioma').selectOption('en');
+ await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await page.locator('.language-toggle').getByRole('button',{name:'EN',exact:true}).click();
  await page.getByRole('button',{name:'Design',exact:true}).click();await expect(runs).toHaveValue('1,234');await expect(page.locator('.output')).toContainText('49,360');await expect(shown).toBeVisible();
 });
 

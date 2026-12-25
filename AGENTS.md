@@ -92,3 +92,5 @@ ESI is optional. Bind injected default browser fetch to globalThis; a Node-only 
 
 ## Latest UI contract: price editing, language, conditional tabs
 - Double-click or F2 opens only the price field. Commit valid input on blur or Enter; Escape cancels. Invalid/empty blur preserves prior price. No Save button or appearing Revert text. Stable action-column reset icon restores per-plan market reference; global material reset clears all manual material prices without altering inventory or purchase history. Keep blueprint remove and restore-list actions separate from materials. Align matching gray headers in both columns by shared height, padding, typography and vertical center. ES/EN switch in header persists and translates interface labels; EVE product names, Jita Buy and canonical acronyms remain. Show PI tab in both languages; Ice tab only when required by current material graph. Use marketQuoteIds separate from material input validation.
+
+- The language toggle in the header is the single language control. Do not duplicate it in inventory settings. Regression tests switch locale via the real header control.
