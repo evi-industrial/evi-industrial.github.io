@@ -68,8 +68,8 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await expect(page.getByText('Inventario confirmado',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Estación de inventario',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Estación de inventario',{exact:true}).locator('option:checked')).toHaveText('Jita fixture station');await expect(page.getByLabel('Estación de fabricación',{exact:true}).locator('option[value="60003760"]')).toHaveText('Jita fixture station');
  await expect(page.getByText('Planetas máximos: 5',{exact:false})).toBeVisible();
- await page.getByLabel('Personaje de fabricación',{exact:true}).selectOption('12345');
- await page.getByLabel('Estación de fabricación',{exact:true}).selectOption('60003760');
+ await expect(page.getByLabel('Personaje de fabricación',{exact:true})).toHaveValue('12345');
+ await expect(page.getByLabel('Estación de fabricación',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Fixture Pilot Planetas comprometidos',{exact:true})).toHaveValue('1');
  await page.getByLabel('Fixture Pilot Planetas comprometidos',{exact:true}).selectOption('2');
  await expect(page.locator('.character-name')).toContainText('Colonias detectadas: 1');
  await page.getByRole('button',{name:'Monitor PI',exact:true}).click();await expect(page.locator('.monitor-overview')).toContainText('1 programas vencidos');await page.getByRole('button',{name:/Fixture Planet I/}).click();await expect(page.locator('.monitor-pin')).toContainText('Vencido');await expect(page.locator('.monitor-pin')).toContainText('Cantidad base por ciclo');await page.getByRole('button',{name:'Volver',exact:true}).click();await page.getByRole('button',{name:'Volver',exact:true}).click();

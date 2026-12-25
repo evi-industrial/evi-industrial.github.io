@@ -16,7 +16,7 @@ export function effectiveIndustryProfiles(manual:Readonly<Record<string,Profile>
 export function effectivePIProfiles(manual:readonly PIProfile[],characters:readonly {id:string;name:string}[],skills:Readonly<Record<string,SkillSummary>>,committed:Readonly<Record<string,number>>,colonyCounts:Readonly<Record<string,number>>={}){
  const automatic:PIProfile[]=[];
  for(const c of characters){const skill=skills[c.id];if(!skill)continue;
-  const maxPlanets=1+skill.interplanetaryConsolidation,used=committed[c.id];
+  const maxPlanets=1+skill.interplanetaryConsolidation,used=committed[c.id]??colonyCounts[c.id];
   // Capacity is not availability. Require explicit allocation before counting it.
   if(used===undefined||!Number.isSafeInteger(used)||used<0||used>maxPlanets)continue;
   const actual=colonyCounts[c.id];if(actual!==undefined&&(!Number.isSafeInteger(actual)||actual<0||actual>maxPlanets))continue;
