@@ -1,8 +1,10 @@
 import {parseISK} from '../interactions.ts';
 import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
-import {reserveProjects} from '../reservations.ts';
+import {allocate} from '../engine.ts';
+import {componentPlan,componentLedgerRows} from './component-plan.ts';
+import type {ProductionPlan} from '../production.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
-import {initialDraft,readDraft,storageKey,demandFor} from './model.ts';
+import {initialDraft,readDraft,storageKey,demandFor,recipeFor} from './model.ts';
 import type {Draft} from './model.ts';
 import {validateProfile} from './industry-profile.ts';
 import type {Profile} from './industry-profile.ts';
@@ -48,15 +50,28 @@ export function openPlan(w:Workspace,id:string):Workspace{
  const p=w.plans.find(p=>p.id===id);if(!p)throw Error('Unknown plan');
  return {...w,selectedId:p.id,draft:structuredClone(p.draft)};
 }
-export function draftAllocation(w:Workspace,inventory:Inventory,c?:CurrentCatalog):Requirement[]{
- // Draft preview consumes only the stock remaining after existing active commitments.
- // If editing an active plan, use its existing priority position; do not mutate saved intent.
- const draftId=w.selectedId??'__draft__';
- const active=w.plans.filter(p=>p.active);
- const demands=active.map(p=>({id:p.id,materials:demandFor(p.id===w.selectedId?w.draft:p.draft,c,w.settings.industryProfiles?.[(p.id===w.selectedId?w.draft:p.draft).recipeKey??defaultRecipeKey])}));
- if(!demands.some(p=>p.id===draftId))demands.push({id:draftId,materials:demandFor(w.draft,c,w.settings.industryProfiles?.[w.draft.recipeKey??defaultRecipeKey])});
- return reserveProjects(demands,inventory,w.settings.stationId).find(p=>p.id===draftId)!.rows;
+type Allocation={id:string;rows:Requirement[];graph?:ProductionPlan};
+function allocations(w:Workspace,inventory:Inventory,entries:readonly {id:string;draft:Draft}[],c?:CurrentCatalog):Allocation[]{
+ const quantities={...inventory.quantities};const results:Allocation[]=[];
+ for(const entry of entries){const d=entry.draft,scope={...inventory,quantities},profile=w.settings.industryProfiles?.[d.recipeKey??defaultRecipeKey];
+  let rows:Requirement[],graph:ProductionPlan|undefined;
+  if(d.components?.length){
+   if(!c)throw Error('Component catalog unavailable');
+   graph=componentPlan(c,recipeFor(d,c),d,w.settings.industryProfiles??{},scope,w.settings.stationId);
+   rows=graph.status==='confirmed'?componentLedgerRows(graph):allocate(demandFor(d,c,profile),{...scope,status:'unknown'},w.settings.stationId);
+  }else rows=allocate(demandFor(d,c,profile),scope,w.settings.stationId);
+  for(const row of rows)if(row.available!==null){quantities[row.id]=(quantities[row.id]??0)-row.available;if(quantities[row.id]<0)throw Error('Shared stock exceeded');}
+  results.push({id:entry.id,rows,...(graph?{graph}:{})});
+ }
+ return results;
 }
+export function draftDetails(w:Workspace,inventory:Inventory,c?:CurrentCatalog):Allocation{
+ const draftId=w.selectedId??'__draft__';
+ const entries=w.plans.filter(p=>p.active).map(p=>({id:p.id,draft:p.id===w.selectedId?w.draft:p.draft}));
+ if(!entries.some(p=>p.id===draftId))entries.push({id:draftId,draft:w.draft});
+ return allocations(w,inventory,entries,c).find(p=>p.id===draftId)!;
+}
+export function draftAllocation(w:Workspace,inventory:Inventory,c?:CurrentCatalog):Requirement[]{return draftDetails(w,inventory,c).rows;}
 export function activeAllocations(w:Workspace,inventory:Inventory,c?:CurrentCatalog){
- return reserveProjects(w.plans.filter(p=>p.active).map(p=>({id:p.id,materials:demandFor(p.draft,c,w.settings.industryProfiles?.[p.draft.recipeKey??defaultRecipeKey])})),inventory,w.settings.stationId);
+ return allocations(w,inventory,w.plans.filter(p=>p.active),c);
 }
