@@ -42,7 +42,7 @@ test('capture desktop and mobile review evidence',async({page})=>{
 test('capture optimized PI with configured demonstration characters and prices',async({page})=>{
  const dir='visual-review';mkdirSync(dir,{recursive:true});
  await page.addInitScript(()=>{
-  localStorage.setItem('eim.development.workspace.v1',JSON.stringify({version:1,settings:{language:'es',channel:'private-contract',stationId:'demo',inventoryConfirmed:true,prices:{16274:'120',3683:'1200',9848:'80000',44:'15000',3689:'10000',9832:'9000'},piProfiles:Array.from({length:4},(_,i)=>({id:'fixture-'+i,name:'Personaje '+(i+1),maxPlanets:6,committed:0})),piOptions:{deadlineHours:120,logistics:'1000000'},piSchedule:{extractHours:120,p2Hours:120,p3Hours:120,rawPerHour:48000,basicFactories:8,p2Factories:12,p3Factories:25}},draft:{runs:2000,me:10,te:20,manual:{}},selectedId:null,plans:[]}));
+  if(!localStorage.getItem('eim.development.workspace.v1'))localStorage.setItem('eim.development.workspace.v1',JSON.stringify({version:1,settings:{language:'es',channel:'private-contract',stationId:'demo',inventoryConfirmed:true,prices:{16274:'120',3683:'1200',9848:'80000',44:'15000',3689:'10000',9832:'9000'},piProfiles:Array.from({length:4},(_,i)=>({id:'fixture-'+i,name:'Personaje '+(i+1),maxPlanets:6,committed:0})),piOptions:{deadlineHours:120,logistics:'1000000'},piSchedule:{extractHours:120,p2Hours:120,p3Hours:120,rawPerHour:48000,basicFactories:8,p2Factories:12,p3Factories:25}},draft:{runs:2000,me:10,te:20,manual:{}},selectedId:null,plans:[]}));
  });
  await page.goto('/app.html');await page.setViewportSize({width:1440,height:960});
  await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
@@ -67,5 +67,12 @@ test('capture optimized PI with configured demonstration characters and prices',
  await page.screenshot({path:dir+'/pi-optimized-390.png',fullPage:true,animations:'disabled'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  await page.getByLabel('Runs',{exact:true}).fill('2001');
+ await expect(page.locator('.pi-forecast-strip')).toHaveCount(0);
+ await page.getByLabel('Nombre del Plan',{exact:true}).fill('PI saved');
+ await page.getByRole('button',{name:'Guardar Plan',exact:true}).click();
+ await page.reload();
+ await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
+ await expect(page.locator('.pi-strategies button[aria-pressed=true]')).toHaveText('Menor Esfuerzo');
+ await expect(page.locator('.pi-metrics .pi-savings')).not.toHaveText('—');
  await expect(page.locator('.pi-forecast-strip')).toHaveCount(0);
 });
