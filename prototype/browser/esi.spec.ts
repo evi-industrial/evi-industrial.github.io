@@ -68,7 +68,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();
  await expect(page.locator('.owned-blueprints')).toContainText('BPC');
  await expect(page.locator('.owned-blueprints').getByRole('button',{name:'200',exact:true})).toBeVisible();
- const bp=page.locator('.blueprint-plan');await bp.getByLabel('Tipo',{exact:true}).selectOption('bpc');
+ const bp=page.locator('.blueprint-plan');await bp.getByRole('button',{name:'BPC',exact:true}).click();
  await expect(bp.getByText('Reservados',{exact:true})).toBeVisible();
  await expect(bp.getByText('Por comprar',{exact:true}).locator('..').getByRole('button',{name:'0',exact:true})).toBeVisible();
  await expect(bp.getByText('Inversión en planos',{exact:true}).locator('..').getByRole('button',{name:'0.00',exact:true})).toBeVisible();
