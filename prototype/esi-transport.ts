@@ -16,7 +16,7 @@ export class EsiAssets {
   private readonly fetcher:Fetcher;
   private readonly clock:()=>number;
   private readonly compatibilityDate:string;
-  constructor(access:AccessProvider,fetcher:Fetcher=fetch,clock=Date.now,compatibilityDate='2026-12-23'){this.access=access;this.fetcher=fetcher;this.clock=clock;this.compatibilityDate=compatibilityDate;}
+  constructor(access:AccessProvider,fetcher:Fetcher=globalThis.fetch.bind(globalThis),clock=Date.now,compatibilityDate='2026-12-23'){this.access=access;this.fetcher=fetcher;this.clock=clock;this.compatibilityDate=compatibilityDate;}
   private async getPage(id:string,page:number,signal?:AbortSignal):Promise<AssetPage>{
     if(signal?.aborted)throw new EsiFailure('cancelled');
     if(this.clock()<this.blockedUntil)throw new EsiFailure('rate',this.blockedUntil);
