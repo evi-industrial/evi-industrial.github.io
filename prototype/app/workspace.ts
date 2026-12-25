@@ -1,3 +1,4 @@
+import {normalizeIceYieldPpm} from './ice-yield.ts';
 import {validateHistory} from './project-history.ts';
 import type {ProjectHistory} from './project-history.ts';
 import type {EsiSelection} from './useEsi.ts';
@@ -55,7 +56,7 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  if(w.settings.piProfiles!==undefined){if(!Array.isArray(w.settings.piProfiles))throw Error('Invalid PI profiles');availablePlanets(w.settings.piProfiles);}
  if(w.settings.piSchedule!==undefined)validateSchedule(w.settings.piSchedule);
  if(w.settings.piOptions!==undefined)validatePIOptions(w.settings.piOptions);
- if(w.settings.iceYieldPpm!==undefined&&(!Number.isSafeInteger(w.settings.iceYieldPpm)||w.settings.iceYieldPpm<1||w.settings.iceYieldPpm>1000000))throw Error('Invalid ice yield');
+ if(w.settings.iceYieldPpm!==undefined)w.settings.iceYieldPpm=normalizeIceYieldPpm(w.settings.iceYieldPpm);
  if([w.settings.iceRich,w.settings.iceRare].some(x=>x!==undefined&&typeof x!=='boolean'))throw Error('Invalid ice options');
  const seen=new Set<string>();const plans=w.plans.map(p=>{
   if(typeof p.id!=='string'||!p.id||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||typeof p.active!=='boolean'||!Number.isFinite(p.updatedAt))throw Error('Invalid saved plan');

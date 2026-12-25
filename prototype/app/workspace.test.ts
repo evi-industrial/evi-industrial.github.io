@@ -23,3 +23,5 @@ assert.throws(()=>readWorkspace({getItem:()=>'{'}));
 assert.throws(()=>savePlan(w,' ','id',4));
 assert.equal(draftAllocation({...w,settings:{...w.settings,stationId:'demo-empty'}},initialStock)[0].remaining,null);
 console.log('PASS 16 workspace and active plan assertions');
+
+const legacyIce={...w,settings:{...w.settings,iceYieldPpm:906666}};assert.equal(readWorkspace({getItem:k=>k===workspaceKey?JSON.stringify(legacyIce):null}).settings.iceYieldPpm,906000);
