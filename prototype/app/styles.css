@@ -273,3 +273,16 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .monitor-program progress{width:100%;min-width:80px;max-width:160px;accent-color:var(--accent)}
 .monitor-planet:focus-visible{outline-offset:1px}
 @media(max-width:680px){.monitor-overview>div{padding:4px}.monitor-overview strong{font-size:16px}}
+
+/* Header links retain the established appearance; financial context remains a compact two-level result. */
+.top h1 .brand-home{font:inherit;letter-spacing:inherit;line-height:inherit;min-height:0;padding:0;border:0;background:transparent;color:inherit;white-space:nowrap}
+.top h1 .brand-home:hover:not(:disabled),.header-account .profile-link:hover:not(:disabled){background:transparent;color:var(--accent)}
+.header-account .profile-link{font:inherit;min-height:0;padding:0;border:0;background:transparent;color:#eee;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profit-context{display:grid;justify-items:center;gap:4px;margin:5px 0 10px}
+.cash-profit{display:flex;align-items:baseline;gap:8px;justify-content:center;flex-wrap:wrap}
+.cash-profit strong{font-family:var(--display-font);font-size:20px;font-weight:700}
+.cash-profit .positive{color:var(--positive)}.cash-profit .loss{color:var(--loss)}.cash-profit .unknown{color:var(--muted)}
+.courier-panel .heading{gap:8px;flex-wrap:wrap}.courier-panel label.check{display:inline-flex;align-items:center;gap:8px}.courier-panel label.check input{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--accent)}
+.courier-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.courier-metrics>div{display:grid;justify-items:center;text-align:center;gap:3px;min-width:0}.courier-metrics>div+div{border-left:1px solid var(--border)}
+.courier-metrics strong{font-family:var(--display-font);font-size:20px;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:680px){.header-account .profile-link{max-width:110px}.courier-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.courier-metrics>div:nth-child(3){border-left:0}}

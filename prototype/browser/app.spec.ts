@@ -306,7 +306,9 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('eim.development.workspace.v1')??'{}').settings?.finance?.privateContractFee)).toBe('1234');
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(page.locator('.ledger')).toContainText('Comisión orden de compra');
- await expect(page.locator('.ledger')).toContainText('Transporte');
+ await expect(page.locator('.ledger')).not.toContainText('Transporte');
+ await page.getByRole('checkbox',{name:/Usar transporte manual/}).check();await expect(page.locator('.ledger')).toContainText('Transporte');
+ await page.getByRole('checkbox',{name:'Usar courier',exact:true}).check();await expect(page.getByRole('checkbox',{name:/Usar transporte manual/})).not.toBeChecked();await expect(page.locator('.ledger')).not.toContainText('Transporte');await page.getByRole('checkbox',{name:'Usar courier',exact:true}).uncheck();
  await expect(page.locator('.ledger')).not.toContainText('Impuesto de venta');
  await expect(page.locator('.ledger'),await page.locator('.ledger').innerText()).toContainText('1,234.00 ISK');
  await expect(page.locator('.ledger').getByRole('button',{name:'1,234.00 ISK',exact:true})).toBeVisible();
@@ -503,3 +505,12 @@ test('dashboard uses shared profit and material table headers, including narrow 
 
 
 test('global reference price uses the same requirements and respects per-plan override',async({page})=>{await page.goto('/app.html');const material=page.locator('.materials-pane tbody tr').filter({hasText:'Helium Isotopes'});await expect(material.getByRole('button',{name:'120.00',exact:true})).toBeVisible();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();const row=page.locator('.settings-prices tbody tr').filter({hasText:'Helium Isotopes'});await row.getByRole('button',{name:'120.00',exact:true}).dblclick();await row.getByRole('textbox',{name:'Precio manual'}).fill('160.00');await row.getByRole('textbox',{name:'Precio manual'}).press('Enter');await page.getByRole('button',{name:'Diseño',exact:true}).click();await expect(material.getByRole('button',{name:'160.00',exact:true})).toBeVisible();await material.getByRole('button',{name:'160.00',exact:true}).dblclick();await material.getByRole('textbox',{name:'Precio manual'}).fill('190.00');await material.getByRole('textbox',{name:'Precio manual'}).press('Enter');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await row.getByRole('button',{name:'Restaurar Helium Isotopes',exact:true}).click();await page.getByRole('button',{name:'Diseño',exact:true}).click();await expect(material.getByRole('button',{name:'190.00',exact:true})).toBeVisible();await material.getByRole('button',{name:'Restaurar',exact:true}).click();await expect(material.getByRole('button',{name:'100.00',exact:true})).toBeVisible();});
+
+test('home and profile navigation preserve draft, cash and economic values are distinguished',async({page})=>{
+ await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('123');
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(page.locator('.dashboard-profit .cash-profit')).toContainText('Ganancia de caja');
+ await expect(page.locator('.dashboard-profit .profit-context')).toContainText('Ganancia económica');
+ await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
+ await page.locator('.brand-home').click();await expect(page.getByLabel('Runs',{exact:true})).toHaveValue('123');
+});

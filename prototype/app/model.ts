@@ -1,4 +1,4 @@
-import {financeDefaults,procurementExpenses} from './finance.ts';
+import {financeDefaults,procurementExpenses,estimateCourier} from './finance.ts';
 import type {FinanceSettings} from './finance.ts';
 import {validatePurchases,reconcilePurchases} from './purchases.ts';
 import type {Purchase} from './purchases.ts';
@@ -24,7 +24,7 @@ import type {MarketQuote,Reference} from '../market.ts';
 import {resolvePrice,parseISK} from '../interactions.ts';
 import type {Overrides} from '../interactions.ts';
 import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
-export type Draft={runs:number;me:number;te:number;manual:Overrides;materialExcluded?:number[];piPurchaseExcluded?:number[];recipeKey?:string;salePrice?:string;installation?:string;blueprintRemoved?:number[];blueprintPrices?:Overrides;additionalBlueprintCost?:string|null;legacyCopyRuns?:number;components?:string[];purchases?:Purchase[];piStrategy?:'best'|'easy';inventionAssumptions?:InventionAssumptions};
+export type Draft={transport?:'courier'|'manual';runs:number;me:number;te:number;manual:Overrides;materialExcluded?:number[];piPurchaseExcluded?:number[];recipeKey?:string;salePrice?:string;installation?:string;blueprintRemoved?:number[];blueprintPrices?:Overrides;additionalBlueprintCost?:string|null;legacyCopyRuns?:number;components?:string[];purchases?:Purchase[];piStrategy?:'best'|'easy';inventionAssumptions?:InventionAssumptions};
 const fallback:IndustrialRecipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
 export function recipeFor(d:Draft,c?:CurrentCatalog):IndustrialRecipe{const key=d.recipeKey??defaultRecipeKey;const r=c?.recipes.get(key)??(!c&&key===defaultRecipeKey?fallback:undefined);if(!r)throw Error('Recipe unavailable: '+key);return r;}
 export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},materialExcluded:undefined,piPurchaseExcluded:undefined,salePrice:undefined,installation:undefined,blueprintRemoved:undefined,blueprintPrices:undefined,additionalBlueprintCost:undefined,legacyCopyRuns:undefined,components:undefined,purchases:undefined,piStrategy:undefined,inventionAssumptions:undefined};}
@@ -40,6 +40,7 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   if(!Number.isSafeInteger(d.runs)||d.runs<1||d.runs>1000000||!Number.isInteger(d.me)||d.me<0||d.me>10||!Number.isInteger(d.te)||d.te<0||d.te>20||d.te%2!==0||!d.manual||typeof d.manual!=='object'||Array.isArray(d.manual))throw Error('Invalid draft');
   if(d.recipeKey!==undefined&&(typeof d.recipeKey!=='string'||!/^\d+:[mr]:\d+$/.test(d.recipeKey)))throw Error('Invalid recipe key');
   const recipe=recipeFor(d,catalog);if(recipe.activity==='reaction'&&(d.me!==0||d.te!==0))throw Error('Invalid reaction efficiencies');
+  if(d.transport!==undefined&&d.transport!=='courier'&&d.transport!=='manual')throw Error('Invalid transport mode');
   if(d.salePrice!==undefined)parseISK(d.salePrice);
   if(d.installation!==undefined)parseISK(d.installation);
   const legacy=d.blueprint===undefined?undefined:validateBlueprint(d.blueprint,recipe);
@@ -65,7 +66,7 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   const materialExcluded=d.materialExcluded??[];if(!Array.isArray(materialExcluded)||materialExcluded.some(id=>!Number.isSafeInteger(id)||!allowed.includes(id))||new Set(materialExcluded).size!==materialExcluded.length)throw Error('Invalid shopping exclusions');
   const piPurchaseExcluded=d.piPurchaseExcluded??[];if(!Array.isArray(piPurchaseExcluded)||piPurchaseExcluded.some(id=>!Number.isSafeInteger(id)||id<=0||(catalog&&!catalog.names.has(id)))||new Set(piPurchaseExcluded).size!==piPurchaseExcluded.length)throw Error('Invalid PI shopping exclusions');
   const manual:Overrides={};for(const id of allowed)if(Object.hasOwn(d.manual,id)){parseISK(d.manual[id]);manual[id]=d.manual[id];}
-  return {runs:d.runs,me:d.me,te:d.te,manual,...(materialExcluded.length?{materialExcluded}:{}),...(piPurchaseExcluded.length?{piPurchaseExcluded}:{}),...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(removed.length?{blueprintRemoved:removed}:{}),...(Object.keys(blueprintPrices).length?{blueprintPrices}:{}),...(additionalBlueprintCost===undefined?{}:{additionalBlueprintCost}),...(legacyCopyRuns===undefined?{}:{legacyCopyRuns}),...(components===undefined?{}:{components}),...(purchases===undefined?{}:{purchases}),...(d.piStrategy===undefined?{}:{piStrategy:d.piStrategy}),...(Object.keys(inventionAssumptions).length?{inventionAssumptions}:{})};
+  return {runs:d.runs,me:d.me,te:d.te,manual,...(d.transport===undefined?{}:{transport:d.transport}),...(materialExcluded.length?{materialExcluded}:{}),...(piPurchaseExcluded.length?{piPurchaseExcluded}:{}),...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(removed.length?{blueprintRemoved:removed}:{}),...(Object.keys(blueprintPrices).length?{blueprintPrices}:{}),...(additionalBlueprintCost===undefined?{}:{additionalBlueprintCost}),...(legacyCopyRuns===undefined?{}:{legacyCopyRuns}),...(components===undefined?{}:{components}),...(purchases===undefined?{}:{purchases}),...(d.piStrategy===undefined?{}:{piStrategy:d.piStrategy}),...(Object.keys(inventionAssumptions).length?{inventionAssumptions}:{})};
 }
 export function requiredBlueprints(d:Draft,root:IndustrialRecipe,c?:CurrentCatalog,graph?:ProductionPlan){
  const components=(d.components??[]).flatMap(k=>{const r=c?.recipes.get(k);return r&&(graph?.status!=='confirmed'||graph.jobs.some(j=>j.blueprintId===r.blueprintId))?[r]:[];});
@@ -102,13 +103,15 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   if(componentCost!==null&&componentCost>0n)expenses.push({id:'additional-blueprints',label:'Additional blueprint costs',amount:componentCost,paid:false});
   const graph=context?.componentPlan;
   const purchases=reconcilePurchases(rows,d.purchases??[],inventory.stationId);
-  const procurement=procurementExpenses(rows,prices,finance);
+  const procurement=procurementExpenses(rows,prices,finance,d.transport==='manual');
+  const courier=d.transport==='courier'?estimateCourier(rows,context?.catalog?.volumes??new Map(),new Map(rows.flatMap(r=>{const p=market?.mode==='live'?reference(market.quotes.get(r.id),'jita-sell',market.now):undefined;return p===undefined?[]:[[r.id,parseISK(p)] as const];}))):null;
+  if(courier?.cost!=null&&courier.cost>0n)expenses.push({id:'courier',label:'Courier',amount:courier.cost,paid:false});
   expenses.push(...purchases.expenses,...procurement.expenses);
-  const missing=[...(installation===null?['Installation estimate']:[]),...(blueprint.expense===null?['Blueprint acquisition']:[]),...(componentCost===null?['Additional blueprint costs']:[]),...(!purchases.complete?['Purchase reconciliation']:[]),...(!procurement.complete?['Procurement fees']:[]),...(hasComponents&&graph?.status!=='confirmed'?['Component production']:[])];
+  const missing=[...(installation===null?['Installation estimate']:[]),...(blueprint.expense===null?['Blueprint acquisition']:[]),...(componentCost===null?['Additional blueprint costs']:[]),...(!purchases.complete?['Purchase reconciliation']:[]),...(!procurement.complete?['Procurement fees']:[]),...(courier&&courier.cost===null?['Courier estimate']:[]),...(hasComponents&&graph?.status!=='confirmed'?['Component production']:[])];
   const ledger=accountProject(rows,purchases.lots,prices,expenses,sale?.net??null,missing);
   // Base blueprint duration from the pinned legacy recipe: 900 seconds per run.
   // TE only; excludes skills, facility bonuses and queue delays.
   const jobPlan=context?.profile||d.legacyCopyRuns!==undefined?plannedJobs(recipe,d.runs,d.me,d.te,context?.profile,d.legacyCopyRuns):null;
   const durationSeconds=graph?.status==='confirmed'?graph.jobs.reduce((n,j)=>n+j.baseSeconds,0):jobPlan?.seconds??Number((BigInt(recipe.baseSeconds)*BigInt(d.runs)*BigInt(100-(recipe.activity==='reaction'?0:d.te))+99n)/100n);
-  return {recipe,blueprint,blueprintRows,graph,componentCost,purchases,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
+  return {recipe,blueprint,blueprintRows,graph,componentCost,purchases,courier,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
 }
