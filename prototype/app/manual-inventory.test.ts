@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {applyManualInventory,manualSnapshot,parseInventory,validateManualStations} from './manual-inventory.ts';
+import {allocate} from '../engine.ts';
+const names=new Map([[34,'Tritanium'],[16274,'Helium Isotopes']]);
+const initial=parseInventory('Tritanium 1,000\nHelium Isotopes\t200\nTritanium 30',names);assert.deepEqual(initial,{34:1030,16274:200});
+assert.throws(()=>parseInventory('Tritanium 1,00',names));assert.throws(()=>parseInventory('Unknown 5',names));
+const first=applyManualInventory({},'A',initial,1);
+assert.equal(first.stations[first.stationId].reviews[0].changes,null);
+const second=applyManualInventory(first.stations,'A',{34:1100,16274:100},2);
+assert.deepEqual(second.stations[second.stationId].reviews[1].changes,[{id:34,change:70},{id:16274,change:-100}]);
+const third=applyManualInventory(second.stations,'B',{},3);
+assert.equal(third.stations[third.stationId].reviews[0].changes,null);assert.equal(Object.keys(third.stations).length,2);
+assert.equal(allocate([{id:34,name:'Tritanium',quantity:1200}],manualSnapshot(second.stations[second.stationId]),second.stationId)[0].remaining,100);
+assert.equal(allocate([{id:34,name:'Tritanium',quantity:1200}],manualSnapshot(second.stations[second.stationId]),third.stationId)[0].remaining,null);
+assert.deepEqual(validateManualStations(JSON.parse(JSON.stringify(third.stations))),third.stations);
+assert.throws(()=>applyManualInventory(third.stations,'A',{},2));
+console.log('PASS manual station snapshots, exact import and observed inventory history');
