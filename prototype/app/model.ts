@@ -14,7 +14,7 @@ import {helium} from '../helium.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
 import type {IndustrialRecipe} from '../catalog.ts';
-import {plannedJobs,estimatedInstallation} from './industry-profile.ts';
+import {plannedJobs,estimatedInstallation,estimatedGraphInstallation} from './industry-profile.ts';
 import type {Profile} from './industry-profile.ts';
 import type {PublicIndustryData} from '../industry-data.ts';
 import {reference} from '../market.ts';
@@ -69,7 +69,7 @@ export function requiredBlueprints(d:Draft,root:IndustrialRecipe,c?:CurrentCatal
  return [...new Map([root,...components].map(r=>[r.blueprintId,r])).values()];
 }
 export function blueprintRequests(project:string,d:Draft,root:IndustrialRecipe,c?:CurrentCatalog,graph?:ProductionPlan):BlueprintRequest[]{return requiredBlueprints(d,root,c,graph).map(r=>({id:project+':'+r.blueprintId,recipe:r,runs:d.runs,me:r.blueprintId===root.blueprintId?d.me:0,te:r.blueprintId===root.blueprintId?d.te:0,intent:{kind:r.activity==='reaction'?'formula':'bpo',source:d.blueprintRemoved?.includes(r.blueprintId)?'provided':'purchase'}}));}
-export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;reservedBlueprints?:ReadonlyMap<number,BlueprintReservation>;componentPlan?:ProductionPlan;finance?:FinanceSettings;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number}}){
+export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;profiles?:Readonly<Record<string,Profile>>;reservedBlueprints?:ReadonlyMap<number,BlueprintReservation>;componentPlan?:ProductionPlan;finance?:FinanceSettings;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number}}){
   if(!Number.isInteger(d.te)||d.te<0||d.te>20)throw RangeError('Invalid TE');
   const recipe=recipeFor(d,context?.catalog);const fixture=recipe.id===4247&&recipe.blueprintId===4315&&context?.market?.mode!=='live';
   const market=context?.market;
@@ -83,7 +83,8 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const finance=context?.finance??financeDefaults;
   const sale=salePrice===null?null:saleLedger(BigInt(units)*salePrice,channel,finance.salesTaxBps,finance.salesBrokerBps,parseISK(finance.privateContractFee));
   const hasComponents=Boolean(d.components?.length);
-  const calculatedInstallation=hasComponents?null:estimatedInstallation(recipe,d.runs,context?.profile,context?.industryData??null,market?.now??Date.now(),d.legacyCopyRuns);
+  const calculationTime=market?.now??Date.now();
+  const calculatedInstallation=hasComponents?(context?.componentPlan?.status==='confirmed'?estimatedGraphInstallation(context.componentPlan.jobs,[{recipe,profile:context.profile},...(d.components??[]).flatMap(k=>{const r=context.catalog?.recipes.get(k);return r?[{recipe:r,profile:context.profiles?.[k]}]:[];})],context.industryData??null,calculationTime):null):estimatedInstallation(recipe,d.runs,context?.profile,context?.industryData??null,calculationTime,d.legacyCopyRuns);
   const installation=d.installation!==undefined?parseISK(d.installation):calculatedInstallation?.total??(fixture&&!context?.profile&&!hasComponents?500000n:null);
   const blueprintRows=requiredBlueprints(d,recipe,context?.catalog,context?.componentPlan).filter(r=>!d.blueprintRemoved?.includes(r.blueprintId)).map(r=>{
     const id=r.blueprintId,marketPrice=market?.mode==='live'?reference(market.quotes.get(id),'jita-buy',market.now):fixture&&id===4315?'100.00':undefined;

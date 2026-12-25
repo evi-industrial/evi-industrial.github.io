@@ -12,7 +12,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  const signed=base({alg:'RS256',kid:'fixture-key'})+'.'+base(payload);
  const token=signed+'.'+sign('RSA-SHA256',Buffer.from(signed),privateKey).toString('base64url');
  const cors={'access-control-allow-origin':origin,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS','access-control-expose-headers':'x-pages,last-modified,expires'};
- let tokenCalls=0,assetCalls=0;const trace:string[]=[];
+ let tokenCalls=0,assetCalls=0,failInventory=false;const trace:string[]=[];
  await page.route('**/*',r=>r.abort());
  page.on('request',r=>{const u=new URL(r.url());if(u.hostname==='login.eveonline.com'||u.hostname==='evi-industrial.github.io')trace.push(r.method()+' '+u.hostname+u.pathname);});
  page.on('pageerror',e=>trace.push('pageerror: '+e.name));
@@ -39,7 +39,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.route('https://esi.evetech.net/**',async r=>{
   const u=new URL(r.request().url());
   if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
-  if(u.pathname.endsWith('/assets/')){assetCalls++;expect(r.request().headers()['authorization']).toBe('Bearer '+token);return r.fulfill({headers:{...cors,'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString()},json:[{item_id:100,location_id:60003760,location_type:'station',location_flag:'Hangar',type_id:16274,quantity:70000,is_singleton:false}]});}
+  if(u.pathname.endsWith('/assets/')){assetCalls++;expect(r.request().headers()['authorization']).toBe('Bearer '+token);if(failInventory)return r.fulfill({status:503,headers:cors,body:''});return r.fulfill({headers:{...cors,'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString()},json:[{item_id:100,location_id:60003760,location_type:'station',location_flag:'Hangar',type_id:16274,quantity:70000,is_singleton:false}]});}
   if(u.pathname.endsWith('/blueprints/'))return r.fulfill({headers:{...cors,'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString()},json:[{item_id:101,type_id:4315,location_id:60003760,location_flag:'Hangar',quantity:-2,runs:200,material_efficiency:10,time_efficiency:20}]});
   if(u.pathname.endsWith('/industry/jobs/')){expect(u.searchParams.get('include_completed')).toBe('false');return r.fulfill({headers:{...cors,expires:new Date(Date.now()+120000).toUTCString()},json:[]});}
   if(u.pathname.endsWith('/planets/'))return r.fulfill({headers:{...cors,expires:new Date(Date.now()+120000).toUTCString()},json:[{planet_id:123,solar_system_id:30000142,num_pins:20,upgrade_level:5,planet_type:'barren'}]});
@@ -83,7 +83,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.reload();await expect(page.locator('.notice')).toHaveCount(0);
  await expect.poll(async()=>Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
  expect(tokenCalls).toBe(1);expect(assetCalls).toBeGreaterThanOrEqual(2);
- await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();await page.getByRole('button',{name:'Modo invitado',exact:true}).click();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();failInventory=true;await page.getByRole('button',{name:'Actualizar',exact:true}).click();await expect(page.getByText('No se pudo confirmar el inventario.',{exact:true})).toBeVisible();await expect(page.locator('.character-name')).toContainText('Colonias detectadas: 1');await expect(page.locator('.character-name')).toContainText('Planos registrados: 1');await page.getByRole('button',{name:'Modo invitado',exact:true}).click();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
 });

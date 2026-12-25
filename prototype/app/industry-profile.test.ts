@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {emptyProfile,plannedJobs,estimatedInstallation,validateProfile} from './industry-profile.ts';
+import {emptyProfile,plannedJobs,estimatedInstallation,estimatedGraphInstallation,validateProfile} from './industry-profile.ts';
 import {helium} from '../helium.ts';
 import {buildModel,initialDraft,initialStock} from './model.ts';
 import {defaults,draftAllocation,savePlan,activeAllocations} from './workspace.ts';
@@ -20,3 +20,5 @@ assert.equal(buildModel({...initialDraft,installation:'0'},initialStock,'private
 assert.equal(buildModel(initialDraft,initialStock,'private-contract', {...context,industryData:null}).ledger.totals,null);
 assert.throws(()=>validateProfile({...p,maxRuns:-1}));
 console.log('PASS integrated industry profile, job splits, shared allocation and fee precedence');
+
+const splitCost=estimatedGraphInstallation([{productId:r.id,blueprintId:r.blueprintId,runs:100},{productId:r.id,blueprintId:r.blueprintId,runs:100}],[{recipe:r,profile:p}],data,1);assert.equal(splitCost?.total,cost.total);assert.deepEqual(splitCost?.lines,cost.lines);assert.equal(estimatedGraphInstallation([{productId:r.id,blueprintId:r.blueprintId,runs:100}],[{recipe:r}],data,1),null);

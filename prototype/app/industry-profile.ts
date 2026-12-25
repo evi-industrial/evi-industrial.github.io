@@ -29,3 +29,15 @@ export function estimatedInstallation(recipe:IndustrialRecipe,runs:number,p:Prof
  for(const n of blueprintRunChunks(runs,p.maxRuns||runs,copyRuns)){const cost=installationLedger(recipe,n,data.adjusted,{...p.rates,systemIndex});if(cost.total===null)return null;total+=cost.total;for(const l of cost.lines)lines.set(l.id,(lines.get(l.id)??0n)+l.amount);}
  return {total,lines:[...lines].map(([id,amount])=>({id,amount})),systemIndex};
 }
+
+// Use the exact jobs already calculated by the production graph, without splitting them again.
+export function estimatedGraphInstallation(jobs:readonly {productId:number;blueprintId:number;runs:number}[],recipes:readonly {recipe:IndustrialRecipe;profile?:Profile}[],data:PublicIndustryData|null,now:number){
+ if(!data||data.expiresAt<=now||!jobs.length)return null;
+ let total=0n;const lines=new Map<string,bigint>(),indices=new Set<number>();
+ for(const job of jobs){const found=recipes.find(x=>x.recipe.id===job.productId&&x.recipe.blueprintId===job.blueprintId);if(!found?.profile)return null;
+  const {recipe,profile:p}=found,systemIndex=p.rates.systemIndex??data.systems.get(Number(p.systemId))?.get(recipe.activity)??null;
+  const cost=installationLedger(recipe,job.runs,data.adjusted,{...p.rates,systemIndex});if(cost.total===null||systemIndex===null)return null;
+  total+=cost.total;indices.add(systemIndex);for(const l of cost.lines)lines.set(l.id,(lines.get(l.id)??0n)+l.amount);
+ }
+ return {total,lines:[...lines].map(([id,amount])=>({id,amount})),systemIndex:indices.size===1?[...indices][0]:null};
+}

@@ -20,7 +20,7 @@ export function portfolio(w:Workspace,inventory:Inventory,c:CurrentCatalog,input
  const seen=new Set<string>(),duplicate=new Set<string>();
  for(const p of plans)for(const lot of p.draft.purchases??[]){if(seen.has(lot.id))duplicate.add(lot.id);seen.add(lot.id);}
  const projects=allocations.map(a=>{const p=plans.find(p=>p.id===a.id)!;const reservation=new Map<number,BlueprintReservation>();for(const request of requests.filter(r=>r.id.startsWith(p.id+':'))){const r=reservations.get(request.id);if(r)reservation.set(request.recipe.blueprintId,r);}
-  const model=buildModel(p.draft,inventory,settings.channel,{rows:a.rows,componentPlan:a.graph,finance:settings.finance,catalog:c,profile:settings.industryProfiles?.[p.draft.recipeKey??defaultRecipeKey],settingsPrices:mode==='live'?settings.livePrices??{}:settings.prices,market,industryData:inputs.industryData,reservedBlueprints:reservation});
+  const model=buildModel(p.draft,inventory,settings.channel,{rows:a.rows,componentPlan:a.graph,finance:settings.finance,catalog:c,profile:settings.industryProfiles?.[p.draft.recipeKey??defaultRecipeKey],profiles:settings.industryProfiles,settingsPrices:mode==='live'?settings.livePrices??{}:settings.prices,market,industryData:inputs.industryData,reservedBlueprints:reservation});
   return {id:p.id,model};
  });
  const complete=projects.filter(p=>p.model.ledger.totals!==null&&p.model.sale!==null).length;

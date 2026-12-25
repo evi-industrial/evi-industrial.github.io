@@ -13,6 +13,7 @@ export function parseIndustryData(prices:unknown,systems:unknown,expiresAt:numbe
 export class PublicIndustry{
  private readonly fetcher:typeof fetch;private readonly clock:()=>number;private cache:PublicIndustryData|null=null;private blockedUntil=0;
  constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock=Date.now){this.fetcher=fetcher;this.clock=clock;}
+ retryDelay(){return Math.max(60000,this.blockedUntil-this.clock());}
  async get(signal?:AbortSignal){
   if(signal?.aborted||this.clock()<this.blockedUntil)throw Error('Industry request paused');
   if(this.cache&&this.cache.expiresAt>this.clock())return this.cache;
