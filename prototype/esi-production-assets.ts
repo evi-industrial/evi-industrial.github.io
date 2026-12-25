@@ -1,4 +1,7 @@
 export const blueprintScope='esi-characters.read_blueprints.v1',planetScope='esi-planets.manage_planets.v1';
+export const jobScope='esi-industry.read_character_jobs.v1';
+export type IndustryJob={id:number;blueprintId:number;status:'active'|'paused'|'ready'|'cancelled'|'delivered'|'reverted'};
+export function readJobs(raw:unknown):IndustryJob[]{if(!Array.isArray(raw))throw Error('Invalid jobs');const seen=new Set<number>();return raw.map(j=>{if(!j||!int(j.job_id,1)||seen.has(j.job_id)||!int(j.blueprint_id,1)||!['active','paused','ready','cancelled','delivered','reverted'].includes(j.status))throw Error('Invalid job');seen.add(j.job_id);return {id:j.job_id,blueprintId:j.blueprint_id,status:j.status};});}
 export type BlueprintRecord={id:number;typeId:number;locationId:number;flag:string;quantity:number;runs:number;me:number;te:number};
 export type Colony={planetId:number;systemId:number;pins:number;level:number;type:string};
 export type Revision<T>={data:T;expiresAt:number};
@@ -21,12 +24,12 @@ export class ProductionAssets{
  private blockedUntil=0;
  private readonly access:Access;private readonly fetcher:typeof fetch;private readonly clock:()=>number;
  constructor(access:Access,fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now){this.access=access;this.fetcher=fetcher;this.clock=clock;}
- private async load(id:string,route:'blueprints'|'planets',scope:string,signal?:AbortSignal){
+ private async load(id:string,route:'blueprints'|'planets'|'industry/jobs',scope:string,signal?:AbortSignal){
   if(!/^[1-9]\d*$/.test(id)||!int(Number(id),1))throw Error('Invalid character');
   const pages:unknown[]=[];let count=1,stamp='',expires=Infinity;
   for(let page=1;page<=count;page++){
    if(signal?.aborted||this.clock()<this.blockedUntil||this.clock()>=expires)throw Error('Request paused');
-   const u=new URL('/characters/'+id+'/'+route+'/','https://esi.evetech.net');u.searchParams.set('compatibility_date','2026-12-23');u.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');if(route==='blueprints')u.searchParams.set('page',String(page));
+   const u=new URL('/characters/'+id+'/'+route+'/','https://esi.evetech.net');u.searchParams.set('compatibility_date','2026-12-23');u.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');if(route==='blueprints')u.searchParams.set('page',String(page));if(route==='industry/jobs')u.searchParams.set('include_completed','false');
    let response:Response|undefined;
    for(const force of [false,true]){const token=await this.access(id,force,scope);if(signal?.aborted||!token||/[\r\n]/.test(token))throw Error('Invalid authorization');
     const timeout=AbortSignal.timeout(25000);
@@ -46,6 +49,7 @@ export class ProductionAssets{
   return {raw:pages,expiresAt:expires};
  }
  async blueprints(id:string,signal?:AbortSignal):Promise<Revision<BlueprintRecord[]>>{const r=await this.load(id,'blueprints',blueprintScope,signal);return {data:readBlueprints(r.raw),expiresAt:r.expiresAt};}
+ async jobs(id:string,signal?:AbortSignal):Promise<Revision<IndustryJob[]>>{const r=await this.load(id,'industry/jobs',jobScope,signal);return {data:readJobs(r.raw),expiresAt:r.expiresAt};}
  async colonies(id:string,signal?:AbortSignal):Promise<Revision<Colony[]>>{const r=await this.load(id,'planets',planetScope,signal);return {data:readColonies(r.raw),expiresAt:r.expiresAt};}
 }
 // Ownership evidence, not availability: an installed or reserved blueprint cannot be assumed free.
