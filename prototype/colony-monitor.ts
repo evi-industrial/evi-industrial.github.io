@@ -9,3 +9,16 @@ export function extractorState(pin:Pin,now:number){if(!pin.extractor||pin.expiry
 export function colonyStatus(observation:ColonyObservation|undefined,now:number){if(!observation||observation.expiresAt<=now)return {state:'unknown' as const,remaining:null};const extractors=observation.pins.filter(p=>p.extractor);const ends=extractors.flatMap(p=>p.expiry===null?[]:[p.expiry]);return {state:ends.some(e=>e<=now)?'expired' as const:ends.length?'scheduled' as const:'unknown' as const,remaining:ends.length?Math.max(0,Math.min(...ends)-now):null};}
 
 export function contentsVolume(contents:Pin['contents'],volumes:ReadonlyMap<number,number>){if(contents===null||contents.some(c=>!volumes.has(c.id)))return null;const value=contents.reduce((n,c)=>n+c.quantity*volumes.get(c.id)!,0);return Number.isFinite(value)?Math.round(value*1000)/1000:null;}
+
+/** Fraction of the recorded extractor program elapsed, not actual production or cycle progress. */
+export function programProgress(pin:Pin,now:number):number|null{
+ if(!pin.extractor||pin.install===null||pin.expiry===null||pin.expiry<=pin.install||!Number.isFinite(now))return null;
+ return Math.max(0,Math.min(1,(now-pin.install)/(pin.expiry-pin.install)));
+}
+export function monitorSummary(rows:{capacity:number|null;colonies:number|null}[],observations:(ColonyObservation|null|undefined)[],now:number){
+ const capacity=rows.every(r=>r.capacity!==null)?rows.reduce((n,r)=>n+r.capacity!,0):null;
+ const used=rows.every(r=>r.colonies!==null)?rows.reduce((n,r)=>n+r.colonies!,0):null;
+ const expired=observations.reduce((n,r)=>n+(r&&r.expiresAt>now?r.pins.filter(p=>extractorState(p,now)==='expired').length:0),0);
+ const pending=observations.filter(r=>!r||r.expiresAt<=now||r.pins.some(p=>p.extractor&&p.expiry===null)).length;
+ return {capacity,used,available:capacity!==null&&used!==null&&rows.every(r=>r.colonies!<=r.capacity!)?capacity-used:null,expired,pending};
+}

@@ -262,3 +262,14 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .dashboard-price-entry :is(.price,.price-editor){width:min(100%,190px);justify-self:center}
 .dashboard-price-panel .restore-price:disabled{visibility:hidden}
 @media(max-width:680px){.dashboard-price-fields,.dashboard-material-prices{grid-template-columns:minmax(0,1fr);gap:6px}.dashboard-price-entry{grid-template-columns:minmax(0,1fr) minmax(0,128px);align-items:center;justify-items:start;text-align:left;gap:8px}.dashboard-price-entry :is(.price,.price-editor){width:100%;justify-self:end}.dashboard-material-prices .ledger-row{padding:1px 0}}
+
+/* Compact PI matrix summary; do not conflate unknown observations with free slots. */
+.pi-monitor .monitor-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:8px 0;border:1px solid var(--border);border-radius:8px}
+.monitor-overview>div{display:grid;justify-items:center;text-align:center;align-content:start;gap:3px;padding:4px 8px;min-width:0}
+.monitor-overview>div+div{border-left:1px solid var(--border)}
+.monitor-overview strong{font-family:var(--display-font);font-size:clamp(16px,2vw,22px);line-height:1.15;overflow-wrap:anywhere}
+.monitor-product{max-width:100%;overflow-wrap:anywhere}
+.monitor-planet small{max-width:100%;text-align:center;overflow-wrap:anywhere}
+.monitor-program progress{width:100%;min-width:80px;max-width:160px;accent-color:var(--accent)}
+.monitor-planet:focus-visible{outline-offset:1px}
+@media(max-width:680px){.monitor-overview>div{padding:4px}.monitor-overview strong{font-size:16px}}

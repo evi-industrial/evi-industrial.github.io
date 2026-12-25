@@ -17,3 +17,9 @@ import {readColonyLayout,colonyStatus} from './colony-monitor.ts';
 const pins=readColonyLayout({pins:[{pin_id:123,type_id:2254,contents:[{type_id:34,amount:10}],expiry_time:'2026-12-25T12:00:00Z',extractor_details:{product_type_id:34,heads:[{}],cycle_time:900,qty_per_cycle:100}}]});assert.equal(pins[0].extractor?.quantity,100);assert.equal(pins[0].contents?.[0].quantity,10);const now=Date.parse('2026-12-25T13:00:00Z');assert.equal(colonyStatus({name:null,pins,observedAt:now,expiresAt:now+60000},now).state,'expired');assert.equal(colonyStatus({name:null,pins,observedAt:now,expiresAt:now},now).state,'unknown');assert.equal(colonyStatus(undefined,now).state,'unknown');assert.throws(()=>readColonyLayout({pins:[{pin_id:123,type_id:2254,contents:[{type_id:34,amount:-1}]}]}));
 
 import {contentsVolume} from './colony-monitor.ts';assert.equal(contentsVolume([{id:34,quantity:100}],new Map([[34,0.01]])),1);assert.equal(contentsVolume([{id:34,quantity:100}],new Map()),null);assert.equal(contentsVolume([],new Map()),0);
+
+import {programProgress,monitorSummary} from './colony-monitor.ts';
+const program={...pins[0],install:now-2000,expiry:now+2000};
+assert.equal(programProgress(program,now),0.5);assert.equal(programProgress(program,now+3000),1);assert.equal(programProgress({...program,install:null},now),null);
+assert.deepEqual(monitorSummary([{capacity:5,colonies:1}],[{name:null,pins,observedAt:now,expiresAt:now+60000}],now),{capacity:5,used:1,available:4,expired:1,pending:0});
+assert.deepEqual(monitorSummary([{capacity:5,colonies:1},{capacity:6,colonies:null}],[{name:null,pins,observedAt:now,expiresAt:now}],now),{capacity:11,used:null,available:null,expired:0,pending:1});
