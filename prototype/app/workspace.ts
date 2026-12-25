@@ -1,3 +1,5 @@
+import {availablePlanets,validateSchedule} from '../pi.ts';
+import type {PIProfile,PISchedule} from '../pi.ts';
 import {parseISK} from '../interactions.ts';
 import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
 import {allocate} from '../engine.ts';
@@ -11,7 +13,7 @@ import type {Profile} from './industry-profile.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>};
+export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean};
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[]};
 export const workspaceKey='eim.development.workspace.v1';
@@ -31,6 +33,10 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  if(w.settings.marketMode!==undefined&&!['demo','live'].includes(w.settings.marketMode))throw Error('Invalid market mode');
  if([w.settings.buyReference,w.settings.sellReference].some(x=>x!==undefined&&!allowed.includes(x)))throw Error('Invalid market reference');
  const profiles:Record<string,Profile>={};if(w.settings.industryProfiles!==undefined){if(!w.settings.industryProfiles||typeof w.settings.industryProfiles!=='object'||Array.isArray(w.settings.industryProfiles))throw Error('Invalid profiles');for(const [key,p] of Object.entries(w.settings.industryProfiles)){if(!/^\d+:[mr]:\d+$/.test(key)||(c&&!c.recipes.has(key)))throw Error('Unknown profile recipe');profiles[key]=validateProfile(p);}}
+ if(w.settings.piProfiles!==undefined){if(!Array.isArray(w.settings.piProfiles))throw Error('Invalid PI profiles');availablePlanets(w.settings.piProfiles);}
+ if(w.settings.piSchedule!==undefined)validateSchedule(w.settings.piSchedule);
+ if(w.settings.iceYieldPpm!==undefined&&(!Number.isSafeInteger(w.settings.iceYieldPpm)||w.settings.iceYieldPpm<1||w.settings.iceYieldPpm>1000000))throw Error('Invalid ice yield');
+ if([w.settings.iceRich,w.settings.iceRare].some(x=>x!==undefined&&typeof x!=='boolean'))throw Error('Invalid ice options');
  const seen=new Set<string>();const plans=w.plans.map(p=>{
   if(typeof p.id!=='string'||!p.id||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||typeof p.active!=='boolean'||!Number.isFinite(p.updatedAt))throw Error('Invalid saved plan');
   seen.add(p.id);return {...p,draft:validateDraft(p.draft,c)};
