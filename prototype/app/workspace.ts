@@ -19,7 +19,7 @@ import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
 export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string};
-export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number};
+export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number;legacySourceId?:string;needsReview?:boolean};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[]};
 export const workspaceKey='eim.development.workspace.v1';
 export function defaults(draft:Draft=initialDraft):Workspace{return {version:1,settings:{language:'es',channel:'private-contract',stationId:'demo',inventoryConfirmed:true,prices:{16274:'120.00'}},draft,selectedId:null,plans:[]};}
@@ -50,6 +50,7 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  if([w.settings.iceRich,w.settings.iceRare].some(x=>x!==undefined&&typeof x!=='boolean'))throw Error('Invalid ice options');
  const seen=new Set<string>();const plans=w.plans.map(p=>{
   if(typeof p.id!=='string'||!p.id||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||typeof p.active!=='boolean'||!Number.isFinite(p.updatedAt))throw Error('Invalid saved plan');
+  if(p.legacySourceId!==undefined&&(typeof p.legacySourceId!=='string'||!p.legacySourceId)||p.needsReview!==undefined&&typeof p.needsReview!=='boolean'||p.active&&p.needsReview)throw Error('Invalid legacy plan review state');
   seen.add(p.id);return {...p,draft:validateDraft(p.draft,c)};
  });
  if(w.selectedId!==null&&!seen.has(w.selectedId))throw Error('Unknown selected plan');
@@ -59,7 +60,8 @@ export function savePlan(w:Workspace,name:string,id:string,now:number,start=fals
  const clean=name.trim();if(!clean||clean.length>100||!id||!Number.isFinite(now))throw Error('Invalid plan name');
  const index=w.plans.findIndex(p=>p.id===w.selectedId);
  if(index<0&&w.plans.some(p=>p.id===id))throw Error('Duplicate plan');
- const p:SavedPlan={id:index<0?id:w.plans[index].id,name:clean,draft:structuredClone(w.draft),active:start||(index>=0&&w.plans[index].active),updatedAt:now};
+ if(start&&index>=0&&w.plans[index].needsReview)throw Error('Legacy plan needs review');
+ const p:SavedPlan={...(index>=0?w.plans[index]:{}),id:index<0?id:w.plans[index].id,name:clean,draft:structuredClone(w.draft),active:start||(index>=0&&w.plans[index].active),updatedAt:now};
  const plans=[...w.plans];if(index<0)plans.push(p);else plans[index]=p;
  return {...w,selectedId:p.id,plans};
 }
