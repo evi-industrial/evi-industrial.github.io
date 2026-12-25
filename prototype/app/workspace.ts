@@ -1,3 +1,5 @@
+import {validateManualStations} from './manual-inventory.ts';
+import type {ManualStations} from './manual-inventory.ts';
 import {validateFinance} from './finance.ts';
 import type {FinanceSettings} from './finance.ts';
 import {availablePlanets,validateSchedule} from '../pi.ts';
@@ -15,7 +17,7 @@ import type {Profile} from './industry-profile.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings};
+export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations};
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[]};
 export const workspaceKey='eim.development.workspace.v1';
@@ -30,7 +32,9 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  const raw=storage.getItem(workspaceKey);
  if(raw===null)return defaults(readDraft(storage,c));
  const w=JSON.parse(raw) as Workspace;
- if(w.version!==1||!w.settings||!['es','en'].includes(w.settings.language)||!channels.includes(w.settings.channel)||!['demo','demo-empty'].includes(w.settings.stationId)||typeof w.settings.inventoryConfirmed!=='boolean'||!Array.isArray(w.plans))throw Error('Invalid workspace');
+ if(w.version!==1||!w.settings||!['es','en'].includes(w.settings.language)||!channels.includes(w.settings.channel)||typeof w.settings.stationId!=='string'||typeof w.settings.inventoryConfirmed!=='boolean'||!Array.isArray(w.plans))throw Error('Invalid workspace');
+ const manualStations=w.settings.manualStations===undefined?undefined:validateManualStations(w.settings.manualStations);
+ if(!['demo','demo-empty'].includes(w.settings.stationId)&&!manualStations?.[w.settings.stationId])throw Error('Unknown inventory station');
  const allowed=['jita-buy','jita-sell','jita-split'];
  if(w.settings.marketMode!==undefined&&!['demo','live'].includes(w.settings.marketMode))throw Error('Invalid market mode');
  if([w.settings.buyReference,w.settings.sellReference].some(x=>x!==undefined&&!allowed.includes(x)))throw Error('Invalid market reference');
@@ -45,7 +49,7 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
   seen.add(p.id);return {...p,draft:validateDraft(p.draft,c)};
  });
  if(w.selectedId!==null&&!seen.has(w.selectedId))throw Error('Unknown selected plan');
- return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c),...(w.settings.industryProfiles===undefined?{}:{industryProfiles:profiles}),...(w.settings.livePrices===undefined?{}:{livePrices:validatePrices(w.settings.livePrices,c)})},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans};
+ return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c),...(manualStations===undefined?{}:{manualStations}),...(w.settings.industryProfiles===undefined?{}:{industryProfiles:profiles}),...(w.settings.livePrices===undefined?{}:{livePrices:validatePrices(w.settings.livePrices,c)})},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans};
 }
 export function savePlan(w:Workspace,name:string,id:string,now:number,start=false):Workspace{
  const clean=name.trim();if(!clean||clean.length>100||!id||!Number.isFinite(now))throw Error('Invalid plan name');
