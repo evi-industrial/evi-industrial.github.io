@@ -65,3 +65,5 @@ Prices: double-click edit, blur/Enter commits, Escape cancels; no Save button. S
 The PI six-metric card uses only its single horizontal divider. Planets Used displays the numeric used/available count without a progress bar or extra line. Material completion progress is unaffected.
 
 Shared table actions use 26px icon slots (copy, reset, X) without button chrome. Keep header alignment and left-align quantity/status headers and values. Row reset visible only for manual price; X revealed on hover/focus or touch. Never move columns on hover. Status has colored text only.
+
+Match PI header to Costs exactly; actions below. Material reset beside category copy, reserved invisible slot until changes. Whole row hover using accent, PI purchase X/reset same shared icons. Ice efficiency compact sidebar card. Global export icon group separated vertically; common 19px glyphs. Copy feedback adjacent to the actual pointer click (keyboard anchor fallback), not the screen corner.
