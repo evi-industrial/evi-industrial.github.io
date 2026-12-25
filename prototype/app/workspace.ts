@@ -101,3 +101,15 @@ export function draftAllocation(w:Workspace,inventory:Inventory,c?:CurrentCatalo
 export function activeAllocations(w:Workspace,inventory:Inventory,c?:CurrentCatalog){
  return allocations(w,inventory,w.plans.filter(p=>p.active),c);
 }
+
+export function setProjectActive(w:Workspace,id:string,active:boolean):Workspace{
+ const p=w.plans.find(p=>p.id===id);if(!p||active&&p.needsReview)throw Error('Invalid activation');
+ if(p.active===active)return w;
+ return {...w,plans:w.plans.map(p=>p.id===id?{...p,active}:p)};
+}
+export function movePriority(w:Workspace,id:string,direction:-1|1):Workspace{
+ const active=w.plans.filter(p=>p.active),i=active.findIndex(p=>p.id===id),j=i+direction;
+ if(i<0||j<0||j>=active.length)return w;
+ const plans=[...w.plans],a=plans.findIndex(p=>p.id===id),b=plans.findIndex(p=>p.id===active[j].id);
+ [plans[a],plans[b]]=[plans[b],plans[a]];return {...w,plans};
+}
