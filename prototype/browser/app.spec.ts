@@ -62,11 +62,11 @@ test('Settings persists and active projects share one station allocation',async(
  await page.getByRole('button',{name:'Planes',exact:true}).click();
  await expect(page.getByRole('button',{name:'Second',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await page.getByLabel('Estación de inventario (simulada)').selectOption('demo-empty');
+ await page.getByLabel('Estación de inventario').selectOption('demo-empty');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(await amount()).toBe(81000);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await page.getByLabel('Estación de inventario (simulada)').selectOption('demo');
+ await page.getByLabel('Estación de inventario').selectOption('demo');
  await page.getByRole('button',{name:'120.00',exact:true}).dblclick();
  await page.getByRole('textbox',{name:'Precio manual'}).fill('140.00');
  await page.getByRole('textbox',{name:'Precio manual'}).press('Enter');
@@ -286,4 +286,15 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await expect(page.locator('.ledger').getByRole('button',{name:'1234.00 ISK',exact:true})).toBeVisible();
  await page.reload();await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await expect(f.getByLabel('Coste total contrato privado',{exact:true})).toHaveValue('1234');
+});
+
+test('Dashboard manual reference override updates Design without altering recorded purchase costs',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.getByText('Editar precios',{exact:true}).click();
+ const row=page.locator('details .ledger-row').filter({hasText:'Helium Isotopes'});
+ await row.getByRole('button',{name:'120.00',exact:true}).dblclick();
+ await row.getByRole('textbox',{name:'Precio manual'}).fill('180');await row.getByRole('textbox',{name:'Precio manual'}).press('Enter');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await expect(page.getByRole('row').filter({hasText:'Helium Isotopes'}).getByRole('button',{name:'180.00',exact:true})).toBeVisible();
 });
