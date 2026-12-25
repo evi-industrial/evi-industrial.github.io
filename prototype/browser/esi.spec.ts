@@ -66,6 +66,15 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await expect(page.getByRole('button',{name:'Ajustes',exact:true})).toHaveAttribute('aria-current','page');
  await expect(page.locator('#settings-account')).toBeVisible();
  await expect(page.locator('.character-summary')).toContainText('Fixture Pilot');await expect(page.locator('.character-card')).toHaveCount(1);await expect(page.locator('.character-card')).not.toHaveAttribute('open','');await expect(page.locator('.character-expanded')).toBeHidden();await page.locator('.character-summary').click();await expect(page.locator('.character-expanded')).toBeVisible();await expect(page.locator('.character-card')).toContainText('12,345.67 ISK');await expect(page.locator('.character-card')).toContainText('Jita');await expect(page.locator('.character-card')).toContainText('En Estación');await expect(page.locator('.character-card img[alt="Fixture Corp"]')).toBeVisible();await expect(page.locator('.character-card img[alt="Fixture Alliance"]')).toBeVisible();await expect(page.locator('.implant-icons img[data-item-icon="10212"]')).toBeVisible();await expect(page.locator('.character-ship')).toContainText('Capsule');await expect(page.locator('.character-balance')).toContainText('12,345.67 ISK');await expect(page.locator('.character-data')).not.toContainText('Advanced Industry');await expect(page.getByRole('button',{name:'Usar Inventario',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Modo Invitado',exact:true})).toHaveCount(0);
+ const originalViewport=page.viewportSize()!;
+ for(const width of [1440,1024,390]){
+  await page.setViewportSize({width,height:960});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  const geometry=await page.locator('.character-balance').evaluate(el=>{const a=el.querySelector('small')!.getBoundingClientRect(),b=el.querySelector('strong')!.getBoundingClientRect();return {gap:b.left-a.right,top:Math.abs(a.top-b.top)};});
+  expect(geometry.gap).toBeLessThanOrEqual(8);expect(geometry.top).toBeLessThanOrEqual(8);
+  await page.locator('.character-workspace').screenshot({path:'visual-review/characters-connected-'+(alternate?'next':'root')+'-'+width+'.png',animations:'disabled'});
+ }
+ await page.setViewportSize(originalViewport);
  await expect(page.getByText('Inventario confirmado',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Estación de inventario',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Estación de inventario',{exact:true}).locator('option:checked')).toHaveText('Jita fixture station');await expect(page.getByLabel('Estación de fabricación',{exact:true}).locator('option[value="60003760"]')).toHaveText('Jita fixture station');
  await expect(page.locator('.character-summary-colonies')).toContainText('1 / 5');await expect(page.locator('.character-pi-count')).toContainText('1 / 5');await page.locator('.brand-home').click();await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
