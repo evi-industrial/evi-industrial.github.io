@@ -5,6 +5,9 @@ test('capture desktop and mobile review evidence',async({page})=>{
  const stats:{page:string;width:number;loadedIcons:number;totalIcons:number}[]=[];
  await page.goto('/app.html');
  await expect(page.locator('.production h2')).toHaveText('Helium Fuel Block');
+ await page.evaluate(()=>document.fonts.ready);
+ expect(await page.evaluate(()=>document.fonts.check('700 32px "Barlow Semi Condensed"'))).toBe(true);
+ await expect(page.locator('.production .output')).toContainText('1D 16H 0M');
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:width===1440?960:844});
   for(const [name,key] of [['Diseño','design'],['Planes','plans'],['Dashboard','dashboard'],['Ajustes','settings']]){
@@ -16,6 +19,9 @@ test('capture desktop and mobile review evidence',async({page})=>{
    stats.push({page:key,width,...icons});
    const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.table-wrap');}).slice(0,10).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right}))}));expect(geometry.width,JSON.stringify({key,viewportWidth:width,...geometry})).toBeLessThanOrEqual(width+1);
    if(key==='design'){
+    const layout=await page.evaluate(()=>{const a=document.querySelector('.design-workspace .hero')!.getBoundingClientRect(),b=document.querySelector('.production')!.getBoundingClientRect(),c=document.querySelector('.plan-actions')!.getBoundingClientRect(),d=document.querySelector('.materials-pane .requirement-main')!.getBoundingClientRect(),e=document.querySelector('.materials-pane .requirement-summary')!.getBoundingClientRect();return {profit:a.top,product:b.top,actions:c.top,summary:e.top,table:d.top,ratio:d.width/e.width,tabShadow:getComputedStyle(document.querySelector('.requirement-tabs button[aria-pressed=true]')!).boxShadow};});
+    expect(layout.profit).toBeLessThan(layout.product);expect(layout.actions).toBeGreaterThan(layout.table);expect(layout.tabShadow).toBe('none');
+    if(width===1440){expect(layout.ratio).toBeGreaterThan(1.8);expect(layout.ratio).toBeLessThan(2.2);expect(Math.abs(layout.summary-layout.table)).toBeLessThan(2);}
     const tables=await page.locator('.material-block').evaluateAll(blocks=>blocks.map(block=>{
      const r=block.getBoundingClientRect();const table=block.querySelector('table')!;const tr=table.querySelector('tbody tr')!;const cells=[...tr.querySelectorAll('td')].map(td=>{const c=td.getBoundingClientRect();return {left:c.left,right:c.right,width:c.width,text:td.textContent};});
      return {left:r.left,right:r.right,clientWidth:block.clientWidth,scrollWidth:block.scrollWidth,cells};
