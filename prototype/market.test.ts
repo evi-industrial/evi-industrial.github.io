@@ -16,3 +16,6 @@ await assert.rejects(limited.get(34));await assert.rejects(limited.get(34));asse
 const mixed=new JitaMarket(async(input)=>Response.json([],{headers:{'x-pages':'2','last-modified':new Date(now-Number(new URL(String(input)).searchParams.get('page'))*1000).toUTCString(),expires:new Date(expiry).toUTCString()}}),()=>now);
 await assert.rejects(mixed.get(34));
 console.log('PASS Jita quote, expiry, cache and pagination checks');
+
+const partial=new JitaMarket(async(input)=>{const id=Number(new URL(String(input)).searchParams.get('type_id'));if(id===35)return new Response(null,{status:503});return Response.json([{...rows[0],type_id:id}],{headers:{'x-pages':'1','last-modified':new Date(now-1000).toUTCString(),expires:new Date(expiry).toUTCString()}});},()=>now);
+const result=await partial.partialBatch([34,35,36,34]);assert.deepEqual([...result.quotes.keys()],[34,36]);assert.deepEqual(result.missing,[35]);
