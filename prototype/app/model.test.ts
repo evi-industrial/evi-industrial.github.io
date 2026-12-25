@@ -9,7 +9,7 @@ const te0=buildModel({...initialDraft,te:0},initialStock,'private-contract');
 assert.equal(te0.durationSeconds,180000);
 assert.deepEqual(te0.rows,baseline.rows);
 assert.deepEqual(te0.ledger,baseline.ledger);
-assert.equal(baseline.sale.tax+baseline.sale.broker,0n);
+assert.equal(baseline.sale!.tax+baseline.sale!.broker,0n);
 assert.equal(buildModel(initialDraft,{...initialStock,status:'unknown'},'private-contract').ledger.totals,null);
 assert.equal(buildModel(initialDraft,{...initialStock,status:'unknown'},'private-contract').copy,null);
 const manual=buildModel({...initialDraft,manual:{16274:'0'}},initialStock,'private-contract');
