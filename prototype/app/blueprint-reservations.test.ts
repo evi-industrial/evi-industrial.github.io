@@ -14,3 +14,6 @@ assert.equal(reserveBlueprints([p],'60003760',b,j,100).get('A')?.status,'unknown
 assert.equal(reserveBlueprints([p],'60003761',b,j,1).get('A')?.reserved,0);
 assert.equal(reserveBlueprints([{...p,id:'B'},p],'60003760',b,j,1).get('B')?.reserved,2);
 console.log('PASS shared blueprint ownership, active job exclusion and exact copy reservation');
+
+assert.equal(reserveBlueprints([p,{...p,id:'manual',intent:{kind:'bpo',source:'provided'}}],'60003760',b,j,1).get('A')?.remaining,null);
+assert.throws(()=>reserveBlueprints([p,p],'60003760',b,j,1));
