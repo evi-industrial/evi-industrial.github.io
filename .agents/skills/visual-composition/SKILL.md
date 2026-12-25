@@ -77,3 +77,5 @@ PI purchases follow the approved Blueprints table: gray category strip only, bla
 Ice Summary uses the same gray category header and black column headings/body as Blueprints; an internal gray Forecast Yield strip separates both tables. Missing materials left; recommendations and forecast right; independent Reprocessing below. No duplicate block metric or text copy button.
 
 Data-quality notices: one unobtrusive header information icon and disclosure with clear actions, no loose banners between navigation and content or paragraphs inside the profit hero. Keep blocking errors visible, but avoid duplicate nonblocking warnings or any movement of the main financial hierarchy.
+
+Character detail cards: compact label: value rows for location and balance; restrained green for a known balance; ship and implants share a row on supported widths. Industry displays only inventory authorization, blueprint count, and undelivered jobs. PI chips are actionable and retain visual density. Avoid duplicate inventory controls; source switching belongs in Inventory settings.
