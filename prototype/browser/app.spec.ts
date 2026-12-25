@@ -210,7 +210,7 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  await page.goto('/app.html');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'PI / Hielo',exact:true}).click();
- await page.getByLabel('Personaje PI',{exact:true}).fill('Manual pilot');
+ await page.getByText('Añadir capacidad manual',{exact:true}).click();await page.getByLabel('Personaje PI',{exact:true}).fill('Manual pilot');
  await page.getByRole('button',{name:'Añadir personaje'}).click();
  await expect(page.getByText('Total disponible: 6',{exact:true})).toBeVisible();
  await page.getByLabel('Eficiencia de hielo (%)',{exact:true}).fill('90.6');await page.getByLabel('Eficiencia de hielo (%)',{exact:true}).press('Enter');

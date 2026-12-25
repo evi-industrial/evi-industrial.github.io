@@ -14,7 +14,7 @@ export function validateProfile(value:unknown):Profile{
  const reductions=(a:unknown)=>Array.isArray(a)&&a.length<=20&&a.every(n=>integer(n,0,1000000));
  const e=p.efficiency,r=p.rates;
  if(!reductions(e.materialReductions)||!reductions(e.timeReductions)||!reductions(e.otherSkillTimeReductions)||![e.industry,e.advancedIndustry,e.reactions].every(n=>integer(n,0,5))||!reductions(r.costReductions)||![r.systemIndex,r.facilityTax,r.scc,r.alphaTax,r.additionalTax].every(n=>n===null||integer(n,0,1000000)))throw Error('Invalid profile rates');
- if(p.preset){const q=p.preset;if(!['NPC','Raitaru','Azbel','Sotiyo','Athanor','Tatara','Astrahus','Fortizar','Keepstar'].includes(q.hull)||!['high','low','null'].includes(q.space)||![0,1,2].includes(q.materialRig)||![0,1,2].includes(q.timeRig)||!['omega','alpha','unknown'].includes(q.clone)||typeof q.taxEstimated!=='boolean'||q.stationId!==undefined&&!/^\d+$/.test(q.stationId))throw Error('Invalid preset');}
+ if(p.preset){const q=p.preset;if(!['NPC','Raitaru','Azbel','Sotiyo','Athanor','Tatara','Astrahus','Fortizar','Keepstar'].includes(q.hull)||!['high','low','null'].includes(q.space)||![0,1,2].includes(q.materialRig)||![0,1,2].includes(q.timeRig)||!['omega','alpha','unknown'].includes(q.clone)||typeof q.taxEstimated!=='boolean'||q.automatic!==undefined&&typeof q.automatic!=='boolean'||q.stationId!==undefined&&!/^\d+$/.test(q.stationId))throw Error('Invalid preset');}
  return structuredClone(p);
 }
 export function plannedJobs(recipe:IndustrialRecipe,runs:number,me:number,te:number,p?:Profile,copyRuns?:number){
