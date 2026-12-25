@@ -4,8 +4,9 @@ import {reserveProjects} from '../reservations.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
 import {initialDraft,readDraft,storageKey,demandFor} from './model.ts';
 import type {Draft} from './model.ts';
+import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides};
+export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference};
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[]};
 export const workspaceKey='eim.development.workspace.v1';
@@ -21,12 +22,15 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  if(raw===null)return defaults(readDraft(storage,c));
  const w=JSON.parse(raw) as Workspace;
  if(w.version!==1||!w.settings||!['es','en'].includes(w.settings.language)||!channels.includes(w.settings.channel)||!['demo','demo-empty'].includes(w.settings.stationId)||typeof w.settings.inventoryConfirmed!=='boolean'||!Array.isArray(w.plans))throw Error('Invalid workspace');
+ const allowed=['jita-buy','jita-sell','jita-split'];
+ if(w.settings.marketMode!==undefined&&!['demo','live'].includes(w.settings.marketMode))throw Error('Invalid market mode');
+ if([w.settings.buyReference,w.settings.sellReference].some(x=>x!==undefined&&!allowed.includes(x)))throw Error('Invalid market reference');
  const seen=new Set<string>();const plans=w.plans.map(p=>{
   if(typeof p.id!=='string'||!p.id||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||typeof p.active!=='boolean'||!Number.isFinite(p.updatedAt))throw Error('Invalid saved plan');
   seen.add(p.id);return {...p,draft:validateDraft(p.draft,c)};
  });
  if(w.selectedId!==null&&!seen.has(w.selectedId))throw Error('Unknown selected plan');
- return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c)},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans};
+ return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c),...(w.settings.livePrices===undefined?{}:{livePrices:validatePrices(w.settings.livePrices,c)})},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans};
 }
 export function savePlan(w:Workspace,name:string,id:string,now:number,start=false):Workspace{
  const clean=name.trim();if(!clean||clean.length>100||!id||!Number.isFinite(now))throw Error('Invalid plan name');
