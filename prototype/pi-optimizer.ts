@@ -17,14 +17,15 @@ export function deadlineWindows(assignments:readonly PIAssignment[],recipes:Read
  const windows=new Map<number,number>();for(const id of ids){const tier=recipes.get(id)!.tier,cap=tier===1?schedule.extractHours:tier===2?schedule.p2Hours:schedule.p3Hours;windows.set(id,Math.min(cap,Math.floor(deadline/(depth(id,false)+depth(id,true)-1))));}return windows;
 }
 export function optimizePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,profiles:readonly PIProfile[],schedule:PISchedule,options:PIOptions,prices:ReadonlyMap<number,bigint>,cost:CostOptions){
- validateSchedule(schedule);validatePIOptions(options);const capacity=availablePlanets(profiles),baseline=shoppingCost(need,prices,cost.brokerBps);
+ validateSchedule(schedule);validatePIOptions(options);if(cost.logistics!==null&&cost.logistics<0n)throw Error('Invalid PI expenses');const capacity=availablePlanets(profiles),baseline=shoppingCost(need,prices,cost.brokerBps);
  const actions=reachablePI(need,recipes).filter(id=>{const r=recipes.get(id);return r&&r.tier>=1&&r.tier<=3;}).sort((a,b)=>a-b);
  const missing=reachablePI(need,recipes).filter(id=>!prices.has(id));
  function evaluate(assignments:PIAssignment[]){const windows=deadlineWindows(assignments,recipes,schedule,options.deadlineHours),p=evaluatePI(need,recipes,assignments,schedule,capacity,prices,windows);
   const purchases=shoppingCost(p.buy,prices,cost.brokerBps),extra=p.jobs.length?cost.logistics:0n;
   const total=purchases===null||extra===null?null:purchases+extra;
   const ranking=purchases===null?null:purchases+(extra??0n);
-  return {...p,windows,purchases,total,ranking,savings:baseline===null||total===null?null:baseline-total,estimatedAvoidance:baseline===null||purchases===null?null:baseline-purchases};
+  const starts=new Map<number,number>();function start(id:number):number{const old=starts.get(id);if(old!==undefined)return old;const dependencies=(recipes.get(id)?.inputs??[]).filter(m=>p.jobs.some(j=>j.id===m.id));const h=Math.max(0,...dependencies.map(m=>start(m.id)+(windows.get(m.id)??0)));starts.set(id,h);return h;}for(const j of p.jobs)start(j.id);
+  return {...p,windows,starts,purchases,total,ranking,savings:baseline===null||total===null?null:baseline-total,estimatedAvoidance:baseline===null||purchases===null?null:baseline-purchases};
  }
  type Plan=ReturnType<typeof evaluate>;const base=evaluate([]);let best=base,front:Plan[]=[base];const byCapacity:Plan[]=[base];let evaluated=1;
  const compare=(a:Plan,b:Plan)=>a.ranking===null?b.ranking===null?a.planets-b.planets:1:b.ranking===null?-1:a.ranking<b.ranking?-1:a.ranking>b.ranking?1:a.planets-b.planets;
