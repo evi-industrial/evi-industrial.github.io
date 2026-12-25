@@ -6,8 +6,8 @@ const validQuantity=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const validMoney=(n:bigint)=>typeof n==='bigint'&&n>=0n;
 // Lots must be preallocated to this project, reconciled with physical stock, and in FIFO order.
 // They are not additional inventory. Costs are cents of ISK; quote overrides are resolved upstream.
-export function accountProject(rows: readonly Requirement[], lots: readonly PurchasedLot[], quotes: Readonly<Record<number,bigint>>, expenses: readonly Expense[], netRevenue: bigint|null) {
-  const missing:string[]=[]; const lines:AccountingLine[]=[];
+export function accountProject(rows: readonly Requirement[], lots: readonly PurchasedLot[], quotes: Readonly<Record<number,bigint>>, expenses: readonly Expense[], netRevenue: bigint|null, additionalMissing:readonly string[]=[] ) {
+  const missing:string[]=[...additionalMissing]; const lines:AccountingLine[]=[];
   const rowIds=new Set<number>(); const lotIds=new Set<string>(); const expenseIds=new Set<string>();
   for(const lot of lots){if(!lot.id||lotIds.has(lot.id)||!validQuantity(lot.quantity)||!validMoney(lot.unitCost)||!Number.isSafeInteger(lot.typeId)||lot.typeId<=0)throw new Error('Invalid or duplicate purchase lot');lotIds.add(lot.id);}
   for(const row of rows){
