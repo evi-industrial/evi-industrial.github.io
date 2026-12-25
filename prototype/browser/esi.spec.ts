@@ -61,9 +61,10 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.getByLabel('Personaje de fabricación',{exact:true}).selectOption('12345');
  await page.getByLabel('Estación de fabricación',{exact:true}).selectOption('60003760');
  await page.getByLabel('Fixture Pilot Planetas comprometidos',{exact:true}).selectOption('2');
+ await expect(page.locator('.character-name')).toContainText('Colonias detectadas: 1');
+ await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
  await expect(page.getByText('Datos automáticos parciales',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Industry (0–5)',{exact:true})).toHaveValue('5');
- await expect(page.locator('.character-name')).toContainText('Colonias detectadas: 1');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();
  await expect(page.locator('.owned-blueprints')).toContainText('BPC');
@@ -83,7 +84,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.reload();await expect(page.locator('.notice')).toContainText('Inventario ESI');
  await expect.poll(async()=>Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
  expect(tokenCalls).toBe(1);expect(assetCalls).toBeGreaterThanOrEqual(2);
- await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByRole('button',{name:'Modo invitado',exact:true}).click();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();await page.getByRole('button',{name:'Modo invitado',exact:true}).click();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
 });
