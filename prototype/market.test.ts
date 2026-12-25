@@ -31,3 +31,8 @@ let attempts=0;const bad=new JitaMarket(async()=>{attempts++;return new Response
 await assert.rejects(bad.get(34));await assert.rejects(bad.get(34));assert.equal(attempts,1);t+=60001;await assert.rejects(bad.get(34));assert.equal(attempts,2);t+=60001;await assert.rejects(bad.get(34));assert.equal(attempts,2);
 let lowCalls=0;const low=new JitaMarket(async()=>{lowCalls++;return Response.json(rows,{headers:{'x-pages':'1','last-modified':new Date(t-1000).toUTCString(),expires:new Date(t+120000).toUTCString(),'x-ratelimit-remaining':'4','x-ratelimit-limit':'150/15m'}});},()=>t);await low.get(34);await assert.rejects(low.get(35));assert.equal(lowCalls,1);assert.ok(low.refreshDelay(new Map(),1)>=900000);
 let pageCalls=0;const partialPages=new JitaMarket(async(input)=>{pageCalls++;const page=new URL(String(input)).searchParams.get('page');return page==='2'?new Response(null,{status:503}):Response.json(rows,{headers:{'x-pages':'2','last-modified':new Date(t-1000).toUTCString(),expires:new Date(t+300000).toUTCString()}});},()=>t);await assert.rejects(partialPages.get(34));t+=60001;await assert.rejects(partialPages.get(34));assert.equal(pageCalls,3);
+
+import {EsiBudget} from './esi-budget.ts';
+let sharedNow=now,sharedCalls=0;const guard=new EsiBudget(async()=>{sharedCalls++;return new Response(null,{status:429,headers:{'retry-after':'120'}});},()=>sharedNow,0);
+await guard.fetch('https://esi.evetech.net/markets/10000002/orders/');await assert.rejects(guard.fetch('https://esi.evetech.net/industry/systems/'));assert.equal(sharedCalls,1);assert.equal(guard.retryDelay(),120000);
+sharedNow+=120001;await guard.fetch('https://esi.evetech.net/industry/systems/');assert.equal(sharedCalls,2);

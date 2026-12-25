@@ -1,3 +1,4 @@
+import {guardedEsiFetch,sharedEsiBudget} from './esi-budget.ts';
 export const blueprintScope='esi-characters.read_blueprints.v1',planetScope='esi-planets.manage_planets.v1';
 export const jobScope='esi-industry.read_character_jobs.v1';
 export type IndustryJob={id:number;blueprintId:number;status:'active'|'paused'|'ready'|'cancelled'|'delivered'|'reverted'};
@@ -25,7 +26,7 @@ export class ProductionAssets{
  private readonly cache=new Map<string,{raw:unknown[];expiresAt:number}>();
  clearCache(){this.cache.clear();}
  private readonly access:Access;private readonly fetcher:typeof fetch;private readonly clock:()=>number;
- constructor(access:Access,fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now){this.access=access;this.fetcher=fetcher;this.clock=clock;}
+ constructor(access:Access,fetcher:typeof fetch=guardedEsiFetch,clock:()=>number=Date.now){this.access=access;this.fetcher=fetcher;this.clock=clock;}
  private async load(id:string,route:'blueprints'|'planets'|'industry/jobs',scope:string,signal?:AbortSignal){
   if(!/^[1-9]\d*$/.test(id)||!int(Number(id),1))throw Error('Invalid character');
   const key=id+':'+route,cached=this.cache.get(key);if(!signal?.aborted&&cached&&cached.expiresAt>this.clock())return cached;

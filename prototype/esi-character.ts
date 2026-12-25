@@ -1,3 +1,4 @@
+import {guardedEsiFetch,sharedEsiBudget} from './esi-budget.ts';
 import {readColonyLayout} from './colony-monitor.ts';
 import type {ColonyObservation} from './colony-monitor.ts';
 import type {AccessProvider} from './esi-transport.ts';
@@ -18,9 +19,11 @@ export function activeSkills(raw:unknown):SkillSummary{
  return {industry:map.get(3380)??0,advancedIndustry:map.get(3388)??0,reactions:map.get(45746)??0,interplanetaryConsolidation:map.get(2495)??0};
 }
 export class CharacterData{
- private readonly access:ScopedAccess;private readonly fetcher:typeof fetch;private blockedUntil=0;private readonly publicNames=new Map<string,{name:string;expiresAt:number}>();
- constructor(access:ScopedAccess,fetcher:typeof fetch=globalThis.fetch.bind(globalThis)){this.access=access;this.fetcher=fetcher;}
+ private readonly access:ScopedAccess;private readonly fetcher:typeof fetch;private blockedUntil=0;private readonly publicNames=new Map<string,{name:string;expiresAt:number}>();private readonly responses=new Map<string,{response:Response;expiresAt:number}>();private generation=0;
+ clearCache(){this.generation++;this.responses.clear();this.publicNames.clear();}
+ constructor(access:ScopedAccess,fetcher:typeof fetch=guardedEsiFetch){this.access=access;this.fetcher=fetcher;}
  private async request(path:string,signal?:AbortSignal,auth?:{id:string;scope:string}){
+  if(signal?.aborted)throw Error('Cancelled');const key=(auth?auth.id+':'+auth.scope:'public')+':'+path,cached=this.responses.get(key),generation=this.generation;if(cached&&cached.expiresAt>Date.now())return cached.response.clone();
   const url=new URL(path,'https://esi.evetech.net');url.searchParams.set('compatibility_date','2026-12-23');url.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');
   for(const force of [false,true]){
    if(signal?.aborted||Date.now()<this.blockedUntil)throw Error('Character data paused');
@@ -31,7 +34,7 @@ export class CharacterData{
    const r=await this.fetcher(url,{headers,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,timeout]):timeout});
    if(r.status===401&&auth&&!force)continue;
    if(r.status===420||r.status===429){const raw=r.headers.get('retry-after')??r.headers.get('x-esi-error-limit-reset'),seconds=raw===null?NaN:Number(raw);this.blockedUntil=Date.now()+(Number.isFinite(seconds)?Math.max(1,seconds):60)*1000;throw Error('Character data rate limited');}
-   if(!r.ok)throw Error('Character data unavailable');return r;
+   if(!r.ok)throw Error('Character data unavailable');const expiry=Date.parse(r.headers.get('expires')??'');if(generation===this.generation&&Number.isFinite(expiry)&&expiry>Date.now()){if(this.responses.size>=1000)this.responses.clear();this.responses.set(key,{response:r.clone(),expiresAt:expiry});}return r;
   }
   throw Error('Character authorization unavailable');
  }

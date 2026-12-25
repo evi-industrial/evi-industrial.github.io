@@ -1,3 +1,4 @@
+import {guardedEsiFetch,sharedEsiBudget} from './esi-budget.ts';
 import {parseISK,exactISK} from './interactions.ts';
 export type Reference='jita-buy'|'jita-sell'|'jita-split'|'fiko-split';
 export type MarketQuote={id:number;buy:bigint|null;sell:bigint|null;observedAt:number;expiresAt:number};
@@ -26,12 +27,12 @@ export function reference(q:MarketQuote|undefined,side:Reference,now:number,allo
 export class JitaMarket{
  private readonly fetcher:typeof fetch;private readonly clock:()=>number;private readonly cache=new Map<number,MarketQuote>();private blockedUntil=0;
  private readonly pending=new Map<number,Promise<MarketQuote>>();private tail:Promise<unknown>=Promise.resolve();private readonly failures=new Map<number,{count:number;until:number}>();private readonly pages=new Map<string,{orders:unknown[];count:number;stamp:string;expires:number}>();
- constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock=Date.now){this.fetcher=fetcher;this.clock=clock;}
+ constructor(fetcher:typeof fetch=guardedEsiFetch,clock=Date.now){this.fetcher=fetcher;this.clock=clock;}
  // Never retry sooner than the server's rate-limit window.
  refreshDelay(quotes:ReadonlyMap<number,MarketQuote>,missing:number):number{
   const now=this.clock(),expires=Math.min(...[...quotes.values()].map(q=>q.expiresAt));
   const next=missing?Math.min(now+60000,expires+1000):expires+1000;
-  return Math.max(60000,this.blockedUntil-now,Number.isFinite(next)?next-now:60000);
+  return Math.max(60000,this.fetcher===guardedEsiFetch?sharedEsiBudget.retryDelay():0,this.blockedUntil-now,Number.isFinite(next)?next-now:60000);
  }
  cached(ids:readonly number[]):Map<number,MarketQuote>{
   const now=this.clock(),out=new Map<number,MarketQuote>();

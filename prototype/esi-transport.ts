@@ -1,3 +1,4 @@
+import {guardedEsiFetch,sharedEsiBudget} from './esi-budget.ts';
 import type { Asset, AssetPage, CharacterAssets } from './esi-inventory.ts';
 import {buildAssetSnapshot} from './esi-inventory.ts';
 export type Fetcher=typeof fetch;
@@ -18,7 +19,7 @@ export class EsiAssets {
   private readonly fetcher:Fetcher;
   private readonly clock:()=>number;
   private readonly compatibilityDate:string;
-  constructor(access:AccessProvider,fetcher:Fetcher=globalThis.fetch.bind(globalThis),clock=Date.now,compatibilityDate='2026-12-23'){this.access=access;this.fetcher=fetcher;this.clock=clock;this.compatibilityDate=compatibilityDate;}
+  constructor(access:AccessProvider,fetcher:Fetcher=guardedEsiFetch,clock=Date.now,compatibilityDate='2026-12-23'){this.access=access;this.fetcher=fetcher;this.clock=clock;this.compatibilityDate=compatibilityDate;}
   private async getPage(id:string,page:number,signal?:AbortSignal):Promise<AssetPage>{
     if(signal?.aborted)throw new EsiFailure('cancelled');
     const key=id+':'+page,cached=this.pageCache.get(key);if(cached&&cached.expiresAt>this.clock())return cached;

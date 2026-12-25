@@ -23,3 +23,5 @@ const program={...pins[0],install:now-2000,expiry:now+2000};
 assert.equal(programProgress(program,now),0.5);assert.equal(programProgress(program,now+3000),1);assert.equal(programProgress({...program,install:null},now),null);
 assert.deepEqual(monitorSummary([{capacity:5,colonies:1}],[{name:null,pins,observedAt:now,expiresAt:now+60000}],now),{capacity:5,used:1,available:4,expired:1,pending:0});
 assert.deepEqual(monitorSummary([{capacity:5,colonies:1},{capacity:6,colonies:null}],[{name:null,pins,observedAt:now,expiresAt:now}],now),{capacity:11,used:null,available:null,expired:0,pending:1});
+
+let cachedCalls=0;const cachedCharacter=new CharacterData(async()=> 'token',async()=>{cachedCalls++;return Response.json({skills},{headers:{expires:new Date(Date.now()+120000).toUTCString()}});});await cachedCharacter.skills('123');await cachedCharacter.skills('123');assert.equal(cachedCalls,1);await cachedCharacter.skills('456');assert.equal(cachedCalls,2);cachedCharacter.clearCache();await cachedCharacter.skills('123');assert.equal(cachedCalls,3);
