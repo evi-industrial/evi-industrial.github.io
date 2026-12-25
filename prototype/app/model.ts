@@ -77,24 +77,24 @@ export function requiredBlueprints(d:Draft,root:IndustrialRecipe,c?:CurrentCatal
  return [...new Map([root,...components].map(r=>[r.blueprintId,r])).values()];
 }
 export function blueprintRequests(project:string,d:Draft,root:IndustrialRecipe,c?:CurrentCatalog,graph?:ProductionPlan):BlueprintRequest[]{return requiredBlueprints(d,root,c,graph).map(r=>({id:project+':'+r.blueprintId,recipe:r,runs:d.runs,me:r.blueprintId===root.blueprintId?d.me:0,te:r.blueprintId===root.blueprintId?d.te:0,intent:{kind:r.activity==='reaction'?'formula':'bpo',source:d.blueprintRemoved?.includes(r.blueprintId)?'provided':'purchase'}}));}
-export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;profiles?:Readonly<Record<string,Profile>>;reservedBlueprints?:ReadonlyMap<number,BlueprintReservation>;componentPlan?:ProductionPlan;finance?:FinanceSettings;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number}}){
+export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;profiles?:Readonly<Record<string,Profile>>;reservedBlueprints?:ReadonlyMap<number,BlueprintReservation>;componentPlan?:ProductionPlan;finance?:FinanceSettings;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number;allowStale?:boolean}}){
   if(!Number.isInteger(d.te)||d.te<0||d.te>20)throw RangeError('Invalid TE');
   const recipe=recipeFor(d,context?.catalog);const fixture=recipe.id===4247&&recipe.blueprintId===4315&&context?.market?.mode!=='live';
   const market=context?.market;
   const requirementsRows=context?.rows??allocate(demandFor(d,context?.catalog,context?.profile),inventory,'demo');
-  const quotes:Overrides=fixture?automatic:market?.mode==='live'?Object.fromEntries(requirementsRows.flatMap(m=>{const p=reference(market.quotes.get(m.id),market.buy,market.now);return p===undefined?[]:[[m.id,p]];})):{};
+  const quotes:Overrides=fixture?automatic:market?.mode==='live'?Object.fromEntries(requirementsRows.flatMap(m=>{const p=reference(market.quotes.get(m.id),market.buy,market.now,market.allowStale);return p===undefined?[]:[[m.id,p]];})):{};
   const rows=requirementsRows.map(r=>({...r,price:resolvePrice(r.id,d.manual,context?.settingsPrices??settingsPrices,quotes)}));
   const prices=Object.fromEntries(rows.filter(r=>r.price.value!==null).map(r=>[r.id,r.price.value!]));
   const units=d.runs*recipe.output;
   const finance=context?.finance??financeDefaults;
-  const quote=(side:Reference)=>{const v=market?.mode==='live'?reference(market.quotes.get(recipe.id),side,market.now):undefined;return v===undefined?null:parseISK(v);};
+  const quote=(side:Reference)=>{const v=market?.mode==='live'?reference(market.quotes.get(recipe.id),side,market.now,market.allowStale):undefined;return v===undefined?null:parseISK(v);};
   const sellAt=(p:bigint)=>saleLedger(BigInt(units)*p,channel,finance.salesTaxBps,finance.salesBrokerBps,parseISK(finance.privateContractFee));
   const hasComponents=Boolean(d.components?.length);
   const calculationTime=market?.now??Date.now();
   const calculatedInstallation=hasComponents?(context?.componentPlan?.status==='confirmed'?estimatedGraphInstallation(context.componentPlan.jobs,[{recipe,profile:context.profile},...(d.components??[]).flatMap(k=>{const r=context.catalog?.recipes.get(k);return r?[{recipe:r,profile:context.profiles?.[k]}]:[];})],context.industryData??null,calculationTime):null):estimatedInstallation(recipe,d.runs,context?.profile,context?.industryData??null,calculationTime,d.legacyCopyRuns);
   const installation=d.installation!==undefined?parseISK(d.installation):calculatedInstallation?.total??(fixture&&!context?.profile&&!hasComponents?500000n:null);
   const blueprintRows=requiredBlueprints(d,recipe,context?.catalog,context?.componentPlan).filter(r=>!d.blueprintRemoved?.includes(r.blueprintId)).map(r=>{
-    const id=r.blueprintId,marketPrice=market?.mode==='live'?reference(market.quotes.get(id),'jita-buy',market.now):fixture&&id===4315?'100.00':undefined;
+    const id=r.blueprintId,marketPrice=market?.mode==='live'?reference(market.quotes.get(id),'jita-buy',market.now,market.allowStale):fixture&&id===4315?'100.00':undefined;
     const price=resolvePrice(id,d.blueprintPrices??{},context?.settingsPrices??{},marketPrice===undefined?{}:{[id]:marketPrice});
     const reservation=context?.reservedBlueprints?.get(id),reserved=reservation?.status==='known'?reservation.reserved:0,remaining=1-reserved;
     return {id,name:r.blueprintName,activity:r.activity,price,reserved,remaining,expense:remaining===0?0n:price.value};
@@ -109,7 +109,7 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const procurement=procurementExpenses(rows,prices,finance,d.transport==='manual'&&!d.courierIds?.length);
   const cargoVolumes=context?.catalog?.cargoVolumes??context?.catalog?.volumes??new Map<number,number>();
   const cargo=cargoBreakdown(rows,cargoVolumes);
-  const courier=materialCouriers(rows,cargoVolumes,new Map(rows.flatMap(r=>{const p=market?.mode==='live'?reference(market.quotes.get(r.id),'jita-sell',market.now):undefined;return p===undefined?[]:[[r.id,parseISK(p)] as const];})),d.courierIds??[]);
+  const courier=materialCouriers(rows,cargoVolumes,new Map(rows.flatMap(r=>{const p=market?.mode==='live'?reference(market.quotes.get(r.id),'jita-sell',market.now,market.allowStale):undefined;return p===undefined?[]:[[r.id,parseISK(p)] as const];})),d.courierIds??[]);
   if(courier.cost!==null&&courier.cost>0n)expenses.push({id:'courier',label:'Courier',amount:courier.cost,paid:false});
   expenses.push(...purchases.expenses,...procurement.expenses);
   const missing=[...(installation===null?['Installation estimate']:[]),...(blueprint.expense===null?['Blueprint acquisition']:[]),...(componentCost===null?['Additional blueprint costs']:[]),...(!purchases.complete?['Purchase reconciliation']:[]),...(!procurement.complete?['Procurement fees']:[]),...(courier.cost===null?['Courier estimate']:[]),...(hasComponents&&graph?.status!=='confirmed'?['Component production']:[])];

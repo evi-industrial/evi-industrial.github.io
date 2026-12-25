@@ -11,18 +11,18 @@ export function parseIndustryData(prices:unknown,systems:unknown,expiresAt:numbe
  return {adjusted,systems:indices,expiresAt};
 }
 export class PublicIndustry{
- private readonly fetcher:typeof fetch;private readonly clock:()=>number;private cache:PublicIndustryData|null=null;private blockedUntil=0;
+ private readonly fetcher:typeof fetch;private readonly clock:()=>number;private cache:PublicIndustryData|null=null;private blockedUntil=0;private readonly endpointCache=new Map<string,{data:unknown;expires:number}>();
  constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock=Date.now){this.fetcher=fetcher;this.clock=clock;}
  retryDelay(){return Math.max(60000,this.blockedUntil-this.clock());}
  async get(signal?:AbortSignal){
   if(signal?.aborted||this.clock()<this.blockedUntil)throw Error('Industry request paused');
   if(this.cache&&this.cache.expiresAt>this.clock())return this.cache;
-  const load=async(path:string)=>{const url=new URL(path,'https://esi.evetech.net');url.searchParams.set('compatibility_date','2026-12-23');url.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');
+  const load=async(path:string)=>{const existing=this.endpointCache.get(path);if(existing&&existing.expires>this.clock())return existing;if(this.clock()<this.blockedUntil)throw Error('Industry request paused');const url=new URL(path,'https://esi.evetech.net');url.searchParams.set('compatibility_date','2026-12-23');url.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');
    const timeout=AbortSignal.timeout(25000);const r=await this.fetcher(url,{credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,timeout]):timeout});
    if(r.status===420||r.status===429){const seconds=Number(r.headers.get('retry-after')??r.headers.get('x-esi-error-limit-reset')??'60');this.blockedUntil=this.clock()+(Number.isFinite(seconds)?Math.max(1,seconds):60)*1000;throw Error('Industry rate limited');}
    if(!r.ok)throw Error('Industry HTTP '+r.status);
    const expires=Date.parse(r.headers.get('expires')??'');if(!Number.isFinite(expires)||expires<=this.clock())throw Error('Industry revision unknown');
-   return {data:await r.json() as unknown,expires};
+   const result={data:await r.json() as unknown,expires};this.endpointCache.set(path,result);return result;
   };
   const prices=await load('/markets/prices/'),systems=await load('/industry/systems/');
   const expires=Math.min(prices.expires,systems.expires);if(signal?.aborted||expires<=this.clock())throw Error('Industry revision expired');

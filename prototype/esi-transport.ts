@@ -12,6 +12,8 @@ export class EsiFailure extends Error {
 // Transport only. Tokens remain in the authorization provider; do not persist or log them here.
 export class EsiAssets {
   private blockedUntil=0;
+  private readonly pageCache=new Map<string,AssetPage>();
+  clearCache(){this.pageCache.clear();}
   private readonly access:AccessProvider;
   private readonly fetcher:Fetcher;
   private readonly clock:()=>number;
@@ -19,6 +21,7 @@ export class EsiAssets {
   constructor(access:AccessProvider,fetcher:Fetcher=globalThis.fetch.bind(globalThis),clock=Date.now,compatibilityDate='2026-12-23'){this.access=access;this.fetcher=fetcher;this.clock=clock;this.compatibilityDate=compatibilityDate;}
   private async getPage(id:string,page:number,signal?:AbortSignal):Promise<AssetPage>{
     if(signal?.aborted)throw new EsiFailure('cancelled');
+    const key=id+':'+page,cached=this.pageCache.get(key);if(cached&&cached.expiresAt>this.clock())return cached;
     if(this.clock()<this.blockedUntil)throw new EsiFailure('rate',this.blockedUntil);
     const url=new URL('/characters/'+id+'/assets/',ESI);
     url.searchParams.set('page',String(page));url.searchParams.set('compatibility_date',this.compatibilityDate);
@@ -46,7 +49,7 @@ export class EsiAssets {
       if(!Number.isSafeInteger(pages)||pages<1||pages>10000||!Number.isFinite(Date.parse(lastModified))||!Number.isFinite(expiresAt))throw new EsiFailure('revision');
       let assets:unknown;try{assets=await r.json();}catch{throw new EsiFailure('response');}
       if(!Array.isArray(assets)||assets.some(x=>!x||typeof x!=='object'))throw new EsiFailure('response');
-      return {page,pages,lastModified,expiresAt,assets:assets as Asset[]};
+      const result={page,pages,lastModified,expiresAt,assets:assets as Asset[]};if(expiresAt>this.clock())this.pageCache.set(key,result);return result;
     }
     throw new EsiFailure('auth');
   }

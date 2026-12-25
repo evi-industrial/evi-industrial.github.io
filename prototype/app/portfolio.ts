@@ -9,14 +9,14 @@ import type {BlueprintReservation} from './blueprint-reservations.ts';
 import {reserveBlueprints} from './blueprint-reservations.ts';
 import type {Revision,BlueprintRecord,IndustryJob} from '../esi-production-assets.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
-export type PortfolioInputs={now:number;quotes:ReadonlyMap<number,MarketQuote>;industryData:PublicIndustryData|null;blueprints?:Revision<BlueprintRecord[]>;jobs?:Revision<IndustryJob[]>};
+export type PortfolioInputs={now:number;allowStale?:boolean;quotes:ReadonlyMap<number,MarketQuote>;industryData:PublicIndustryData|null;blueprints?:Revision<BlueprintRecord[]>;jobs?:Revision<IndustryJob[]>};
 export function portfolio(w:Workspace,inventory:Inventory,c:CurrentCatalog,inputs:PortfolioInputs){
  const plans=w.plans.filter(p=>p.active),settings=w.settings;
  const allocations=activeAllocations(w,inventory,c);
  const requests=plans.flatMap(p=>blueprintRequests(p.id,p.draft,recipeFor(p.draft,c),c,allocations.find(a=>a.id===p.id)?.graph));
  const reservations=settings.esiSelection&&settings.productionPilot&&settings.productionStation?reserveBlueprints(requests,settings.productionStation,inputs.blueprints,inputs.jobs,inputs.now):new Map<string,BlueprintReservation>();
  const mode=settings.esiSelection?'live':settings.marketMode??'demo';
- const market={mode,quotes:inputs.quotes,buy:settings.buyReference??'jita-buy' as Reference,sell:settings.sellReference??'jita-buy' as Reference,now:inputs.now};
+ const market={mode,quotes:inputs.quotes,buy:settings.buyReference??'jita-buy' as Reference,sell:settings.sellReference??'jita-buy' as Reference,now:inputs.now,allowStale:inputs.allowStale};
  const seen=new Set<string>(),duplicate=new Set<string>();
  for(const p of plans)for(const lot of p.draft.purchases??[]){if(seen.has(lot.id))duplicate.add(lot.id);seen.add(lot.id);}
  const projects=allocations.map(a=>{const p=plans.find(p=>p.id===a.id)!;const reservation=new Map<number,BlueprintReservation>();for(const request of requests.filter(r=>r.id.startsWith(p.id+':'))){const r=reservations.get(request.id);if(r)reservation.set(request.recipe.blueprintId,r);}

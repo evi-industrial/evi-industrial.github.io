@@ -23,3 +23,11 @@ const result=await partial.partialBatch([34,35,36,34]);assert.deepEqual([...resu
 assert.equal(partial.refreshDelay(result.quotes,result.missing.length),60000);assert.equal(partial.refreshDelay(new Map(),3),60000);assert.equal(limited.refreshDelay(new Map(),1),60000);assert.equal(api.refreshDelay(api.cached([34]),0),61000);assert.deepEqual([...api.cached([34,99]).keys()],[34]);
 
 assert.equal(reference(q,'fiko-split',now),'5.16');assert.equal(reference({...q,sell:null},'fiko-split',now),undefined);
+
+let t=now,network=0;let release:()=>void=()=>{};const slow=new JitaMarket(async()=>{network++;await new Promise<void>(r=>release=r);return Response.json(rows,{headers:{'x-pages':'1','last-modified':new Date(t-1000).toUTCString(),expires:new Date(t+120000).toUTCString()}});},()=>t);
+const a=slow.get(34),b=slow.get(34);await Promise.resolve();await Promise.resolve();assert.equal(network,1);release();await Promise.all([a,b]);assert.equal(network,1);await slow.get(34);assert.equal(network,1);
+t+=120001;assert.equal(reference(slow.retained([34]).get(34),'jita-buy',t),undefined);assert.equal(reference(slow.retained([34]).get(34),'jita-buy',t,true),'5.05');
+let attempts=0;const bad=new JitaMarket(async()=>{attempts++;return new Response(null,{status:503});},()=>t);
+await assert.rejects(bad.get(34));await assert.rejects(bad.get(34));assert.equal(attempts,1);t+=60001;await assert.rejects(bad.get(34));assert.equal(attempts,2);t+=60001;await assert.rejects(bad.get(34));assert.equal(attempts,2);
+let lowCalls=0;const low=new JitaMarket(async()=>{lowCalls++;return Response.json(rows,{headers:{'x-pages':'1','last-modified':new Date(t-1000).toUTCString(),expires:new Date(t+120000).toUTCString(),'x-ratelimit-remaining':'4','x-ratelimit-limit':'150/15m'}});},()=>t);await low.get(34);await assert.rejects(low.get(35));assert.equal(lowCalls,1);assert.ok(low.refreshDelay(new Map(),1)>=900000);
+let pageCalls=0;const partialPages=new JitaMarket(async(input)=>{pageCalls++;const page=new URL(String(input)).searchParams.get('page');return page==='2'?new Response(null,{status:503}):Response.json(rows,{headers:{'x-pages':'2','last-modified':new Date(t-1000).toUTCString(),expires:new Date(t+300000).toUTCString()}});},()=>t);await assert.rejects(partialPages.get(34));t+=60001;await assert.rejects(partialPages.get(34));assert.equal(pageCalls,3);

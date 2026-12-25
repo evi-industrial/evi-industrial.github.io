@@ -22,10 +22,13 @@ export function readColonies(raw:unknown):Colony[]{
 }
 export class ProductionAssets{
  private blockedUntil=0;
+ private readonly cache=new Map<string,{raw:unknown[];expiresAt:number}>();
+ clearCache(){this.cache.clear();}
  private readonly access:Access;private readonly fetcher:typeof fetch;private readonly clock:()=>number;
  constructor(access:Access,fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now){this.access=access;this.fetcher=fetcher;this.clock=clock;}
  private async load(id:string,route:'blueprints'|'planets'|'industry/jobs',scope:string,signal?:AbortSignal){
   if(!/^[1-9]\d*$/.test(id)||!int(Number(id),1))throw Error('Invalid character');
+  const key=id+':'+route,cached=this.cache.get(key);if(!signal?.aborted&&cached&&cached.expiresAt>this.clock())return cached;
   const pages:unknown[]=[];let count=1,stamp='',expires=Infinity;
   for(let page=1;page<=count;page++){
    if(signal?.aborted||this.clock()<this.blockedUntil||this.clock()>=expires)throw Error('Request paused');
@@ -46,7 +49,7 @@ export class ProductionAssets{
    const raw:unknown=await r.json();if(!Array.isArray(raw))throw Error('Invalid data');pages.push(...raw);
   }
   if(signal?.aborted||expires<=this.clock())throw Error('Expired revision');
-  return {raw:pages,expiresAt:expires};
+  const result={raw:pages,expiresAt:expires};this.cache.set(key,result);return result;
  }
  async blueprints(id:string,signal?:AbortSignal):Promise<Revision<BlueprintRecord[]>>{const r=await this.load(id,'blueprints',blueprintScope,signal);return {data:readBlueprints(r.raw),expiresAt:r.expiresAt};}
  async jobs(id:string,signal?:AbortSignal):Promise<Revision<IndustryJob[]>>{const r=await this.load(id,'industry/jobs',jobScope,signal);return {data:readJobs(r.raw),expiresAt:r.expiresAt};}
