@@ -3,7 +3,7 @@ import type {ReactNode,InputHTMLAttributes} from 'react';
 import {exactISK,parseISK} from '../interactions.ts';
 import {formatNumber,formatDisplay,editNumber,caretAfterGrouping} from './number-format.ts';
 export function Value({display,raw,copy,children}:{display?:string;raw:string;copy:(s:string)=>void;children?:ReactNode}){
-  return <button type="button" className="value" title="Clic para copiar / Click to copy" onClick={()=>copy(raw)}>{children??formatDisplay(display??raw)}</button>;
+  return <button type="button" className="value" title={raw} onClick={()=>copy(raw)}>{children??formatDisplay(display??raw)}</button>;
 }
 type NumberFieldProps=Omit<InputHTMLAttributes<HTMLInputElement>,'type'|'value'|'onChange'|'inputMode'> & {value:string|number;onRawChange:(v:string)=>void;decimals?:number;minFraction?:number};
 export function NumberField({value,onRawChange,decimals=0,minFraction=0,onFocus,onBlur,...props}:NumberFieldProps){
@@ -13,8 +13,9 @@ export function NumberField({value,onRawChange,decimals=0,minFraction=0,onFocus,
  useLayoutEffect(()=>{if(caret.current!==null&&input.current){input.current.setSelectionRange(caret.current,caret.current);caret.current=null;}});
  return <input {...props} ref={input} type="text" inputMode={decimals?'decimal':'numeric'} value={display}
  onFocus={e=>{setDraft(formatNumber(value,minFraction).replace(/,/g,''));setEditing(true);onFocus?.(e);}}
- onBlur={e=>{setEditing(false);onBlur?.(e);}}
- onChange={e=>{const raw=editNumber(e.target.value,decimals);if(raw===null)return;
+ onBlur={e=>{if(draft!==''&&Number.isFinite(Number(draft))){let n=Number(draft);if(props.min!==undefined)n=Math.max(n,Number(props.min));if(props.max!==undefined)n=Math.min(n,Number(props.max));if(props.step!==undefined&&Number(props.step)>0){const base=Number(props.min??0);const step=Number(props.step);n=base+Math.round((n-base)/step)*step;if(props.max!==undefined)n=Math.min(n,Number(props.max));}if(n!==Number(draft))onRawChange(String(n));}setEditing(false);onBlur?.(e);}}
+ onChange={e=>{let raw=editNumber(e.target.value,decimals);if(raw===null)return;
+ if(raw!==''&&props.max!==undefined&&Number(raw)>Number(props.max))raw=String(props.max);
  const significant=e.target.value.slice(0,e.target.selectionStart??e.target.value.length).replace(/,/g,'').length;
  caret.current=caretAfterGrouping(formatNumber(raw),significant);setDraft(raw);onRawChange(raw);}}/>;
 }
@@ -37,5 +38,5 @@ export function Price({value,manual,copy,save,restore,t}:{value:bigint|null;manu
   const finish=()=>{setEdit(false);setError(false);requestAnimationFrame(()=>trigger.current?.focus());};
   const submit=()=>{try{parseISK(draft);save(draft.trim());finish();}catch{setError(true);input.current?.focus();}};
   if(edit)return <form className="price-editor" onSubmit={e=>{e.preventDefault();submit();}}><input ref={input} aria-label={t('Precio manual','Manual price')} aria-invalid={error} value={formatNumber(draft)} inputMode="decimal" onChange={e=>{const raw=editNumber(e.target.value,2);if(raw===null)return;priceCaret.current=caretAfterGrouping(formatNumber(raw),e.target.value.slice(0,e.target.selectionStart??e.target.value.length).replace(/,/g,'').length);setDraft(raw);}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();finish();}}}/><button type="submit">{t('Guardar','Save')}</button>{error&&<small role="alert">{t('Precio inválido','Invalid price')}</small>}</form>;
-  return <span className="price"><button ref={trigger} type="button" className="value" title={t('Clic: copiar · Doble clic o F2: editar','Click: copy · Double click or F2: edit')} onClick={e=>{cancelTimer();if(value===null){if(e.detail===0)start();return;}if(e.detail===0)copy(exactISK(value));else if(e.detail===1)timer.current=setTimeout(()=>{timer.current=null;copy(exactISK(value));},320);}} onDoubleClick={start} onKeyDown={e=>{if(e.key==='F2'){e.preventDefault();start();}}}>{value===null?'—':formatNumber(exactISK(value),2)}</button>{manual&&<button type="button" className="quiet" onClick={restore}>{t('Restaurar','Restore')}</button>}</span>;
+  return <span className="price"><button ref={trigger} type="button" className="value" title={value===null?t('Doble clic o F2: editar','Double click or F2: edit'):exactISK(value)} aria-description={t('Clic: copiar · Doble clic o F2: editar','Click: copy · Double click or F2: edit')} onClick={e=>{cancelTimer();if(value===null){if(e.detail===0)start();return;}if(e.detail===0)copy(exactISK(value));else if(e.detail===1)timer.current=setTimeout(()=>{timer.current=null;copy(exactISK(value));},320);}} onDoubleClick={start} onKeyDown={e=>{if(e.key==='F2'){e.preventDefault();start();}}}>{value===null?'—':formatNumber(exactISK(value),2)}</button>{manual&&<button type="button" className="quiet" onClick={restore}>{t('Restaurar','Restore')}</button>}</span>;
 }
