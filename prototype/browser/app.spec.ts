@@ -85,6 +85,8 @@ test('Settings persists and active projects share one station allocation',async(
 });
 
 test('published product selection, saved identity and live quotes do not leak demo values',async({page})=>{
+ page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log('Browser:',m.text());});
+ page.on('pageerror',e=>console.log('Page error:',String(e)));
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
  const requests:number[]=[];
  await page.route('https://esi.evetech.net/markets/**',async route=>{
@@ -106,7 +108,7 @@ test('published product selection, saved identity and live quotes do not leak de
  await page.getByRole('button',{name:'Guardar plan'}).click();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.getByLabel('Fuente de precios').selectOption('live');
- await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});
+ try{await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});}catch(e){console.log('Quote request ids:',requests,'Settings:',await page.locator('main').innerText());throw e;}
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await expect(trit.getByRole('button',{name:'50.00',exact:true})).toBeVisible();
  await page.getByLabel('Nombre del plan').fill('Rifter test');
