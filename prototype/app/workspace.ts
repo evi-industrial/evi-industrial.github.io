@@ -57,7 +57,9 @@ function allocations(w:Workspace,inventory:Inventory,entries:readonly {id:string
   let rows:Requirement[],graph:ProductionPlan|undefined;
   if(d.components?.length){
    if(!c)throw Error('Component catalog unavailable');
-   graph=componentPlan(c,recipeFor(d,c),d,w.settings.industryProfiles??{},scope,w.settings.stationId);
+   try{graph=componentPlan(c,recipeFor(d,c),d,w.settings.industryProfiles??{},scope,w.settings.stationId);}catch{graph={status:'unknown',jobs:[],purchases:[],owned:[],surplus:[],copy:null};}
+   // An unresolved higher priority graph cannot safely release its potentially needed stock to later projects.
+   if(graph.status==='unknown')inventory={...inventory,status:'unknown'};
    rows=graph.status==='confirmed'?componentLedgerRows(graph):allocate(demandFor(d,c,profile),{...scope,status:'unknown'},w.settings.stationId);
   }else rows=allocate(demandFor(d,c,profile),scope,w.settings.stationId);
   for(const row of rows)if(row.available!==null){quantities[row.id]=(quantities[row.id]??0)-row.available;if(quantities[row.id]<0)throw Error('Shared stock exceeded');}
