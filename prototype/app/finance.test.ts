@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {financeDefaults,validateFinance,procurementExpenses} from './finance.ts';
+import {saleLedger} from '../engine.ts';
+const rows=[{id:34,name:'Tritanium',quantity:200,available:100,remaining:100}];
+assert.equal(procurementExpenses(rows,{34:10000n},financeDefaults).expenses.length,0);
+const f=validateFinance({...financeDefaults,purchaseChannel:'buy-order',freight:'500'});
+const p=procurementExpenses(rows,{34:10000n},f);
+assert.equal(p.expenses[0].amount,15000n);assert.equal(p.expenses[1].amount,50000n);
+assert.equal(procurementExpenses(rows,{},f).complete,false);
+assert.equal(procurementExpenses(rows,{34:1n},f).expenses[0].amount,10000n);
+assert.equal(procurementExpenses([{...rows[0],remaining:0}],{34:10000n},f).expenses.length,1);
+const sale=saleLedger(1000000n,'private-contract',f.salesTaxBps,f.salesBrokerBps,100n);
+assert.equal(sale.tax,0n);assert.equal(sale.broker,0n);assert.equal(sale.contract,100n);
+assert.throws(()=>validateFinance({...f,salesTaxBps:10001}));
+console.log('PASS configurable transaction fees, purchase channels and pending costs');
