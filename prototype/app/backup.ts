@@ -1,0 +1,21 @@
+import {readWorkspace,workspaceKey} from './workspace.ts';
+import type {Workspace} from './workspace.ts';
+import type {CurrentCatalog} from '../current-catalog.ts';
+const keys=['language','channel','stationId','inventoryConfirmed','prices','marketMode','livePrices','buyReference','sellReference','industryProfiles','piProfiles','piSchedule','iceYieldPpm','iceRich','iceRare','finance','manualStations','esiSelection','guestStationId','productionPilot','productionStation','piCommitted'] as const;
+function clean(w:Workspace,c?:CurrentCatalog):Workspace{
+ const v=readWorkspace({getItem:k=>k===workspaceKey?JSON.stringify(w):null},c);
+ const settings=Object.fromEntries(keys.filter(k=>v.settings[k]!==undefined).map(k=>[k,v.settings[k]])) as Workspace['settings'];
+ return {version:1,settings,draft:v.draft,selectedId:v.selectedId,plans:v.plans.map(p=>({id:p.id,name:p.name,draft:p.draft,active:p.active,updatedAt:p.updatedAt,...(p.legacySourceId===undefined?{}:{legacySourceId:p.legacySourceId}),...(p.needsReview===undefined?{}:{needsReview:p.needsReview})})),...(v.history===undefined?{}:{history:v.history})};
+}
+export function exportBackup(w:Workspace,release:string,now:number,c?:CurrentCatalog){return JSON.stringify({format:'eim-workspace-backup',version:1,createdAt:now,release,workspace:clean(w,c)},null,2);}
+export function inspectBackup(raw:string,c:CurrentCatalog){
+ if(raw.length>10000000)throw Error('Backup too large');const b=JSON.parse(raw);
+ if(!b||b.format!=='eim-workspace-backup'||b.version!==1||!Number.isSafeInteger(b.createdAt)||b.createdAt<0||typeof b.release!=='string'||!b.workspace)throw Error('Invalid backup');
+ return {workspace:clean(b.workspace,c),release:b.release,createdAt:b.createdAt};
+}
+// Restore only in a new, empty workspace; do not silently overwrite real plans or purchase history.
+// Paused imported projects are reviewed against present stock before activation.
+export function restoreBackup(current:Workspace,incoming:Workspace):Workspace{
+ if(current.plans.length||current.draft.purchases?.length||current.selectedId!==null||Object.keys(current.history??{}).length)throw Error('Existing work must be preserved');
+ return {...incoming,settings:{...incoming.settings,esiSelection:undefined,stationId:incoming.settings.esiSelection?incoming.settings.guestStationId??'demo':incoming.settings.stationId,inventoryConfirmed:false},plans:incoming.plans.map(p=>({...p,active:false,needsReview:true})),history:undefined};
+}
