@@ -1,3 +1,4 @@
+import {initialDraft} from './model.ts';
 import {readWorkspace,workspaceKey} from './workspace.ts';
 import type {Workspace} from './workspace.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
@@ -15,7 +16,9 @@ export function inspectBackup(raw:string,c:CurrentCatalog){
 }
 // Restore only in a new, empty workspace; do not silently overwrite real plans or purchase history.
 // Paused imported projects are reviewed against present stock before activation.
+export function canRestoreBackup(current:Workspace){return !current.plans.length&&current.selectedId===null&&!Object.keys(current.history??{}).length&&!Object.keys(current.settings.manualStations??{}).length&&JSON.stringify(current.draft)===JSON.stringify(initialDraft);}
 export function restoreBackup(current:Workspace,incoming:Workspace):Workspace{
- if(current.plans.length||current.draft.purchases?.length||current.selectedId!==null||Object.keys(current.history??{}).length)throw Error('Existing work must be preserved');
- return {...incoming,settings:{...incoming.settings,esiSelection:undefined,stationId:incoming.settings.esiSelection?incoming.settings.guestStationId??'demo':incoming.settings.stationId,inventoryConfirmed:false},plans:incoming.plans.map(p=>({...p,active:false,needsReview:true})),history:undefined};
+ if(!canRestoreBackup(current))throw Error('Existing work must be preserved');
+ // Restore records, but no historical inventory snapshot becomes a current stock confirmation.
+ return {...incoming,settings:{...incoming.settings,esiSelection:undefined,stationId:'demo-empty',guestStationId:'demo-empty',manualStations:undefined,inventoryConfirmed:false,productionPilot:undefined,productionStation:undefined},plans:incoming.plans.map(p=>({...p,active:false,needsReview:true}))};
 }
