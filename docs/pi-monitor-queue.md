@@ -1,6 +1,6 @@
 # Queued: Planetary Industry monitoring workspace
 
-Status: **Research queued — not implemented.** User reference: Rift Intel, two screenshots supplied December 25, 2026 (planet matrix and expanded planet detail). This is a read-only information and planning experience, not remote control of EVE colonies. Complete the current pricing/inventory/industrial-engine review first. UI placement (separate PI page, Characters, or another PI workspace) is deliberately undecided.
+Status: **Initial read-only matrix and pin detail implemented.** User reference: Rift Intel, two screenshots supplied December 25, 2026 (planet matrix and expanded planet detail). This is a read-only information and planning experience, not remote control of EVE colonies. Complete the current pricing/inventory/industrial-engine review first. UI placement (separate PI page, Characters, or another PI workspace) is deliberately undecided.
 
 ## Reference A — Colony matrix
 
@@ -30,3 +30,5 @@ Verify current official EVE APIs and scopes before selecting a design or making 
 - Use mocked positive/negative/stale scenarios then user-authorized live account checks. Preview only at /next/ until explicit production approval.
 
 Reference preservation: the screenshots are summarized above in durable text for future chat migration. Original screenshots were supplied in conversation; no image binaries are copied into the repository in this documentation-only change.
+
+Initial implementation: three concurrent character/planet reads, observed colony names, skill-capacity slots, recorded program expiry and contents; explicit unknown and expired-cache states. Planet colors are visual type indicators, not photographs. Pending: actual schematic inputs/outputs, static facility CPU/power and volume, system/jump details, validated extraction curve and factory estimates. The colony endpoint may not recalculate until the player visits the colony in EVE; do not claim real-time status. Schema reference: https://docs.rs/eve-esi-client/latest/eve_esi_client/types/struct.CharactersCharacterIdPlanetsPlanetIdGetPinsItem.html .

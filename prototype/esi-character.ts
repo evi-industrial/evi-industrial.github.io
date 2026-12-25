@@ -1,3 +1,5 @@
+import {readColonyLayout} from './colony-monitor.ts';
+import type {ColonyObservation} from './colony-monitor.ts';
 import type {AccessProvider} from './esi-transport.ts';
 import type {StationCandidate} from './esi-stations.ts';
 type ScopedAccess=(id:string,force:boolean,scope:string)=>Promise<string>;
@@ -41,6 +43,7 @@ export class CharacterData{
  async ship(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/ship/',signal,{id,scope:shipScope});if(!safe(raw.ship_type_id))throw Error('Invalid ship');return raw.ship_type_id as number;}
  async wallet(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/wallet/',signal,{id,scope:walletScope});if(typeof raw!=='number'||!Number.isFinite(raw))throw Error('Invalid wallet');return raw;}
  async implants(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/implants/',signal,{id,scope:implantScope});if(!Array.isArray(raw)||!raw.every(safe))throw Error('Invalid implants');return raw as number[];}
+ async colony(id:string,planetId:number,signal?:AbortSignal):Promise<ColonyObservation>{if(!safe(planetId))throw Error('Invalid planet');const r=await this.request('/characters/'+this.checkedId(id)+'/planets/'+planetId+'/',signal,{id,scope:'esi-planets.manage_planets.v1'});const pins=readColonyLayout(await r.json()),observedAt=Date.now(),expires=Date.parse(r.headers.get('expires')??'');const name=await this.named('/universe/planets/'+planetId+'/',signal);return {name,pins,observedAt,expiresAt:Number.isFinite(expires)?expires:observedAt+300000};}
  async station(s:StationCandidate,signal?:AbortSignal):Promise<StationCandidate>{
   if(!safe(Number(s.id))||!/^\d+$/.test(s.id))throw Error('Invalid station');
   const path='/universe/'+(s.kind==='station'?'stations':'structures')+'/'+s.id+'/';
