@@ -1,0 +1,33 @@
+name: Public industry connectivity (read only)
+on:
+  push:
+    branches: ['develop/industry-manager-consolidation']
+    paths: ['.github/workflows/industry-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  industry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cd prototype
+          node --experimental-strip-types --input-type=module <<'JS'
+          import {PublicIndustry} from './industry-data.ts';
+          import {installationLedger} from './industry.ts';
+          import {helium} from './helium.ts';
+          const data=await new PublicIndustry().get();
+          const index=data.systems.get(30000142)?.get('manufacturing');
+          if(index===undefined)throw Error('Jita manufacturing index not available');
+          const recipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
+          const estimate=installationLedger(recipe,200,data.adjusted,{systemIndex:index,facilityTax:2500,scc:40000,alphaTax:0,additionalTax:0,costReductions:[]});
+          if(estimate.total===null)throw Error('Adjusted inputs missing: '+estimate.missing.join(','));
+          console.log(JSON.stringify({adjustedTypes:data.adjusted.size,systems:data.systems.size,jitaIndexPpm:index,eivCents:String(estimate.eiv),fixtureEstimateCents:String(estimate.total),expiresAt:new Date(data.expiresAt).toISOString(),warning:'Fixture rates; not a verified facility job cost'}));
+          JS
