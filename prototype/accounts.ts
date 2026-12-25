@@ -3,7 +3,7 @@ import {validateSessions,vaultName} from './session-vault.ts';
 import type {Vault} from './session-vault.ts';
 export type Locker=<T>(work:()=>Promise<T>)=>Promise<T>;
 export const assetScope='esi-assets.read_assets.v1';
-export const scopes=[assetScope,'esi-universe.read_structures.v1','esi-skills.read_skills.v1','esi-characters.read_blueprints.v1','esi-planets.manage_planets.v1'] as const;
+export const scopes=[assetScope,'esi-universe.read_structures.v1','esi-skills.read_skills.v1'] as const;
 export const browserLock:Locker=async work=>{if(!navigator.locks)throw Error('Browser account lock unavailable');return navigator.locks.request(vaultName,work);};
 const claims=(s:Session):CharacterClaims=>({id:s.id,name:s.name,scopes:[...s.scopes],expires:s.expires});
 export class Accounts{
