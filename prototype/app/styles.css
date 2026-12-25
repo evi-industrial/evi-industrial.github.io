@@ -150,3 +150,5 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.025em}h3{font-size:16px;font-
 :root{--result-surface:#0d0d0d}
 .design-workspace .hero,.portfolio-summary,.requirement-summary,.pi-metrics{background:var(--result-surface);border-color:#303030}
 .requirement-summary .summary-card-head,.requirement-summary .summary-heading,.material-block-head{background:var(--section-header)}
+
+.pi-chain-details{margin:12px 0;border:1px solid #303030;border-radius:8px;background:var(--result-surface);padding:10px 12px}.pi-chain-details>summary{cursor:pointer;font-weight:600}.pi-chain h3{display:flex;align-items:center;gap:6px;margin:10px 0 4px;font-size:15px}.pi-chain table{width:auto;min-width:min(100%,300px)}.pi-chain th,.pi-chain td{padding:6px 10px}.pi-chain+.pi-chain{border-top:1px solid #303030}
