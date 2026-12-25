@@ -2,13 +2,14 @@ import type {SkillSummary} from '../esi-character.ts';
 import type {Profile} from './industry-profile.ts';
 import {emptyProfile} from './industry-profile.ts';
 import type {PIProfile} from '../pi.ts';
-export function effectiveIndustryProfiles(manual:Readonly<Record<string,Profile>>,keys:readonly string[],pilot:SkillSummary|undefined,systemId:number|undefined){
+export function effectiveIndustryProfiles(manual:Readonly<Record<string,Profile>>,keys:readonly string[],pilot:SkillSummary|undefined,systemId:number|undefined,stationId?:string){
  const result={...manual};
+ for(const [key,p] of Object.entries(result))if(p.preset?.stationId&&stationId!==undefined&&p.preset.stationId!==stationId)delete result[key];
  if(!pilot&&systemId===undefined)return result;
  for(const key of new Set(keys)){
-  const p=manual[key];
+  const p=result[key];
   // Explicit applied profile retains its skill levels and effective modifiers.
-  result[key]={...(p??emptyProfile),systemId:p?.systemId||(systemId===undefined?'':String(systemId)),efficiency:p?.efficiency??{...emptyProfile.efficiency,...(pilot?{industry:pilot.industry,advancedIndustry:pilot.advancedIndustry,reactions:pilot.reactions}:{})}};
+  result[key]={...(p??emptyProfile),systemId:p?.systemId||(systemId===undefined?'':String(systemId)),efficiency:{...(p?.efficiency??emptyProfile.efficiency),...((!p||p.preset)&&pilot?{industry:pilot.industry,advancedIndustry:pilot.advancedIndustry,reactions:pilot.reactions}:{})}};
  }
  return result;
 }

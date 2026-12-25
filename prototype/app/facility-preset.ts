@@ -8,6 +8,7 @@ export type FacilityPreset={hull:Hull;space:Space;materialRig:Rig;timeRig:Rig;cl
 export function hullFor(typeId:number|undefined,kind:string):Hull|undefined{if(kind==='station')return 'NPC';return ({35825:'Raitaru',35826:'Azbel',35827:'Sotiyo',35835:'Athanor',35836:'Tatara',35832:'Astrahus',35833:'Fortizar',35834:'Keepstar'} as Record<number,Hull>)[typeId??0];}
 export function spaceFor(security:number):Space{return security>=0.45?'high':security>=0.05?'low':'null';}
 export function facilityPreset(base:Profile,activity:IndustrialRecipe['activity'],systemId:string,p:FacilityPreset,facilityTax:number|null):Profile{
+ if(facilityTax!==null&&(!Number.isSafeInteger(facilityTax)||facilityTax<0||facilityTax>100000))throw Error('Invalid station tax');
  const reaction=activity==='reaction',refinery=p.hull==='Tatara'||p.hull==='Athanor';
  if(reaction&&(!refinery||p.space==='high'))throw Error('Reactions require a low/null refinery');
  if(p.hull==='NPC'&&(p.materialRig||p.timeRig))throw Error('NPC has no rigs');

@@ -43,7 +43,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
   if(u.pathname==='/corporations/12/')return r.fulfill({headers:cors,json:{name:'Fixture Corp'}});
   if(u.pathname==='/alliances/34/')return r.fulfill({headers:cors,json:{name:'Fixture Alliance'}});
   if(u.pathname==='/characters/12345/location/')return r.fulfill({headers:cors,json:{solar_system_id:30000142,station_id:60003760}});
-  if(u.pathname==='/universe/systems/30000142/')return r.fulfill({headers:cors,json:{name:'Jita'}});
+  if(u.pathname==='/universe/systems/30000142/')return r.fulfill({headers:cors,json:{name:'Jita',security_status:0.9}});
   if(u.pathname==='/characters/12345/ship/')return r.fulfill({headers:cors,json:{ship_type_id:670}});
   if(u.pathname==='/characters/12345/wallet/')return r.fulfill({headers:cors,json:12345.67});
   if(u.pathname==='/characters/12345/implants/')return r.fulfill({headers:cors,json:[10212]});
@@ -75,7 +75,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.getByRole('button',{name:'Monitor PI',exact:true}).click();await expect(page.locator('.monitor-overview')).toContainText('1 programas vencidos');await page.getByRole('button',{name:/Fixture Planet I/}).click();await expect(page.locator('.monitor-pin')).toContainText('Vencido');await expect(page.locator('.monitor-pin')).toContainText('Cantidad base por ciclo');await page.getByRole('button',{name:'Volver',exact:true}).click();await page.getByRole('button',{name:'Volver',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
  await expect(page.getByText('Datos automáticos parciales',{exact:true})).toBeVisible();
- await expect(page.getByLabel('Industry (0–5)',{exact:true})).toHaveValue('5');
+ await expect(page.getByLabel('Estación',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Estructura',{exact:true})).toHaveValue('NPC');await expect(page.getByLabel('Tipo de espacio',{exact:true})).toHaveValue('high');await page.getByText('Ajustes avanzados',{exact:true}).click();await expect(page.getByLabel('Industry (0–5)',{exact:true})).toHaveValue('5');await page.getByText('Ajustes avanzados',{exact:true}).click();await page.getByLabel('Tipo de cuenta',{exact:true}).selectOption('omega');await page.getByRole('button',{name:'Aplicar estación',exact:true}).click();await expect(page.getByText('Manual aplicado',{exact:true})).toBeVisible();
  await expect(page.locator('.owned-blueprints')).toContainText('BPC');
  await expect(page.locator('.owned-blueprints').getByRole('button',{name:'200',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
