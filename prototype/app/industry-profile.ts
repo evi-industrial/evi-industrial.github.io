@@ -1,3 +1,4 @@
+import {blueprintRunChunks} from './blueprint-plan.ts';
 import {calculateJob,baseEfficiency,installationLedger} from '../industry.ts';
 import type {Efficiency,InstallationRates} from '../industry.ts';
 import type {IndustrialRecipe} from '../catalog.ts';
@@ -14,17 +15,17 @@ export function validateProfile(value:unknown):Profile{
  if(!reductions(e.materialReductions)||!reductions(e.timeReductions)||!reductions(e.otherSkillTimeReductions)||![e.industry,e.advancedIndustry,e.reactions].every(n=>integer(n,0,5))||!reductions(r.costReductions)||![r.systemIndex,r.facilityTax,r.scc,r.alphaTax,r.additionalTax].every(n=>n===null||integer(n,0,1000000)))throw Error('Invalid profile rates');
  return structuredClone(p);
 }
-export function plannedJobs(recipe:IndustrialRecipe,runs:number,me:number,te:number,p?:Profile){
+export function plannedJobs(recipe:IndustrialRecipe,runs:number,me:number,te:number,p?:Profile,copyRuns?:number){
  const limit=p?.maxRuns||runs;const materials=new Map<number,Material>();let seconds=0,jobs=0,units=0;
- for(let left=runs;left>0;){const n=Math.min(left,limit);left-=n;jobs++;const j=calculateJob(recipe,n,me,te,p?.efficiency??baseEfficiency);seconds+=j.seconds;units+=j.units;for(const m of j.materials){const q=(materials.get(m.id)?.quantity??0)+m.quantity;if(!Number.isSafeInteger(q))throw Error('Unsafe requirement');materials.set(m.id,{...m,quantity:q});}}
+ for(const n of blueprintRunChunks(runs,limit,copyRuns)){jobs++;const j=calculateJob(recipe,n,me,te,p?.efficiency??baseEfficiency);seconds+=j.seconds;units+=j.units;for(const m of j.materials){const q=(materials.get(m.id)?.quantity??0)+m.quantity;if(!Number.isSafeInteger(q))throw Error('Unsafe requirement');materials.set(m.id,{...m,quantity:q});}}
  if(!Number.isSafeInteger(seconds)||!Number.isSafeInteger(units))throw Error('Unsafe plan duration');
  return {materials:[...materials.values()],seconds,jobs,units};
 }
-export function estimatedInstallation(recipe:IndustrialRecipe,runs:number,p:Profile|undefined,data:PublicIndustryData|null,now:number){
+export function estimatedInstallation(recipe:IndustrialRecipe,runs:number,p:Profile|undefined,data:PublicIndustryData|null,now:number,copyRuns?:number){
  if(!p||!data||data.expiresAt<=now)return null;
  const systemIndex=p.rates.systemIndex??data.systems.get(Number(p.systemId))?.get(recipe.activity)??null;
  // Calculate the estimate per job, including fee rounding. Manual job cap is not proof of blueprint ownership.
  let total=0n;const lines=new Map<string,bigint>();
- for(let left=runs;left>0;){const n=Math.min(left,p.maxRuns||runs);left-=n;const cost=installationLedger(recipe,n,data.adjusted,{...p.rates,systemIndex});if(cost.total===null)return null;total+=cost.total;for(const l of cost.lines)lines.set(l.id,(lines.get(l.id)??0n)+l.amount);}
+ for(const n of blueprintRunChunks(runs,p.maxRuns||runs,copyRuns)){const cost=installationLedger(recipe,n,data.adjusted,{...p.rates,systemIndex});if(cost.total===null)return null;total+=cost.total;for(const l of cost.lines)lines.set(l.id,(lines.get(l.id)??0n)+l.amount);}
  return {total,lines:[...lines].map(([id,amount])=>({id,amount})),systemIndex};
 }
