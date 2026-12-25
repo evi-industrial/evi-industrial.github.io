@@ -188,11 +188,11 @@ test('component manufacturing recalculates materials and persists selected varia
  const choice=page.locator('.component-choice').first();
  await expect(choice).toBeVisible();
  const item=await choice.locator('.item').first().innerText();
- const before=await page.locator('.table-wrap').innerText();
+ const before=await page.locator('.material-tables').innerText();
  await choice.getByRole('button',{name:'Comprar',exact:true}).click();
  await expect(choice.getByRole('button',{name:'Fabricar',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.component-jobs')).toContainText(item);
- await expect(page.locator('.table-wrap')).not.toHaveText(before);
+ await expect(page.locator('.material-tables')).not.toHaveText(before);
  await expect(page.locator('.big')).toHaveText('—');
  await page.reload();
  await expect(page.locator('.component-choice').first().getByRole('button',{name:'Fabricar',exact:true})).toBeVisible();
