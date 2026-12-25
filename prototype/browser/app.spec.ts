@@ -187,3 +187,35 @@ test('component manufacturing recalculates materials and persists selected varia
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await expect(page.getByRole('button',{name:'Copiar lista'})).toBeDisabled();
 });
+
+test('PI and ice forecasts use shortages without crediting inventory',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByLabel('Personaje PI',{exact:true}).fill('Manual pilot');
+ await page.getByRole('button',{name:'Añadir personaje'}).click();
+ await expect(page.getByText('Total disponible: 6',{exact:true})).toBeVisible();
+ await page.getByLabel('Eficiencia de hielo (%)',{exact:true}).fill('90.6');
+ await page.getByRole('button',{name:'Aplicar eficiencia'}).click();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'}).first();
+ const before=await helium.locator('td').nth(1).innerText();
+ await page.getByRole('button',{name:'Minería de hielo',exact:true}).click();
+ await expect(page.getByText('Bloques recomendados',{exact:true})).toBeVisible();
+ const ice=page.locator('.acquisition-content');
+ await expect(ice.getByRole('button',{name:'48',exact:true})).toBeVisible();
+ await ice.getByRole('button',{name:'Copiar hielo'}).click();
+ await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toContain('48');
+ expect(await helium.locator('td').nth(1).innerText()).toBe(before);
+ await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
+ await expect(page.getByText('Precios pendientes para recomendar una ruta.',{exact:false})).toBeVisible();
+ await page.reload();
+ await page.getByRole('button',{name:'Minería de hielo',exact:true}).click();
+ await expect(page.getByText('Bloques recomendados',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByLabel('Simular inventario confirmado').uncheck();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await page.getByRole('button',{name:'Minería de hielo',exact:true}).click();
+ await expect(page.locator('.acquisition-content').getByText('Inventario pendiente de confirmar.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Copiar hielo'})).toHaveCount(0);
+});
