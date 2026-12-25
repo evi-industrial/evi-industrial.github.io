@@ -17,7 +17,7 @@ console.log('PASS configurable transaction fees, purchase channels and pending c
 
 import {estimateCourier} from './finance.ts';
 const freightRows=[{id:34,name:'Tritanium',quantity:200,available:100,remaining:100}];
-assert.deepEqual(estimateCourier(freightRows,new Map([[34,0.01]]),new Map([[34,101n]])),{volume:1,contracts:1,collateral:20000n,cost:1100000000n});
+assert.deepEqual(estimateCourier(freightRows,new Map([[34,0.01]]),new Map([[34,101n]])),{volume:1,contracts:1,collateral:10100n,cost:1100000000n});
 assert.equal(estimateCourier([{...freightRows[0],remaining:0,available:200}],new Map(),new Map()).cost,0n);
 assert.equal(estimateCourier(freightRows,new Map([[34,0.01]]),new Map()).cost,null);
 assert.equal(estimateCourier([{...freightRows[0],quantity:700002,available:0,remaining:700002}],new Map([[34,1]]),new Map([[34,100n]])).contracts,3);

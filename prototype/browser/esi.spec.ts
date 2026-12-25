@@ -58,20 +58,20 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
   return r.abort();
  });
  await page.goto(origin+(alternate?'/next/':'/'));await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await page.getByText('Permisos industriales adicionales',{exact:true}).click();
- await page.getByRole('button',{name:'Autorizar industria',exact:true}).click();
+ await page.getByText('Permisos Industriales Adicionales',{exact:true}).click();
+ await page.getByRole('button',{name:'Autorizar Industria',exact:true}).click();
  try{await expect.poll(()=>tokenCalls,{timeout:15000}).toBe(1);}catch(e){console.log('Mock OAuth request paths:',trace,'UI:',(await page.locator('body').innerText()).slice(0,1000));throw e;}
  await expect(page).toHaveURL(origin+(alternate?'/next/':'/'));
  await expect(page.getByRole('button',{name:'Diseño',exact:true})).toHaveAttribute('aria-current','page');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await expect(page.locator('.character-name').getByRole('button',{name:'Fixture Pilot',exact:true})).toBeVisible();await expect(page.locator('.character-card')).toHaveCount(1);await expect(page.locator('.character-card')).toContainText('12,345.67 ISK');await expect(page.locator('.character-card')).toContainText('Jita · En estación');await expect(page.locator('.character-card img[alt="Fixture Corp"]')).toBeVisible();await expect(page.locator('.character-card img[alt="Fixture Alliance"]')).toBeVisible();await expect(page.locator('.implant-icons img[data-item-icon="10212"]')).toBeVisible();
+ await expect(page.locator('.character-summary')).toContainText('Fixture Pilot');await expect(page.locator('.character-card')).toHaveCount(1);await expect(page.locator('.character-card')).not.toHaveAttribute('open','');await expect(page.locator('.character-expanded')).toBeHidden();await page.locator('.character-summary').click();await expect(page.locator('.character-expanded')).toBeVisible();await expect(page.locator('.character-card')).toContainText('12,345.67 ISK');await expect(page.locator('.character-card')).toContainText('Jita');await expect(page.locator('.character-card')).toContainText('En Estación');await expect(page.locator('.character-card img[alt="Fixture Corp"]')).toBeVisible();await expect(page.locator('.character-card img[alt="Fixture Alliance"]')).toBeVisible();await expect(page.locator('.implant-icons img[data-item-icon="10212"]')).toBeVisible();
  await expect(page.getByText('Inventario confirmado',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Estación de inventario',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Estación de inventario',{exact:true}).locator('option:checked')).toHaveText('Jita fixture station');await expect(page.getByLabel('Estación de fabricación',{exact:true}).locator('option[value="60003760"]')).toHaveText('Jita fixture station');
- await expect(page.getByText('Planetas máximos: 5',{exact:false})).toBeVisible();await page.locator('.brand-home').click();await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
+ await expect(page.locator('.character-summary-colonies')).toContainText('1 / 5');await expect(page.locator('.character-pi-count')).toContainText('1 / 5');await page.locator('.brand-home').click();await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
  await expect(page.getByLabel('Personaje de fabricación',{exact:true})).toHaveValue('12345');
  await expect(page.getByLabel('Estación de fabricación',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Fixture Pilot Planetas comprometidos',{exact:true})).toHaveValue('1');
  await page.getByLabel('Fixture Pilot Planetas comprometidos',{exact:true}).selectOption('2');
- await expect(page.locator('.character-name')).toContainText('Colonias detectadas: 1');
+ await expect(page.locator('.character-summary-colonies')).toContainText('1 / 5');
  await page.getByRole('button',{name:'Monitor PI',exact:true}).click();await expect(page.locator('.monitor-overview')).toContainText('1 programas vencidos');await expect(page.locator('.monitor-overview')).toContainText('1 / 5');await expect(page.locator('.monitor-overview>div').nth(1)).toContainText('4');await page.getByRole('button',{name:/Fixture Planet I/}).click();await expect(page.locator('.monitor-pin')).toContainText('Vencido');await expect(page.locator('.monitor-pin')).toContainText('Cantidad base por ciclo');await page.getByRole('button',{name:'Volver',exact:true}).click();await expect(page.getByRole('button',{name:/Fixture Planet I/})).toBeFocused();await page.getByRole('button',{name:'Volver',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
  await expect(page.getByText('Datos automáticos parciales',{exact:true})).toBeVisible();
@@ -94,7 +94,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.reload();await expect(page.locator('.notice')).toHaveCount(0);
  await expect.poll(async()=>Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
  expect(tokenCalls).toBe(1);expect(assetCalls).toBeGreaterThanOrEqual(2);
- await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();failInventory=true;await page.getByRole('button',{name:'Actualizar',exact:true}).click();await expect(page.getByText('No se pudo confirmar el inventario.',{exact:true})).toBeVisible();await expect(page.locator('.character-name')).toContainText('Colonias detectadas: 1');await expect(page.locator('.character-name')).toContainText('Planos registrados: 1');await page.getByRole('button',{name:'Modo invitado',exact:true}).click();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();failInventory=true;await page.getByRole('button',{name:'Actualizar',exact:true}).click();await expect(page.getByText('No se pudo confirmar el inventario.',{exact:true})).toBeVisible();await expect(page.locator('.character-summary-colonies')).toContainText('1 / 5');await page.locator('.character-summary').click();await expect(page.locator('.character-industry-metrics>div').nth(1)).toContainText('1');await page.getByRole('button',{name:'Modo Invitado',exact:true}).click();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
 });

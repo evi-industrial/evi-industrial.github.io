@@ -32,13 +32,14 @@ const ceilDiv=(a:bigint,b:bigint)=>(a+b-1n)/b;
 /** SIGMA Freight: remaining material quantities only, raw Jita Sell collateral, rounded aggregate reward. */
 export function estimateCourier(rows:readonly Requirement[],volumes:ReadonlyMap<number,number>,sellPrices:ReadonlyMap<number,bigint>):CourierEstimate{
  if(rows.some(r=>r.remaining===null))return {volume:null,contracts:null,collateral:null,cost:null};
- let microVolume=0n,collateral=0n,volumeKnown=true,collateralKnown=true;
+ let microVolume=0n,collateralCents=0n,volumeKnown=true,collateralKnown=true;
  for(const r of rows){if(!r.remaining)continue;
   const volume=volumes.get(r.id),price=sellPrices.get(r.id);
   if(volume===undefined||!Number.isFinite(volume)||volume<0||!Number.isSafeInteger(Math.round(volume*1e6)))volumeKnown=false;
   else microVolume+=BigInt(r.remaining)*BigInt(Math.round(volume*1e6));
-  if(price===undefined||price<0n)collateralKnown=false;else collateral+=BigInt(r.remaining)*ceilDiv(price,100n);
+  if(price===undefined||price<0n)collateralKnown=false;else collateralCents+=BigInt(r.remaining)*price;
  }
+ const collateral=ceilDiv(collateralCents,100n);
  const roundedVolume=ceilDiv(microVolume,1000000n);
  const volume=volumeKnown&&roundedVolume<=BigInt(Number.MAX_SAFE_INTEGER)?Number(roundedVolume):null;
  const contracts=volume===null?null:Math.ceil(volume/courierDefaults.capacity);

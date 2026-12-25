@@ -286,3 +286,41 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .courier-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.courier-metrics>div{display:grid;justify-items:center;text-align:center;gap:3px;min-width:0}.courier-metrics>div+div{border-left:1px solid var(--border)}
 .courier-metrics strong{font-family:var(--display-font);font-size:20px;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:680px){.header-account .profile-link{max-width:110px}.courier-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.courier-metrics>div:nth-child(3){border-left:0}}
+
+/* Characters: collapsed identity list, expanded structured details, independent permissions sidebar. */
+.account-panel .character-workspace{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:start;margin:12px 0}
+.account-panel .character-grid{grid-template-columns:minmax(0,1fr);margin:0;gap:8px}
+.account-panel details.character-card{display:block;margin:0;padding:0;overflow:visible}
+.character-summary{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;list-style:none}
+.character-summary::-webkit-details-marker{display:none}
+.character-summary .character-name{align-items:center;min-width:0}
+.character-summary .character-name img{flex-shrink:0}
+.character-summary .character-identity h3{margin:0 0 3px;overflow-wrap:anywhere}
+.character-summary-colonies{display:grid;justify-items:center;gap:2px}
+.character-summary-colonies strong,.character-pi-count strong{font-family:var(--display-font);font-size:24px;line-height:1.1}
+.character-chevron{transition:transform .15s ease}
+.character-card[open] .character-chevron{transform:rotate(180deg)}
+.character-expanded{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,136px);gap:12px;padding:12px;border-top:1px solid var(--border);align-items:start}
+.character-data{display:grid;gap:12px;min-width:0}
+.character-data-section{display:grid;gap:7px;min-width:0}
+.character-data-section h3,.character-actions h3{margin:0;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.character-data-pair{display:grid;gap:3px;min-width:0}
+.character-data-pair strong{overflow-wrap:anywhere;font-weight:600}
+.character-industry-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.character-industry-metrics>div{display:grid;gap:3px;min-width:0}
+.character-industry-metrics strong{overflow-wrap:anywhere;font-size:var(--text-support)}
+.character-pi-count{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.account-panel .character-card .character-actions{display:grid;align-content:start;justify-content:stretch;gap:8px;border-top:0;border-left:1px solid var(--border);padding:0 0 0 10px;min-width:0}
+.character-card .character-actions button{margin:0;white-space:normal;overflow-wrap:anywhere}
+.account-panel .character-inventory-check{white-space:normal;align-items:start}
+.character-sidebar{display:grid;gap:10px;min-width:0}
+.character-sidebar details{padding:9px 10px;margin:0;border-bottom:1px solid var(--border)}
+.character-sidebar summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+.permission-description{display:grid;gap:6px;margin-top:8px}
+.permission-description p,.permission-note{margin:0;color:var(--muted)}
+.character-sidebar .permission-description button{margin:0;justify-self:start}
+.character-sidebar .permission-note{padding:10px}
+.character-tool-buttons{display:grid;gap:6px;padding:10px}
+.character-tool-buttons button{margin:0;text-align:left}
+@media(max-width:850px){.account-panel .character-workspace{grid-template-columns:minmax(0,1fr)}.character-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.character-sidebar,.character-expanded{grid-template-columns:minmax(0,1fr)}.account-panel .character-card .character-actions{border-left:0;border-top:1px solid var(--border);padding:10px 0 0}.character-summary{gap:6px;padding:8px}.character-summary-colonies strong{font-size:20px}}
