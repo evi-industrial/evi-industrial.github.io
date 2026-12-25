@@ -75,3 +75,5 @@ Character settings: use shared spacing and right-aligned actions, clear divider 
 PI purchases follow the approved Blueprints table: gray category strip only, black column header/body, identical header height. PI optimize/refresh and strategy/copy share one compact row, wrapping only if needed.
 
 Ice Summary uses the same gray category header and black column headings/body as Blueprints; an internal gray Forecast Yield strip separates both tables. Missing materials left; recommendations and forecast right; independent Reprocessing below. No duplicate block metric or text copy button.
+
+Data-quality notices: one unobtrusive header information icon and disclosure with clear actions, no loose banners between navigation and content or paragraphs inside the profit hero. Keep blocking errors visible, but avoid duplicate nonblocking warnings or any movement of the main financial hierarchy.
