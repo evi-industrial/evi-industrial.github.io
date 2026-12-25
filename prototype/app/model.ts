@@ -23,7 +23,7 @@ import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
 export type Draft={runs:number;me:number;te:number;manual:Overrides;recipeKey?:string;salePrice?:string;installation?:string;blueprint?:BlueprintIntent;components?:string[];componentBlueprintCost?:string;purchases?:Purchase[]};
 const fallback:IndustrialRecipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
 export function recipeFor(d:Draft,c?:CurrentCatalog):IndustrialRecipe{const key=d.recipeKey??defaultRecipeKey;const r=c?.recipes.get(key)??(!c&&key===defaultRecipeKey?fallback:undefined);if(!r)throw Error('Recipe unavailable: '+key);return r;}
-export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},salePrice:undefined,installation:undefined,blueprint:undefined,components:undefined,componentBlueprintCost:undefined,purchases:undefined};}
+export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},salePrice:undefined,installation:undefined,blueprint:undefined,components:undefined,componentBlueprintCost:undefined,purchases:undefined};}
 export function demandFor(d:Draft,c?:CurrentCatalog,p?:Profile){const r=recipeFor(d,c);return p||d.blueprint?.kind==='bpc'?plannedJobs(r,d.runs,d.me,d.te,p,d.blueprint?.copyRuns).materials:requirements(r,d.runs,r.activity==='reaction'?0:d.me);}
 export const initialDraft:Draft={runs:200,me:10,te:20,manual:{}};
 export const initialStock:Inventory={status:'confirmed',stationId:'demo',quantities:{16274:60000,16273:63000}};
@@ -71,7 +71,8 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const purchases=reconcilePurchases(rows,d.purchases??[],inventory.stationId);
   const procurement=procurementExpenses(rows,prices,finance);
   expenses.push(...purchases.expenses,...procurement.expenses);
-  const ledger=accountProject(rows,purchases.lots,prices,expenses,installation===null||(blueprint!==null&&blueprint.expense===null)||componentCost===null||!purchases.complete||!procurement.complete||(hasComponents&&graph?.status!=='confirmed')?null:sale?.net??null);
+  const missing=[...(installation===null?['Installation estimate']:[]),...(blueprint!==null&&blueprint.expense===null?['Blueprint acquisition']:[]),...(componentCost===null?['Component blueprints']:[]),...(!purchases.complete?['Purchase reconciliation']:[]),...(!procurement.complete?['Procurement fees']:[]),...(hasComponents&&graph?.status!=='confirmed'?['Component production']:[])];
+  const ledger=accountProject(rows,purchases.lots,prices,expenses,sale?.net??null,missing);
   // Base blueprint duration from the pinned legacy recipe: 900 seconds per run.
   // TE only; excludes skills, facility bonuses and queue delays.
   const jobPlan=context?.profile||d.blueprint?.kind==='bpc'?plannedJobs(recipe,d.runs,d.me,d.te,context?.profile,d.blueprint?.copyRuns):null;
