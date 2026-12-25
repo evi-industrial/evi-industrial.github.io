@@ -7,7 +7,7 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   await expect(page.locator('img[data-item-icon]')).toHaveCount(11);
   await expect(page.locator('img[data-item-icon="4247"]')).toHaveAttribute('src','https://images.evetech.net/types/4247/icon?size=64');
   await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveCount(0);
-  await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();
+  await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();
   await expect(page.locator('.blueprint-plan img[data-item-icon="4315"]')).toHaveAttribute('src','https://images.evetech.net/types/4315/bp?size=32');
   await page.getByRole('button',{name:'Materiales',exact:true}).click();
   const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
@@ -36,7 +36,7 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Simular inventario confirmado').uncheck();
   await page.getByRole('button',{name:'Diseño',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Copiar lista'})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Copiar Lista'})).toBeDisabled();
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
   await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Idioma').selectOption('en');
@@ -57,14 +57,14 @@ test('Settings persists and active projects share one station allocation',async(
  await page.goto('/app.html');
  const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  const amount=async()=>Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''));
- await page.getByLabel('Nombre del plan').fill('First');
- await page.getByRole('button',{name:'Empezar proyecto'}).click();
+ await page.getByLabel('Nombre del Plan').fill('First');
+ await page.getByRole('button',{name:'Empezar Proyecto'}).click();
  await expect(page.getByRole('button',{name:'First',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
- await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();
+ await page.getByRole('button',{name:'Nuevo Plan',exact:true}).click();
  expect(await amount()).toBe(81000);
- await page.getByLabel('Nombre del plan').fill('Second');
- await page.getByRole('button',{name:'Guardar plan'}).click();
+ await page.getByLabel('Nombre del Plan').fill('Second');
+ await page.getByRole('button',{name:'Guardar Plan'}).click();
  await page.getByRole('button',{name:'Planes',exact:true}).click();
  await expect(page.getByRole('button',{name:'Second',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
@@ -104,7 +104,7 @@ test('published product selection, saved identity and live quotes do not leak de
   await route.fulfill({status:200,contentType:'application/json',headers:{'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString(),'access-control-allow-origin':'*','access-control-expose-headers':'x-pages,last-modified,expires'},body:JSON.stringify([row(true),row(false)])});
  });
  await page.goto('/app.html');
- await page.getByRole('textbox',{name:'Buscar producto'}).fill('Rifter');
+ await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Rifter');
  await page.locator('.product-option').filter({hasText:'Rifter'}).first().click();
  await expect(page.locator('.production h2')).toHaveText('Rifter');
  await expect(page.locator('.production img[data-item-icon="587"]')).toBeVisible();
@@ -113,17 +113,17 @@ test('published product selection, saved identity and live quotes do not leak de
  expect(Number((await trit.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(5760000);
  await expect(trit.getByRole('button',{name:'—',exact:true})).toBeVisible();
  await expect(page.locator('.big')).toHaveText('—');
- await page.getByLabel('Nombre del plan').fill('Rifter test');
- await page.getByRole('button',{name:'Guardar plan'}).click();
+ await page.getByLabel('Nombre del Plan').fill('Rifter test');
+ await page.getByRole('button',{name:'Guardar Plan'}).click();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
  await page.getByLabel('Fuente de precios').selectOption('live');
  try{await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});}catch(e){console.log('Quote request ids:',requests,'Settings:',await page.locator('main').innerText());throw e;}
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await expect(trit.getByRole('button',{name:'50.00',exact:true})).toBeVisible();
- await page.getByLabel('Nombre del plan').fill('Rifter test');
- await page.getByRole('button',{name:'Guardar plan'}).click();
- await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();
+ await page.getByLabel('Nombre del Plan').fill('Rifter test');
+ await page.getByRole('button',{name:'Guardar Plan'}).click();
+ await page.getByRole('button',{name:'Nuevo Plan',exact:true}).click();
  await expect(page.locator('.production h2')).toHaveText('Helium Fuel Block');
  await page.getByRole('button',{name:'Planes',exact:true}).click();
  await page.getByRole('button',{name:'Abrir',exact:true}).click();
@@ -155,7 +155,7 @@ test('Settings industrial profile changes shared material quantities, job time a
  const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(20190);
  await expect(page.locator('.output')).toContainText('Trabajos');
- await page.getByText('Precios y costes',{exact:true}).click();await expect(page.getByRole('button',{name:'20600.00',exact:true})).toBeVisible();
+ await page.getByText('Precios y Costes',{exact:true}).click();await expect(page.getByRole('button',{name:'20,600.00',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(page.getByText('SCC',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
@@ -168,23 +168,23 @@ test('Settings industrial profile changes shared material quantities, job time a
 test('BPC acquisition and job split update the shared draft',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
  await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('450');
- await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();
+ await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();
  const bp=page.locator('.blueprint-plan');await bp.getByRole('button',{name:'BPC',exact:true}).click();
  await expect(bp.getByRole('button',{name:'3',exact:true})).toBeVisible();
  await bp.getByRole('button',{name:'—',exact:true}).dblclick();await bp.getByRole('textbox',{name:'Precio manual'}).fill('1000');await bp.getByRole('textbox',{name:'Precio manual'}).press('Enter');
- await expect(bp.getByRole('button',{name:'3000.00',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.getByRole('button',{name:'3000.00 ISK',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.reload();await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();await expect(bp.getByRole('button',{name:'BPC',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(bp.getByRole('button',{name:'3,000.00',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.getByRole('button',{name:'3,000.00 ISK',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.reload();await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();await expect(bp.getByRole('button',{name:'BPC',exact:true})).toHaveAttribute('aria-pressed','true');
 });
 
 test('component manufacturing recalculates materials and persists selected variant',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
  await page.goto('/app.html');
- await page.getByRole('textbox',{name:'Buscar producto'}).fill('Orca');
+ await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Orca');
  await page.locator('.product-option').filter({hasText:'Orca'}).first().click();
  await expect(page.locator('.production h2')).toHaveText('Orca');
  await page.getByLabel('Runs',{exact:true}).fill('1');
- await page.getByText('Fabricar componentes',{exact:true}).click();
+ await page.getByText('Fabricar Componentes',{exact:true}).click();
  const choice=page.locator('.component-choice').first();
  await expect(choice).toBeVisible();
  const item=await choice.locator('.item').first().innerText();
@@ -200,7 +200,7 @@ test('component manufacturing recalculates materials and persists selected varia
  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Simular inventario confirmado').uncheck();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
- await expect(page.getByRole('button',{name:'Copiar lista'})).toBeDisabled();
+ await expect(page.getByRole('button',{name:'Copiar Lista'})).toBeDisabled();
 });
 
 test('PI and ice forecasts use shortages without crediting inventory',async({page})=>{
@@ -262,7 +262,7 @@ test('actual purchases replace reference cost only after receipt and do not crea
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
  await page.reload();await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(panel.getByRole('button',{name:'Recibido',exact:true})).toBeVisible();
- await expect(panel.getByRole('button',{name:'20010.00 ISK',exact:true}).first()).toBeVisible();
+ await expect(panel.getByRole('button',{name:'20,010.00 ISK',exact:true}).first()).toBeVisible();
 });
 
 test('manual station observations update missing stock and keep purchase evidence separate',async({page})=>{
@@ -307,10 +307,10 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await expect(page.locator('.ledger')).toContainText('Comisión orden de compra');
  await expect(page.locator('.ledger')).toContainText('Transporte');
  await expect(page.locator('.ledger')).not.toContainText('Impuesto de venta');
- await expect(page.locator('.ledger').getByRole('button',{name:'1234.00 ISK',exact:true})).toBeVisible();
+ await expect(page.locator('.ledger').getByRole('button',{name:'1,234.00 ISK',exact:true})).toBeVisible();
  await page.reload();await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
- await expect(f.getByLabel('Coste total contrato privado',{exact:true})).toHaveValue('1234');
+ await expect(f.getByLabel('Coste total contrato privado',{exact:true})).toHaveValue('1,234.00');
 });
 
 test('Dashboard manual reference override updates Design without altering recorded purchase costs',async({page})=>{
@@ -338,17 +338,17 @@ test('active projects share stock in chosen priority and record comparable obser
  };
  await stock(60000);
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
- await page.getByLabel('Nombre del plan').fill('First project');
- await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
+ await page.getByLabel('Nombre del Plan').fill('First project');
+ await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();
  await stock(70000);
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  const project=page.locator('.plan-entry').filter({hasText:'First project'});
  await expect(project.locator('.project-review')).toContainText('Última revisión');
  await expect(project.locator('.project-review')).toContainText('+10,000');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
- await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();
- await page.getByLabel('Nombre del plan').fill('Second project');
- await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
+ await page.getByRole('button',{name:'Nuevo Plan',exact:true}).click();
+ await page.getByLabel('Nombre del Plan').fill('Second project');
+ await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();
  await page.getByRole('button',{name:'Subir prioridad Second project',exact:true}).click();
  await expect(page.locator('.plan-entry').first()).toContainText('Second project');
  await page.locator('.plan-entry').first().getByRole('button',{name:'Pausar',exact:true}).click();
@@ -376,8 +376,8 @@ test('compact account header and mobile layouts remain usable',async({page})=>{
 
 test('workspace backup downloads, refuses overwrite, and restores paused plans in an empty browser',async({page,browser})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
- await page.goto('/app.html');await page.getByLabel('Nombre del plan').fill('Backup fixture');
- await page.getByRole('button',{name:'Guardar plan',exact:true}).click();
+ await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('Backup fixture');
+ await page.getByRole('button',{name:'Guardar Plan',exact:true}).click();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Respaldo',exact:true}).click();
  const backup=page.locator('.backup-panel');
@@ -395,17 +395,17 @@ test('workspace backup downloads, refuses overwrite, and restores paused plans i
   await p.getByRole('button',{name:'Planes',exact:true}).click();
   await expect(p.locator('.plan-entry').filter({hasText:'Backup fixture'})).toContainText('Revisión pendiente');
   await p.getByRole('button',{name:'Abrir',exact:true}).click();
-  await expect(p.getByRole('button',{name:'Empezar proyecto',exact:true})).toBeDisabled();
-  await expect(p.getByRole('button',{name:'Copiar lista',exact:true})).toBeDisabled();
+  await expect(p.getByRole('button',{name:'Empezar Proyecto',exact:true})).toBeDisabled();
+  await expect(p.getByRole('button',{name:'Copiar Lista',exact:true})).toBeDisabled();
  }finally{await fresh.close();}
 });
 
 test('portfolio totals reflect saved projects and one shared inventory',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
- await page.goto('/app.html');await page.getByLabel('Nombre del plan').fill('First balance');await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
+ await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('First balance');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();
  const balance=page.locator('.portfolio-summary');await expect(balance).toBeVisible();
  const first=await balance.locator('.portfolio-profit').innerText();expect(first).not.toBe('—');
- await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();await page.getByLabel('Nombre del plan').fill('Second balance');await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Nuevo Plan',exact:true}).click();await page.getByLabel('Nombre del Plan').fill('Second balance');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();
  await expect(balance.locator('.heading>small')).toContainText('2 / 2');await expect(balance.locator('.portfolio-profit')).not.toHaveText(first);
  await page.locator('.plan-entry').filter({hasText:'Second balance'}).getByRole('button',{name:'Pausar',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText(first);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
@@ -418,4 +418,20 @@ test('financial disclosure uses one material row and exact copyable cost columns
  const row=page.locator('.ledger-materials tbody tr').filter({hasText:'Helium Isotopes'});await expect(row).toHaveCount(1);await expect(row.locator('img[data-item-icon="16274"]')).toHaveCount(1);
  await expect(row.getByRole('button',{name:'7,200,000.00',exact:true})).toBeVisible();await expect(row.getByRole('button',{name:'2,520,000.00',exact:true})).toBeVisible();
  await row.getByRole('button',{name:'7,200,000.00',exact:true}).click();await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe('7200000.00');
+});
+
+test('US formatting groups during typing and preserves raw numeric calculations in both languages',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ const runs=page.getByLabel('Runs',{exact:true});
+ await runs.fill('');await runs.pressSequentially('1234');await expect(runs).toHaveValue('1,234');
+ await expect(page.locator('.output')).toContainText('49,360');
+ const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
+ await row.getByRole('button',{name:'120.00',exact:true}).dblclick();
+ const price=row.getByRole('textbox',{name:'Precio manual'});await price.fill('');await price.pressSequentially('1234567.89');await expect(price).toHaveValue('1,234,567.89');await price.press('Enter');
+ const shown=row.getByRole('button',{name:'1,234,567.89',exact:true});await expect(shown).toBeVisible();
+ await shown.click();await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe('1234567.89');
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await page.getByLabel('Idioma').selectOption('en');
+ await page.getByRole('button',{name:'Design',exact:true}).click();await expect(runs).toHaveValue('1,234');await expect(page.locator('.output')).toContainText('49,360');await expect(shown).toBeVisible();
 });
