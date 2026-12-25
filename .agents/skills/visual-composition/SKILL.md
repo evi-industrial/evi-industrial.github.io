@@ -73,3 +73,5 @@ Ice reprocessing: independent sibling card below Ice Summary with shared 48px he
 Character settings: use shared spacing and right-aligned actions, clear divider padding, no clipped navigation labels or numeric-only station options. Keep technical implementation labels out of the user interface.
 
 PI purchases follow the approved Blueprints table: gray category strip only, black column header/body, identical header height. PI optimize/refresh and strategy/copy share one compact row, wrapping only if needed.
+
+Ice Summary uses the same gray category header and black column headings/body as Blueprints; an internal gray Forecast Yield strip separates both tables. Missing materials left; recommendations and forecast right; independent Reprocessing below. No duplicate block metric or text copy button.
