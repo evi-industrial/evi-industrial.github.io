@@ -1,7 +1,8 @@
 // One conservative request budget for all browser ESI clients, no tokens or payloads persisted here.
 export class EsiBudget{
  private blockedUntil=0;private lastStart=-Infinity;private tail:Promise<unknown>=Promise.resolve();
- constructor(private readonly fetcher:typeof fetch=globalThis.fetch.bind(globalThis),private readonly clock:()=>number=Date.now,private readonly spacing=150){}
+ private readonly fetcher:typeof fetch;private readonly clock:()=>number;private readonly spacing:number;
+ constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now,spacing=150){this.fetcher=fetcher;this.clock=clock;this.spacing=spacing;}
  retryDelay(){return Math.max(0,this.blockedUntil-this.clock());}
  private observe(r:Response){
   const now=this.clock(),retry=r.headers.get('retry-after'),reset=r.headers.get('x-esi-error-limit-reset');

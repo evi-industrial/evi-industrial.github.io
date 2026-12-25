@@ -52,11 +52,11 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const authKey=characters.map(c=>c.id+':'+c.scopes.join(',')).sort().join('|');
  const selected=selection!==undefined;
  useEffect(()=>{
-  setStatus('idle');setStationNamesLoading(false);
-  if(!enabled||!selected||!key||accountStatus!=='ready')return;
+  setStationNamesLoading(false);
+  if(!enabled||!selected||!key||accountStatus!=='ready'){setStatus('idle');return;}
   const scopeIds=key.split(',');
   if(scopeIds.some(id=>!characters.some(c=>c.id===id&&c.scopes.includes(assetScope)))){setStatus('error');return;}
-  const ctrl=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;setStatus('loading');
+  const ctrl=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;setStatus(batch&&batchAuth===authKey&&batch.characters.join(',')===key&&batch.expiresAt>Date.now()?'ready':'loading');
   void (async()=>{try{
    const next=await loadStations(assets,scopeIds,bp,ctrl.signal);
    if(ctrl.signal.aborted)return;
@@ -80,7 +80,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  },[enabled,selected,key,authKey,accountStatus,bp,version]);
  // Optional reads run independently of inventory and station-name resolution.
  useEffect(()=>{
-  setSkills({});setBlueprints({});setColonies({});setJobs({});setModuleErrors({});setModuleAuth(authKey);
+  if(moduleAuth!==authKey||!selected||!enabled){setSkills({});setBlueprints({});setColonies({});setJobs({});setModuleErrors({});}setModuleAuth(authKey);
   if(!enabled||!selected||accountStatus!=='ready'||!characters.length)return;
   const ctrl=new AbortController(),timers=new Set<ReturnType<typeof setTimeout>>();
   const run=async<T,>(id:string,kind:string,load:()=>Promise<T>,save:(v:T)=>void,expiry:(v:T)=>number)=>{
