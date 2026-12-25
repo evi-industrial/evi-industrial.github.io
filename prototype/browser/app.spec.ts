@@ -123,3 +123,32 @@ test('published product selection, saved identity and live quotes do not leak de
  await expect(trit.getByRole('button',{name:'50.00',exact:true})).toBeVisible({timeout:20000});
  expect(requests).toContain(587);expect(requests).toContain(34);
 });
+
+test('Settings industrial profile changes shared material quantities, job time and fee ledger',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.route('https://esi.evetech.net/markets/prices/**',r=>r.fulfill({json:[9848,44,3689,9832,16275,3683,16272,16273,16274].map(type_id=>({type_id,adjusted_price:1})),headers:{expires:new Date(Date.now()+120000).toUTCString(),'access-control-allow-origin':'*'}}));
+ await page.route('https://esi.evetech.net/industry/systems/**',r=>r.fulfill({json:[{solar_system_id:30000142,cost_indices:[{activity:'manufacturing',cost_index:0.05}]}],headers:{expires:new Date(Date.now()+120000).toUTCString(),'access-control-allow-origin':'*'}}));
+ await page.goto('/app.html');
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByLabel('ID del sistema solar').fill('30000142');
+ await page.getByLabel('Runs máximos por trabajo').fill('100');
+ await page.getByLabel('Bonus materiales estructura (%)').fill('1');
+ await page.getByLabel('Industry (0–5)',{exact:true}).fill('5');
+ await page.getByLabel('Impuesto estructura (%)').fill('1');
+ await page.getByLabel('SCC (%)').fill('4');
+ await page.getByLabel('Impuesto Alpha (%)').fill('0');
+ await page.getByLabel('Otros impuestos (%)').fill('0');
+ await page.getByRole('button',{name:'Aplicar perfil'}).click();
+ await expect(page.getByText('Datos industriales de CCP recibidos',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
+ expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(20190);
+ await expect(page.locator('.output')).toContainText('Trabajos');
+ await expect(page.getByRole('button',{name:'20600.00',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(page.getByText('SCC',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByRole('button',{name:'Quitar perfil'}).click();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
+});
