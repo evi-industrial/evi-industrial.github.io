@@ -242,3 +242,48 @@ test('actual purchases replace reference cost only after receipt and do not crea
  await expect(panel.getByRole('button',{name:'Recibido',exact:true})).toBeVisible();
  await expect(panel.getByRole('button',{name:'20010.00 ISK',exact:true}).first()).toBeVisible();
 });
+
+test('manual station observations update missing stock and keep purchase evidence separate',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ const form=async(q:string)=>{
+  await page.getByRole('button',{name:'Importar lista',exact:true}).click();
+  await page.getByLabel('Nombre de estación',{exact:true}).fill('Test station');
+  await page.getByLabel('Lista completa de materiales',{exact:true}).fill(q);
+  await page.getByLabel('Confirmo que esta lista contiene todos los materiales de la estación',{exact:true}).check();
+  await page.getByRole('button',{name:'Aplicar inventario',exact:true}).click();
+ };
+ await form('Helium Isotopes 60000\nLiquid Ozone 63000');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
+ expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await form('Helium Isotopes 70000\nLiquid Ozone 63000');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Última revisión de inventario'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'+10,000',exact:true})).toBeVisible();
+ await expect(page.locator('.purchase-panel')).not.toContainText('Compra registrada ·');
+ await page.reload();
+ await expect(page.locator('.notice')).toContainText('Inventario manual');
+ expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
+});
+test('Finance settings apply only applicable fees and persist',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ const f=page.locator('.finance-editor');
+ await f.getByLabel('Coste total contrato privado',{exact:true}).fill('1234');
+ await f.getByLabel('Método de compra',{exact:true}).selectOption('buy-order');
+ await f.getByLabel('Transporte previsto por plan',{exact:true}).fill('500');
+ await f.getByRole('button',{name:'Aplicar finanzas',exact:true}).click();
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(page.locator('.ledger')).toContainText('Comisión orden de compra');
+ await expect(page.locator('.ledger')).toContainText('Transporte');
+ await expect(page.locator('.ledger')).not.toContainText('Impuesto de venta');
+ await expect(page.locator('.ledger').getByRole('button',{name:'1234.00 ISK',exact:true})).toBeVisible();
+ await page.reload();await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await expect(f.getByLabel('Coste total contrato privado',{exact:true})).toHaveValue('1234');
+});
