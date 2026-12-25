@@ -4,9 +4,12 @@ import {reserveProjects} from '../reservations.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
 import {initialDraft,readDraft,storageKey,demandFor} from './model.ts';
 import type {Draft} from './model.ts';
+import {validateProfile} from './industry-profile.ts';
+import type {Profile} from './industry-profile.ts';
+import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference};
+export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>};
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[]};
 export const workspaceKey='eim.development.workspace.v1';
@@ -25,12 +28,13 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  const allowed=['jita-buy','jita-sell','jita-split'];
  if(w.settings.marketMode!==undefined&&!['demo','live'].includes(w.settings.marketMode))throw Error('Invalid market mode');
  if([w.settings.buyReference,w.settings.sellReference].some(x=>x!==undefined&&!allowed.includes(x)))throw Error('Invalid market reference');
+ const profiles:Record<string,Profile>={};if(w.settings.industryProfiles!==undefined){if(!w.settings.industryProfiles||typeof w.settings.industryProfiles!=='object'||Array.isArray(w.settings.industryProfiles))throw Error('Invalid profiles');for(const [key,p] of Object.entries(w.settings.industryProfiles)){if(!/^\d+:[mr]:\d+$/.test(key)||(c&&!c.recipes.has(key)))throw Error('Unknown profile recipe');profiles[key]=validateProfile(p);}}
  const seen=new Set<string>();const plans=w.plans.map(p=>{
   if(typeof p.id!=='string'||!p.id||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||typeof p.active!=='boolean'||!Number.isFinite(p.updatedAt))throw Error('Invalid saved plan');
   seen.add(p.id);return {...p,draft:validateDraft(p.draft,c)};
  });
  if(w.selectedId!==null&&!seen.has(w.selectedId))throw Error('Unknown selected plan');
- return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c),...(w.settings.livePrices===undefined?{}:{livePrices:validatePrices(w.settings.livePrices,c)})},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans};
+ return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c),...(w.settings.industryProfiles===undefined?{}:{industryProfiles:profiles}),...(w.settings.livePrices===undefined?{}:{livePrices:validatePrices(w.settings.livePrices,c)})},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans};
 }
 export function savePlan(w:Workspace,name:string,id:string,now:number,start=false):Workspace{
  const clean=name.trim();if(!clean||clean.length>100||!id||!Number.isFinite(now))throw Error('Invalid plan name');
@@ -49,10 +53,10 @@ export function draftAllocation(w:Workspace,inventory:Inventory,c?:CurrentCatalo
  // If editing an active plan, use its existing priority position; do not mutate saved intent.
  const draftId=w.selectedId??'__draft__';
  const active=w.plans.filter(p=>p.active);
- const demands=active.map(p=>({id:p.id,materials:demandFor(p.id===w.selectedId?w.draft:p.draft,c)}));
- if(!demands.some(p=>p.id===draftId))demands.push({id:draftId,materials:demandFor(w.draft,c)});
+ const demands=active.map(p=>({id:p.id,materials:demandFor(p.id===w.selectedId?w.draft:p.draft,c,w.settings.industryProfiles?.[(p.id===w.selectedId?w.draft:p.draft).recipeKey??defaultRecipeKey])}));
+ if(!demands.some(p=>p.id===draftId))demands.push({id:draftId,materials:demandFor(w.draft,c,w.settings.industryProfiles?.[w.draft.recipeKey??defaultRecipeKey])});
  return reserveProjects(demands,inventory,w.settings.stationId).find(p=>p.id===draftId)!.rows;
 }
 export function activeAllocations(w:Workspace,inventory:Inventory,c?:CurrentCatalog){
- return reserveProjects(w.plans.filter(p=>p.active).map(p=>({id:p.id,materials:demandFor(p.draft,c)})),inventory,w.settings.stationId);
+ return reserveProjects(w.plans.filter(p=>p.active).map(p=>({id:p.id,materials:demandFor(p.draft,c,w.settings.industryProfiles?.[p.draft.recipeKey??defaultRecipeKey])})),inventory,w.settings.stationId);
 }
