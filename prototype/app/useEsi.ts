@@ -87,7 +87,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
    if(ctrl.signal.aborted)return;
    let delay=60000;
    try{const value=await load();if(ctrl.signal.aborted)return;save(value);setModuleErrors(old=>({...old,[id+':'+kind]:false}));delay=Math.max(1000,expiry(value)-Date.now()+1000);}
-   catch{if(ctrl.signal.aborted)return;setModuleErrors(old=>({...old,[id+':'+kind]:true}));}
+   catch{if(ctrl.signal.aborted)return;if(kind==='skills')setSkills(old=>{const next={...old};delete next[id];return next;});setModuleErrors(old=>({...old,[id+':'+kind]:true}));}
    if(ctrl.signal.aborted)return;
    const timer=setTimeout(()=>{timers.delete(timer);void run(id,kind,load,save,expiry);},delay);timers.add(timer);
   };

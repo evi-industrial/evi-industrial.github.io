@@ -18,3 +18,9 @@ assert.throws(()=>accountProject(rows,lots,{1:1000n},[...expenses,expenses[0]],1
 assert.throws(()=>accountProject([rows[0],rows[0]],lots,{1:1000n},expenses,150000n));
 assert.throws(()=>accountProject([{...rows[0],remaining:41}],lots,{1:1000n},expenses,150000n));
 console.log('PASS 13 accounting assertions');
+
+// Missing sale prices do not erase independently verified investment and costs.
+const noSale=accountProject(rows,lots,{1:1000n},expenses,null);assert.equal(noSale.totals,null);assert.equal(noSale.cash?.pending,45000n);assert.equal(noSale.costs?.economicCost,100000n);
+const ownedOnly=accountProject([{id:1,name:'X',quantity:100,available:100,remaining:0}],[],{},expenses,150000n);assert.equal(ownedOnly.cash?.pending,5000n);assert.equal(ownedOnly.costs,null);assert.equal(ownedOnly.totals,null);
+assert.equal(accountProject(rows,lots,{},expenses,150000n).cash,null);
+assert.equal(accountProject(rows,lots,{1:1000n},expenses,150000n,['Installation estimate']).cash,null);
