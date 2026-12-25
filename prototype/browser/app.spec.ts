@@ -438,3 +438,23 @@ test('US formatting groups during typing and preserves raw numeric calculations 
  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await page.getByLabel('Idioma').selectOption('en');
  await page.getByRole('button',{name:'Design',exact:true}).click();await expect(runs).toHaveValue('1,234');await expect(page.locator('.output')).toContainText('49,360');await expect(shown).toBeVisible();
 });
+
+test('material summary uses the same shortages and canonical list as the tables',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ const summary=page.locator('.materials-pane .requirement-summary');
+ await expect(summary.locator('.summary-progress strong')).toHaveText('1 / 9');
+ const helium=summary.locator('.summary-list>div').filter({hasText:'Helium Isotopes'});
+ await expect(helium.getByRole('button',{name:'21,000',exact:true})).toBeVisible();
+ await expect(summary.locator('.complete-list')).toContainText('Liquid Ozone');
+ await summary.getByRole('button',{name:'Copiar Lista',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toContain('Helium Isotopes 21000');
+ expect(await page.evaluate(()=>navigator.clipboard.readText())).not.toContain('Liquid Ozone');
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
+ await page.getByLabel('Simular inventario confirmado').uncheck();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await expect(summary.locator('.summary-progress strong')).toHaveText('— / 9');
+ await expect(summary.getByRole('button',{name:'Copiar Lista',exact:true})).toBeDisabled();
+ await expect(page.locator('.material-state.unknown')).toHaveCount(9);
+});
