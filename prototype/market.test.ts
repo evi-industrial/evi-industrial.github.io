@@ -36,3 +36,12 @@ import {EsiBudget} from './esi-budget.ts';
 let sharedNow=now,sharedCalls=0;const guard=new EsiBudget(async()=>{sharedCalls++;return new Response(null,{status:429,headers:{'retry-after':'120'}});},()=>sharedNow,0);
 await guard.fetch('https://esi.evetech.net/markets/10000002/orders/');await assert.rejects(guard.fetch('https://esi.evetech.net/industry/systems/'));assert.equal(sharedCalls,1);assert.equal(guard.retryDelay(),120000);
 sharedNow+=120001;await guard.fetch('https://esi.evetech.net/industry/systems/');assert.equal(sharedCalls,2);
+
+import {cacheExpiry} from './esi-cache.ts';
+assert.equal(cacheExpiry(new Headers({'cache-control':'public, max-age=300',age:'30',expires:new Date(now+1000).toUTCString()}),now),now+270000);
+assert.equal(cacheExpiry(new Headers({'cache-control':'no-cache, max-age=300'}),now),now);
+assert.equal(cacheExpiry(new Headers({expires:new Date(now+120000).toUTCString()}),now),now+120000);
+const store=new Map<string,string>(),storage={getItem:(k:string)=>store.get(k)??null,setItem:(k:string,v:string)=>{store.set(k,v);}};
+let publicCalls=0;const fetchPublic:typeof fetch=async()=>{publicCalls++;return Response.json(rows,{headers:{'x-pages':'1','last-modified':new Date(now-1000).toUTCString(),'cache-control':'public, max-age=300'}});};
+const beforeReload=new JitaMarket(fetchPublic,()=>now,storage);await beforeReload.get(34);
+const afterReload=new JitaMarket(fetchPublic,()=>now+60000,storage);assert.equal((await afterReload.get(34)).buy,505n);assert.equal(publicCalls,1);

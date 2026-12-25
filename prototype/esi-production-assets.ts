@@ -1,3 +1,4 @@
+import {cacheExpiry} from './esi-cache.ts';
 import {guardedEsiFetch,sharedEsiBudget} from './esi-budget.ts';
 export const blueprintScope='esi-characters.read_blueprints.v1',planetScope='esi-planets.manage_planets.v1';
 export const jobScope='esi-industry.read_character_jobs.v1';
@@ -43,7 +44,7 @@ export class ProductionAssets{
    const r=response!;
    if(r.status===420||r.status===429){const h=r.headers.get('retry-after')??r.headers.get('x-esi-error-limit-reset'),n=h===null?NaN:Number(h),date=h===null?NaN:Date.parse(h);this.blockedUntil=Number.isFinite(n)&&n>=0?this.clock()+Math.max(n,1)*1000:Number.isFinite(date)?Math.max(this.clock()+1000,date):this.clock()+60000;throw Error('Rate limited');}
    if(!r.ok)throw Error('Production data unavailable');
-   const end=Date.parse(r.headers.get('expires')??''),modified=r.headers.get('last-modified')??'',n=route==='blueprints'?Number(r.headers.get('x-pages')):1;
+   const end=cacheExpiry(r.headers,this.clock()),modified=r.headers.get('last-modified')??'',n=route==='blueprints'?Number(r.headers.get('x-pages')):1;
    if(!int(n,1,10000)||!Number.isFinite(end)||end<=this.clock()||route==='blueprints'&&!Number.isFinite(Date.parse(modified)))throw Error('Invalid revision');
    if(page===1){count=n;stamp=modified;}else if(n!==count||stamp!==modified)throw Error('Mixed revisions');
    expires=Math.min(expires,end);

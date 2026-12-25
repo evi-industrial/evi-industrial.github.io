@@ -1,3 +1,4 @@
+import {cacheExpiry} from './esi-cache.ts';
 import {guardedEsiFetch,sharedEsiBudget} from './esi-budget.ts';
 import type { Asset, AssetPage, CharacterAssets } from './esi-inventory.ts';
 import {buildAssetSnapshot} from './esi-inventory.ts';
@@ -46,7 +47,7 @@ export class EsiAssets {
         this.blockedUntil=Math.max(this.blockedUntil,until);throw new EsiFailure('rate',this.blockedUntil);
       }
       if(!r.ok)throw new EsiFailure('response');
-      const pages=Number(r.headers.get('x-pages')),lastModified=r.headers.get('last-modified')??'',expiresAt=Date.parse(r.headers.get('expires')??'');
+      const pages=Number(r.headers.get('x-pages')),lastModified=r.headers.get('last-modified')??'',expiresAt=cacheExpiry(r.headers,this.clock());
       if(!Number.isSafeInteger(pages)||pages<1||pages>10000||!Number.isFinite(Date.parse(lastModified))||!Number.isFinite(expiresAt))throw new EsiFailure('revision');
       let assets:unknown;try{assets=await r.json();}catch{throw new EsiFailure('response');}
       if(!Array.isArray(assets)||assets.some(x=>!x||typeof x!=='object'))throw new EsiFailure('response');
