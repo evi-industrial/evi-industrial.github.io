@@ -43,3 +43,16 @@ export function optimizePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<n
  return {baseline,best,easy,capacity,missing,evaluated,truncated,deadline:options.deadlineHours,feesKnown:cost.logistics!==null};
 }
 export function assignPilots(profiles:readonly PIProfile[],jobs:readonly {id:number;planets:number}[]){availablePlanets(profiles);const free=profiles.map(p=>({...p,left:p.maxPlanets-p.committed})),out:{pilot:string;id:number;planets:number}[]=[];for(const j of jobs){let remaining=j.planets;for(const p of free){const n=Math.min(p.left,remaining);if(n>0){out.push({pilot:p.name,id:j.id,planets:n});p.left-=n;remaining-=n;}}if(remaining)throw Error('PI assignment exceeds capacity');}return out;}
+
+// Split a reconciled plan into project coverage, internal ingredients and actual purchases.
+// Allocate produced output to direct project demand first; purchased remainder supplies both uses.
+export function describePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,jobs:readonly {id:number;cycles:number;output:number;used:number}[],buy:ReadonlyMap<number,number>){
+ const inputs=new Map<number,number>(),produced=new Map(jobs.map(j=>[j.id,j]));
+ for(const j of jobs){const r=recipes.get(j.id);if(!r)throw Error('Unknown PI recipe');if(r.tier>1)for(const m of r.inputs)inputs.set(m.id,(inputs.get(m.id)??0)+m.quantity*j.cycles);}
+ const ids=new Set([...need.keys(),...inputs.keys(),...produced.keys(),...buy.keys()]);
+ return [...ids].map(id=>{const required=need.get(id)??0,ingredient=inputs.get(id)??0,job=produced.get(id),output=job?.output??0,used=job?.used??0,purchased=buy.get(id)??0;
+  if(required+ingredient!==used+purchased||output<used)throw Error('PI material balance mismatch');
+  const forProject=Math.min(required,used),forFactory=used-forProject;
+  return {id,required,ingredient,output,forProject,forFactory,buyForProject:required-forProject,buyForFactory:ingredient-forFactory,surplus:output-used};
+ });
+}
