@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {readCurrent,pinnedRelease,findVariants,defaultRecipeKey} from './current-catalog.ts';
+const raw=JSON.parse(readFileSync(new URL('./public/catalog-current.json',import.meta.url),'utf8'));
+const c=readCurrent(raw);
+assert.equal(c.release,pinnedRelease);assert.equal(c.recipes.size,4241);
+assert.equal(c.recipes.get(defaultRecipeKey)?.output,40);
+assert.equal(findVariants(c,'Rifter')[0][1].id,587);
+assert.equal(findVariants(c,'Nitrogen Fuel Block')[0][1].id,4051);
+assert.equal(c.recipes.get('691:m:587')?.baseSeconds,6000);
+assert.throws(()=>readCurrent({...raw,release:'latest'}));
+assert.throws(()=>readCurrent({...raw,variants:[...raw.variants,raw.variants.find((r:{productId:number;bp:number})=>r.productId===4247&&r.bp===4315)]}));
+console.log('PASS pinned current catalog and variant selection');
