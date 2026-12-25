@@ -15,3 +15,5 @@ Fifth pass: connected multi-level component graph selection, explicit applicatio
 Sixth pass: added scoped stock view with search, physical and reserved quantities, available stock, clipboard export and pagination. Reservation uncertainty is not shown as zero. Applied reaction jobs remain visible independently of alternative route forecast. Missing blueprint cost links to its own tab.
 
 Seventh pass: corrected invention output-run interpretation (SDE quantity is base runs per successful BPC), defaulted output runs from catalog, added plan-scoped assumptions and a priced materials/expected budget with explicit per-source-run and per-attempt expenses. Unknown costs remain unknown, and forecasts are not treated as guaranteed procurement. Verified source-run rule against CCP support and SDE example; sources in AGENTS. Added browser stock reservation scenario.
+
+Portfolio/dashboard pass: aggregate independent metrics across saved plans, preserve valid sales when stock is unknown, neutral unknown profit, shared profitability layout and project cards, and explicit incomplete material-column totals. Visual acceptance and real account validation remain pending.

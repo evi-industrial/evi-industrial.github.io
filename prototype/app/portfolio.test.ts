@@ -23,3 +23,5 @@ assert.equal(portfolio(conflict,initialStock,catalog,inputs).total,null);
 console.log('PASS aggregate project ledger, reserved stock, incomplete totals and duplicate purchase guard');
 
 const savedCost=portfolio(w,initialStock,catalog,inputs).total?.economicCost;const edited={...w,selectedId:'a',draft:{...w.draft,runs:1}};assert.equal(portfolio(edited,initialStock,catalog,inputs).total?.economicCost,savedCost);
+
+const missingStock=portfolio(w,{...initialStock,status:'unknown'},catalog,inputs);assert.equal(missingStock.metrics.pending,null);assert.equal(missingStock.metrics.economicCost,null);assert.equal(missingStock.metrics.netRevenue,p.total?.netRevenue);assert.equal(p.metrics.pending,p.total?.pending);assert.equal(p.metrics.economicCost,p.total?.economicCost);assert.equal(p.metrics.futureNetCash,p.total?.futureNetCash);assert.equal(portfolio(conflict,initialStock,catalog,inputs).metrics.pending,null);

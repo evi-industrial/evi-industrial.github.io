@@ -411,7 +411,7 @@ test('portfolio totals reflect saved projects and one shared inventory',async({p
  await expect(balance.locator('.heading>small')).toContainText('2 / 2');await expect(balance.locator('.portfolio-profit')).not.toHaveText(first);
  await page.locator('.plan-entry').filter({hasText:'Second balance'}).getByRole('button',{name:'Pausar',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText(first);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
- await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText('—');
+ await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText('—');await expect(balance.locator('.portfolio-kpis>div').nth(0)).toContainText('—');await expect(balance.locator('.portfolio-kpis>div').nth(1).locator('.value')).toBeVisible();
 });
 
 test('financial disclosure uses one material row and exact copyable cost columns',async({page})=>{
@@ -497,3 +497,6 @@ test('live market recovers from a fully failed request batch without demo prices
 
 
 test('stock settings shows physical and reserved stock from active saved plans',async({page})=>{await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('Stock test');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();const stock=page.locator('.stock-panel');await stock.getByLabel('Buscar material',{exact:true}).fill('Helium Isotopes');const row=stock.locator('tbody tr');await expect(row).toHaveCount(1);await expect(row.locator('td').nth(1)).toHaveText('60,000');await expect(row.locator('td').nth(2)).toHaveText('60,000');await expect(row.locator('td').nth(3)).toHaveText('0');});
+
+
+test('dashboard uses shared profit and material table headers, including narrow project cards',async({page})=>{await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('Compact project');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();await expect(page.locator('.dashboard-profit .profit-kpis').first().locator('h3')).toHaveText(['Te Falta Invertir','Recibes al Vender','Costo Total Real']);await expect(page.locator('.project-card-metrics progress')).toBeVisible();await expect(page.locator('.ledger-materials .material-block-head')).toHaveText('Costos de Materiales');for(const width of [1440,390]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);}});
