@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {generateKeyPairSync,sign} from 'node:crypto';
 test('isolated mocked production-origin SSO, encrypted vault, station and reload',async({page})=>{
+ test.setTimeout(60000);
  const origin='https://evi-industrial.github.io',client='8ff2506aaea3482e98728345619f56d2';
  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
  const jwk={...publicKey.export({format:'jwk'}),kid:'fixture-key',alg:'RS256'};
@@ -40,7 +41,9 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  });
  await page.goto(origin+'/');await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.getByRole('button',{name:'Entrar con EVE',exact:true}).click();
+ await expect.poll(()=>tokenCalls,{timeout:15000}).toBe(1);
  await expect(page).toHaveURL(origin+'/');
+ await expect(page.getByRole('button',{name:'Diseño',exact:true})).toHaveAttribute('aria-current','page');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await expect(page.getByText('Fixture Pilot',{exact:true})).toBeVisible();
  await expect(page.getByText('Inventario ESI confirmado',{exact:true})).toBeVisible();
