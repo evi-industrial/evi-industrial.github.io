@@ -31,7 +31,7 @@ export async function validateAccess(jwt:string,clientId:string,keys:readonly Jw
 }
 export class SsoClient {
  private readonly clientId:string;private readonly redirect:string;private readonly fetcher:typeof fetch;private readonly clock:()=>number;
- constructor(clientId:string,redirect:string,fetcher:typeof fetch=fetch,clock=Date.now){
+ constructor(clientId:string,redirect:string,fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock=Date.now){
   const url=new URL(redirect);if(!clientId||url.protocol!=='https:'||url.search||url.hash||url.username||url.password)throw Error('Invalid SSO configuration');
   this.clientId=clientId;this.redirect=url.href;this.fetcher=fetcher;this.clock=clock;
  }
