@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f4d2a71ac38b9f092bbf0f87764f4b5fe270c4a1
+          ref: aec33e99c506c2ff24d8404e65a69f7ece3b4614
           fetch-depth: 1
       - name: Require success of the exact candidate run
         env:
@@ -22,8 +22,8 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 90); do
-            info="$(gh api repos/evi-industrial/evi-industrial.github.io/actions/runs/51814101074)"
-            test "$(jq -r '.head_sha' <<< "$info")" = "995f50b0ba8728270671d6c34abd9ff5a7b7dff8"
+            info="$(gh api repos/evi-industrial/evi-industrial.github.io/actions/runs/51851998451)"
+            test "$(jq -r '.head_sha' <<< "$info")" = "8ec25c1ca852501e8ff2de68b8a8cd3370d3e17b"
             if [ "$(jq -r '.status' <<< "$info")" = completed ]; then
               test "$(jq -r '.conclusion' <<< "$info")" = success
               exit 0
@@ -35,7 +35,7 @@ jobs:
         with:
           name: eim-review-candidate
           path: ${{ runner.temp }}/verified-candidate
-          run-id: 51814101074
+          run-id: 51851998451
           github-token: ${{ github.token }}
       - name: Verify and stage exact tested files
         env:
@@ -47,7 +47,7 @@ jobs:
           source = pathlib.Path(os.environ['CANDIDATE'])
           manifest = json.loads((source/'manifest.json').read_text())
           assert manifest['format'] == 'eim-development-candidate'
-          assert manifest['commit'] == '995f50b0ba8728270671d6c34abd9ff5a7b7dff8'
+          assert manifest['commit'] == '8ec25c1ca852501e8ff2de68b8a8cd3370d3e17b'
           declared = set()
           for f in manifest['files']:
               p = pathlib.PurePosixPath(f['path'])
@@ -71,7 +71,7 @@ jobs:
           git diff --cached --stat
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update opt-in Obsidian preview to tested 995f50b"
-          test "$(git rev-parse HEAD^)" = "f4d2a71ac38b9f092bbf0f87764f4b5fe270c4a1"
+          git commit -m "Update opt-in Obsidian preview to tested 8ec25c1"
+          test "$(git rev-parse HEAD^)" = "aec33e99c506c2ff24d8404e65a69f7ece3b4614"
           echo "STAGED_PREVIEW_COMMIT=$(git rev-parse HEAD)"
-          git push origin HEAD:refs/heads/preview/stage-20261225-995f50b
+          git push origin HEAD:refs/heads/preview/stage-20261225-8ec25c1
