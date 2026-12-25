@@ -1,0 +1,54 @@
+---
+name: visual-composition
+description: Mandatory P0 visual composition, symmetry, consistency and easy navigation for EVE Industry Manager. Apply before designing, changing or reviewing any screen, component, preview, table or dashboard.
+---
+
+# Visual Composition & Navigation
+
+**Priority P0 — highest UI/UX priority, shared with ease of navigation.**
+
+The guiding principle is not to reduce the size of things, but to organize information better within the available space. Visual symmetry, concordance across the project, intelligent use of space and easy navigation are equally important. Correct calculations, accessibility and truthful data remain non-negotiable.
+
+## Before designing
+
+1. Identify the user's current question and next action. Show the answer first.
+2. Reuse the approved Obsidian visual language and existing components before inventing new ones.
+3. Group related information, choose shared alignment axes and size the layout to content. Use a 2:1 main/context layout when it serves a real purpose, not as an obligation.
+4. Prefer a single cohesive composition over disconnected cards. Do not use a spreadsheet-style layout by default.
+
+## Composition rules
+
+- Keep each label close to its value. Center stacked pairs with 2–4px separation; inline pairs normally 8–16px, at most 24px unless justified. Never stretch a sparse label/value pair to opposite edges of a wide card.
+- Arrange compatible independent metrics side by side when they fit. Use useful contextual information in remaining space, or narrow the composition. No filler, unnecessary vertical rows, decorative subtitles or meaningless empty columns.
+- Balance density and breathing room: neither vacant nor crowded. Do not solve unused space by arbitrarily shrinking fonts, increasing padding or duplicating information.
+- Align related headings, baselines, grid edges, dividers and controls. Symmetry means coherent visual relationships, not forcing identical widths on unrelated content.
+- Reuse the same typography, color, surfaces, spacing, radius, hierarchy, states and control behavior for equivalent elements throughout Design, Plans, Dashboard, Settings, PI and Ice. Preserve the approved Obsidian identity, Barlow Semi Condensed display typography, no italics, and meaningful accent colors.
+- Use real tables for comparable records; fit numeric columns to content and keep comparable values aligned. No huge blank gaps between columns; no clipping or awkward wrapping of short labels.
+- Navigation must make the next action obvious. Use stable locations, concise labels, visible active states and progressive disclosure; avoid repeated controls, unnecessary dropdowns and nested navigation. Ensure keyboard navigation and accessible names.
+- Use compact financial summaries with meaningful precision: 350M, 800M, 450M, 12.18M, 1.25B; no unnecessary trailing zeros. Exact table amounts use en-US grouping and two decimal places for ISK; integer quantities remain integers. Preserve exact copyable values and calculations. Never make unknown data look like zero.
+
+## Reference composition: PI summary
+
+User's Paint reference, December 25, 2026: one compact surface, three balanced columns, two vertically aligned label/value pairs in each column. Subtle vertical dividers. Planet usage progress directly beneath its value. No separate oversized row.
+
+| Left | Center | Right |
+| --- | --- | --- |
+| Ahorro Produciendo PI — 350M ISK | Planetas Utilizados — 36 / 40 | Comprar Todo — 800M |
+| Produciendo PI — 450M | Tiempo de Producción — 5D | Ahorro — 43.75% |
+
+Illustrative data only. Savings is the leading value with appropriate positive color; use the approved display typography. The Design profitability hero retains its approved larger scale. All elements stay locally centered and closely grouped. Adapt responsively rather than copying the reference mechanically into every screen.
+
+## Mandatory acceptance gate
+
+Before declaring any visual change complete:
+- [ ] User can identify the main result, current location and next action without searching.
+- [ ] Related labels and values are close; independent metrics share rows when space permits.
+- [ ] Shared alignment axes, spacing and component styles are consistent with the approved baseline.
+- [ ] No avoidable dead space, duplicated content, unnecessary controls or excessive density.
+- [ ] Tables show full meaningful data with readable, content-appropriate column widths.
+- [ ] Equivalent controls behave consistently; keyboard navigation and focus work.
+- [ ] Inspect actual rendered screenshots at 1440px, 1024px and 390px; verify no clipping, overlap or document overflow. Measure label/value gaps and alignment where relevant.
+- [ ] Exact numeric values and existing functionality are preserved; no italic text in visible UI.
+- [ ] Distinguish automated geometry checks from human aesthetic acceptance. Never claim a visual pass without inspecting the rendered result.
+
+If any check fails, revise the composition before advancing. Do not require routine user approvals for reversible adjustments. Publication remains a separate approval.
