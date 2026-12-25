@@ -1,0 +1,17 @@
+import {readFileSync,writeFileSync,copyFileSync,cpSync,mkdirSync,readdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+const out='release-candidate',site=join(out,'site');
+if(existsSync(out))throw Error('Release output already exists; use a clean build directory');
+mkdirSync(site,{recursive:true});
+copyFileSync('dist/app.html',join(site,'index.html'));
+copyFileSync('dist/catalog-current.json',join(site,'catalog-current.json'));
+cpSync('dist/assets',join(site,'assets'),{recursive:true});
+const html=readFileSync(join(site,'index.html'),'utf8');
+for(const m of html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g))if(!existsSync(join(site,m[1])))throw Error('Missing entry asset: '+m[1]);
+const catalog=JSON.parse(readFileSync(join(site,'catalog-current.json'),'utf8'));
+const list=(path:string):string[]=>readdirSync(path,{withFileTypes:true}).flatMap(x=>x.isDirectory()?list(join(path,x.name)):[join(path,x.name)]);
+const files=list(site).sort().map(path=>{const data=readFileSync(path);return {path:path.slice(out.length+1),bytes:data.length,sha256:createHash('sha256').update(data).digest('hex')};});
+writeFileSync(join(out,'manifest.json'),JSON.stringify({format:'eim-development-candidate',commit:process.env.GITHUB_SHA??null,sde:catalog.release,files},null,2));
+writeFileSync(join(out,'README.txt'),'EVE Industry Manager - development candidate\n\nServe the site directory with a local HTTP server. Do not open index.html directly from disk. The app uses a separate development workspace and demonstration inventory by default. Live ESI login is intentionally disabled outside the registered callback URL. This is not approved for deployment. No account data, sessions or tokens are included.\n');
+console.log('PASS candidate package: '+files.length+' files, '+files.reduce((n,f)=>n+f.bytes,0)+' bytes');
