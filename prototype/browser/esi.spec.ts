@@ -1,0 +1,66 @@
+import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {resolve,extname} from 'node:path';
+import {generateKeyPairSync,sign} from 'node:crypto';
+test('isolated mocked production-origin SSO, encrypted vault, station and reload',async({page})=>{
+ const origin='https://evi-industrial.github.io',client='8ff2506aaea3482e98728345619f56d2';
+ const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+ const jwk={...publicKey.export({format:'jwk'}),kid:'fixture-key',alg:'RS256'};
+ const payload={iss:'https://login.eveonline.com/',aud:[client,'EVE Online'],sub:'CHARACTER:EVE:12345',name:'Fixture Pilot',scp:['esi-assets.read_assets.v1','esi-universe.read_structures.v1','esi-skills.read_skills.v1'],exp:Math.floor(Date.now()/1000)+3600};
+ const base=(x:unknown)=>Buffer.from(JSON.stringify(x)).toString('base64url');
+ const signed=base({alg:'RS256',kid:'fixture-key'})+'.'+base(payload);
+ const token=signed+'.'+sign('RSA-SHA256',Buffer.from(signed),privateKey).toString('base64url');
+ const cors={'access-control-allow-origin':origin,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS','access-control-expose-headers':'x-pages,last-modified,expires'};
+ let tokenCalls=0,assetCalls=0;
+ // Every request to the official origin is fulfilled from the local build.
+ // No real site, character or credential is accessed.
+ await page.route(origin+'/**',async r=>{
+  const path=new URL(r.request().url()).pathname;
+  if(path!=='/'&&path!=='/catalog-current.json'&&!/^\/assets\/[A-Za-z0-9_.-]+\.(js|css)$/.test(path)){await r.abort();return;}
+  const file=resolve('dist',path==='/'?'app.html':path.slice(1));
+  const types:Record<string,string>={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'};
+  await r.fulfill({status:200,contentType:types[extname(file)]??'application/octet-stream',body:readFileSync(file)});
+ });
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.route('https://login.eveonline.com/**',async r=>{
+  const u=new URL(r.request().url());
+  if(u.pathname.includes('.well-known'))return r.fulfill({headers:cors,json:{authorization_endpoint:'https://login.eveonline.com/v2/oauth/authorize',token_endpoint:'https://login.eveonline.com/v2/oauth/token',jwks_uri:'https://login.eveonline.com/jwks'}});
+  if(u.pathname.endsWith('/authorize')){expect(u.searchParams.get('code_challenge_method')).toBe('S256');expect(u.searchParams.get('redirect_uri')).toBe(origin+'/');return r.fulfill({status:302,headers:{location:origin+'/?code=fixture-code&state='+encodeURIComponent(u.searchParams.get('state')!)}});}
+  if(u.pathname.endsWith('/token')){tokenCalls++;const body=new URLSearchParams(r.request().postData()??'');expect(body.get('code_verifier')).toMatch(/^[A-Za-z0-9_-]{43}$/);expect(body.has('client_secret')).toBe(false);return r.fulfill({headers:cors,json:{access_token:token,refresh_token:'fixture-refresh-only'}});}
+  if(u.pathname==='/jwks')return r.fulfill({headers:cors,json:{keys:[jwk]}});
+  return r.abort();
+ });
+ await page.route('https://esi.evetech.net/**',async r=>{
+  const u=new URL(r.request().url());
+  if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+  if(u.pathname.endsWith('/assets/')){assetCalls++;expect(r.request().headers()['authorization']).toBe('Bearer '+token);return r.fulfill({headers:{...cors,'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString()},json:[{item_id:100,location_id:60003760,location_type:'station',location_flag:'Hangar',type_id:16274,quantity:70000,is_singleton:false}]});}
+  if(u.pathname.endsWith('/skills/'))return r.fulfill({headers:cors,json:{skills:[{skill_id:2495,active_skill_level:4},{skill_id:3380,active_skill_level:5}]}});
+  if(u.pathname==='/universe/stations/60003760/')return r.fulfill({headers:cors,json:{name:'Jita fixture station',system_id:30000142}});
+  return r.abort();
+ });
+ await page.goto(origin+'/');await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByRole('button',{name:'Entrar con EVE',exact:true}).click();
+ await expect(page).toHaveURL(origin+'/');
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await expect(page.getByText('Fixture Pilot',{exact:true})).toBeVisible();
+ await expect(page.getByText('Inventario ESI confirmado',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('Estación ESI',{exact:true})).toHaveValue('60003760');
+ await expect(page.getByText('Planetas máximos: 5',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
+ expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
+ expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('fixture-refresh-only');
+ const stored=await page.evaluate(async()=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('eim-account-vault-v1',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});const result=await new Promise<{key:boolean;encrypted:boolean}>((resolve,reject)=>{const tx=db.transaction('private','readonly'),store=tx.objectStore('private'),k=store.get('key'),a=store.get('accounts');tx.oncomplete=()=>resolve({key:k.result instanceof CryptoKey&&!k.result.extractable,encrypted:a.result?.data instanceof ArrayBuffer});tx.onerror=()=>reject(tx.error);});db.close();return result;});
+ expect(stored).toEqual({key:true,encrypted:true});
+ await page.reload();await expect(page.locator('.notice')).toContainText('Inventario ESI');
+ await expect.poll(async()=>Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
+ expect(tokenCalls).toBe(1);expect(assetCalls).toBeGreaterThanOrEqual(2);
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByRole('button',{name:'Modo invitado',exact:true}).click();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
+});
+test('development callback mismatch disables login rather than redirecting to production',async({page})=>{
+ await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Entrar con EVE',exact:true})).toBeDisabled();
+ await expect(page.getByText('El inicio de sesión está desactivado en esta vista de desarrollo:',{exact:false})).toBeVisible();
+});
