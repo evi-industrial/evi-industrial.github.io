@@ -14,3 +14,5 @@ console.log('PASS pinned current catalog and variant selection');
 
 assert.ok(c.inventions&&c.inventions.size>100,'pinned catalog contains invention routes');
 assert.ok(c.groups&&[...c.groups.values()].includes('Moon Materials'),'pinned groups classify lunar materials');
+
+assert.ok(c.volumes&&c.volumes.size>0);assert.ok([...c.names.values()].some(n=>n==='Barren Command Center'));assert.ok(c.acquisition&&[...c.acquisition.pi.values()].some(r=>r.inputs.every(m=>c.volumes?.has(m.id))));

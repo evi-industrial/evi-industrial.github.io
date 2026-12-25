@@ -15,3 +15,5 @@ const observed=new CharacterData(async(_id,_force,scope)=>{assert.ok(['esi-locat
 
 import {readColonyLayout,colonyStatus} from './colony-monitor.ts';
 const pins=readColonyLayout({pins:[{pin_id:123,type_id:2254,contents:[{type_id:34,amount:10}],expiry_time:'2026-12-25T12:00:00Z',extractor_details:{product_type_id:34,heads:[{}],cycle_time:900,qty_per_cycle:100}}]});assert.equal(pins[0].extractor?.quantity,100);assert.equal(pins[0].contents?.[0].quantity,10);const now=Date.parse('2026-12-25T13:00:00Z');assert.equal(colonyStatus({name:null,pins,observedAt:now,expiresAt:now+60000},now).state,'expired');assert.equal(colonyStatus({name:null,pins,observedAt:now,expiresAt:now},now).state,'unknown');assert.equal(colonyStatus(undefined,now).state,'unknown');assert.throws(()=>readColonyLayout({pins:[{pin_id:123,type_id:2254,contents:[{type_id:34,amount:-1}]}]}));
+
+import {contentsVolume} from './colony-monitor.ts';assert.equal(contentsVolume([{id:34,quantity:100}],new Map([[34,0.01]])),1);assert.equal(contentsVolume([{id:34,quantity:100}],new Map()),null);assert.equal(contentsVolume([],new Map()),0);
