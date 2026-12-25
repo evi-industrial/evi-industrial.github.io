@@ -304,7 +304,7 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await f.getByLabel('Transporte previsto por plan',{exact:true}).fill('500');
  await f.getByRole('button',{name:'Aplicar finanzas',exact:true}).click();
  await expect(feeInput).toHaveValue('1,234.00');
- await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('eim.development.slice.v1')!).settings.finance?.privateContractFee)).toBe('1234');
+ await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('eim.development.workspace.v1')??'{}').settings?.finance?.privateContractFee)).toBe('1234');
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(page.locator('.ledger')).toContainText('Comisión orden de compra');
  await expect(page.locator('.ledger')).toContainText('Transporte');
