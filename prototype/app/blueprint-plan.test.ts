@@ -14,3 +14,7 @@ assert.throws(()=>validateBlueprint({...b,source:'provided'},recipe));
 assert.throws(()=>validateBlueprint({...b,copyRuns:0},recipe));
 assert.throws(()=>validateBlueprint({kind:'formula',source:'provided'},recipe));
 console.log('PASS blueprint acquisition estimates and copy-boundary job splits');
+
+assert.equal(blueprintPlan(recipe,450,b,2)?.expense,100000n);
+assert.equal(blueprintPlan(recipe,450,{...b,unitPrice:undefined},3)?.expense,0n);
+assert.throws(()=>blueprintPlan(recipe,450,b,4));
