@@ -48,3 +48,6 @@ assert.equal(extractionForecast({...forecastPin,install:null},now),null);
 assert.equal(extractionForecast({...forecastPin,expiry:dayStart+1000},now),null);
 assert.equal(extractionForecast({...forecastPin,extractor:{...forecastPin.extractor,cycle:15}},now),null);
 assert.equal(extractionForecast({...forecastPin,extractor:{...forecastPin.extractor,quantity:null}},now),null);
+
+// Developer documentation example: 171000 seconds, 1800-second cycles, 6965 base units.
+const docProjection=extractionForecast({...forecastPin,expiry:dayStart+171000000,extractor:{...forecastPin.extractor,cycle:1800}},dayStart)!;assert.equal(docProjection.values.length,95);assert.equal(docProjection.values[0],24261);assert.equal(docProjection.values[94],5389);assert.equal(docProjection.total,789314);
