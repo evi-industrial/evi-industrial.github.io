@@ -1,0 +1,44 @@
+name: Integrate verified site candidate (no deployment)
+on:
+  push:
+    branches: ['develop/industry-manager-consolidation']
+    paths: ['.github/workflows/integrate-site-candidate.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/site-next
+      - uses: actions/download-artifact@v4
+        with:
+          name: eim-review-candidate
+          run-id: 51707961287
+          github-token: ${{ github.token }}
+          path: /tmp/eim-candidate
+      - name: Verify and integrate the pinned candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 5ef79203af835bbf007493fee4b0d0f55ddd7349
+          test ! -e next
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import path from 'node:path';
+          const root='/tmp/eim-candidate',m=JSON.parse(fs.readFileSync(root+'/manifest.json','utf8'));
+          if(m.commit!=='be84e765ca8bb3ba6b75db769253b2987a464401'||m.format!=='eim-development-candidate')throw Error('Unverified candidate');
+          for(const f of m.files){if(!f.path.startsWith('site/')||f.path.includes('..'))throw Error('Invalid path');const b=fs.readFileSync(path.join(root,f.path));if(b.length!==f.bytes||createHash('sha256').update(b).digest('hex')!==f.sha256)throw Error('Digest mismatch');}
+          JS
+          cp -R /tmp/eim-candidate/site next
+          cp /tmp/eim-candidate/manifest.json next/build-manifest.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- next
+          git commit -m "Integrate verified React site at /next/ without replacing legacy root"
+          git push origin HEAD:integration/site-next
+          git log -1 --format='%H'
