@@ -19,7 +19,8 @@ export function readColonies(raw:unknown):Colony[]{
 }
 export class ProductionAssets{
  private blockedUntil=0;
- constructor(private access:Access,private fetcher:typeof fetch=globalThis.fetch.bind(globalThis),private clock:()=>number=Date.now){}
+ private readonly access:Access;private readonly fetcher:typeof fetch;private readonly clock:()=>number;
+ constructor(access:Access,fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now){this.access=access;this.fetcher=fetcher;this.clock=clock;}
  private async load(id:string,route:'blueprints'|'planets',scope:string,signal?:AbortSignal){
   if(!/^[1-9]\d*$/.test(id)||!int(Number(id),1))throw Error('Invalid character');
   const pages:unknown[]=[];let count=1,stamp='',expires=Infinity;
