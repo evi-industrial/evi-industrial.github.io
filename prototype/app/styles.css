@@ -17,3 +17,5 @@
 .manual-inventory{display:grid;gap:10px;margin-top:12px}.manual-inventory label{display:grid;gap:4px}.manual-inventory textarea{font:inherit;background:var(--panel);color:inherit;border:1px solid var(--border);border-radius:8px;padding:8px;resize:vertical}.manual-inventory .check{display:flex;align-items:center;gap:8px}.manual-inventory>button{justify-self:start}
 
 .character-name{display:flex;align-items:center;gap:10px}.character-name img{border-radius:50%;object-fit:cover;flex:none}.character-name small{display:block;color:var(--muted)}.account-panel .plan-entry>div:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.account-panel>.settings{margin-top:12px}
+
+.project-review{display:grid;gap:4px;margin-top:7px}.project-review>div{display:flex;align-items:center;gap:8px}.project-controls{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.project-controls button{min-width:32px}
