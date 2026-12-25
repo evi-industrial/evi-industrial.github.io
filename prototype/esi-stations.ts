@@ -7,6 +7,7 @@ export type StationBatch={characters:string[];responses:CharacterAssets[];expire
 export function discoverStations(ids:readonly string[],responses:readonly CharacterAssets[],blueprints:ReadonlySet<number>,now:number):StationBatch{
  const characters=[...new Set(ids)].sort();
  // Validate all pages and identities before deriving locations, even if no actual station is selected.
+ if(responses.length!==characters.length||responses.some(r=>!characters.includes(r.characterId)))throw Error('Unexpected character response');
  const validation=buildAssetSnapshot('1',characters,responses,blueprints,now);
  if(validation.snapshot.status!=='confirmed')throw Error('Incomplete station discovery');
  const all=responses.flatMap(r=>r.pages.flatMap(p=>p.assets)),nested=new Set(all.map(a=>a.item_id));
