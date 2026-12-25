@@ -51,6 +51,12 @@ test('capture optimized PI with configured demonstration characters and prices',
  await expect(page.locator('.pi-optimizer')).toContainText('Plan por Personaje');
  await expect(page.locator('.pi-optimizer')).toContainText('Oxygen');
  await expect(page.locator('.pi-impact strong').last()).not.toHaveText('—');
+ const expected=await page.locator('.pi-impact strong').last().innerText();
+ await page.getByRole('button',{name:'Aplicar Previsión',exact:true}).click();
+ await expect(page.locator('.pi-forecast-strip strong').first()).toHaveText(expected);
+ await page.getByRole('button',{name:'Materiales',exact:true}).click();
+ await expect(page.locator('.pi-forecast-strip')).toBeVisible();
+ await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
  await page.evaluate(()=>document.fonts.ready);
  await page.locator('.pi-optimizer').scrollIntoViewIfNeeded();
  await page.screenshot({path:dir+'/pi-optimized-1440.png',fullPage:true,animations:'disabled'});
@@ -59,4 +65,6 @@ test('capture optimized PI with configured demonstration characters and prices',
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:dir+'/pi-optimized-390.png',fullPage:true,animations:'disabled'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ await page.getByLabel('Runs',{exact:true}).fill('2001');
+ await expect(page.locator('.pi-forecast-strip')).toHaveCount(0);
 });
