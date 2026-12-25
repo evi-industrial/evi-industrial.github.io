@@ -58,11 +58,12 @@ test('capture optimized PI with configured demonstration characters and prices',
  await expect(page.locator('.pi-forecast-strip')).toBeVisible();
  await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
  await page.evaluate(()=>document.fonts.ready);
- await page.locator('.pi-optimizer').scrollIntoViewIfNeeded();
+ await page.evaluate(()=>window.scrollTo(0,0));
+ expect(await page.locator('.design-workspace .hero').evaluate(el=>getComputedStyle(el).position)).toBe('static');
  await page.screenshot({path:dir+'/pi-optimized-1440.png',fullPage:true,animations:'disabled'});
  await page.getByRole('button',{name:'Menor Esfuerzo',exact:true}).click();
  await expect(page.locator('.pi-strategies button[aria-pressed=true]')).toHaveText('Menor Esfuerzo');
- await page.setViewportSize({width:390,height:844});
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:dir+'/pi-optimized-390.png',fullPage:true,animations:'disabled'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  await page.getByLabel('Runs',{exact:true}).fill('2001');
