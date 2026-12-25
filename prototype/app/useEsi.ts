@@ -27,7 +27,7 @@ export function captureCallback():string|null{
 }
 export type EsiSelection={characterIds:string[]|null;stationId:string|null};
 export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,callback:string|null){
- const [characters,setCharacters]=useState<CharacterClaims[]>([]),[accountStatus,setAccountStatus]=useState<'loading'|'ready'|'error'>('loading'),[error,setError]=useState(false),[version,refresh]=useState(0);
+ const [characters,setCharacters]=useState<CharacterClaims[]>([]),[accountStatus,setAccountStatus]=useState<'loading'|'ready'|'error'>('loading'),[error,setError]=useState(false),[loginPending,setLoginPending]=useState(false),[version,refresh]=useState(0);
  const [batch,setBatch]=useState<StationBatch|null>(null),[status,setStatus]=useState<'idle'|'loading'|'ready'|'error'>('idle'),[skills,setSkills]=useState<Record<string,SkillSummary>>({});
  const [clock,setClock]=useState(Date.now());
  const bp=useMemo(()=>new Set([...catalog.recipes.values()].map(r=>r.blueprintId)),[catalog]);
@@ -65,8 +65,8 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const validBatch=batch&&batch.characters.join(',')===key&&batch.expiresAt>clock?batch:null;
  const stationId=selection?.stationId??'';
  const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Date.now()):{stationId,quantities:{},status:'unknown'},[validBatch,stationId,bp]);
- const login=async()=>{if(!enabled)return;setError(false);try{location.assign(await sso.begin(location.href,scopes,sessionStorage));}catch{setError(true);}};
+ const login=async()=>{if(!enabled||loginPending)return;setLoginPending(true);setError(false);try{location.assign(await sso.begin(location.href,scopes,sessionStorage));}catch{setError(true);setLoginPending(false);}};
  const reload=async()=>{setBatch(null);setSkills({});try{setCharacters(await accounts.list());refresh(x=>x+1);}catch{setError(true);setAccountStatus('error');}};
  const remove=async(id:string)=>{try{await accounts.remove(id);await reload();}catch{setError(true);}};
- return {enabled,characters,accountStatus,error,login,remove,reload,refresh:()=>refresh(x=>x+1),status,stations:validBatch?.stations??[],inventory,skills:validBatch?skills:{},observedAt:validBatch?Math.max(...validBatch.responses.map(r=>Date.parse(r.pages[0].lastModified))):null};
+ return {enabled,characters,accountStatus,error,loginPending,login,remove,reload,refresh:()=>refresh(x=>x+1),status,stations:validBatch?.stations??[],inventory,skills:validBatch?skills:{},observedAt:validBatch?Math.max(...validBatch.responses.map(r=>Date.parse(r.pages[0].lastModified))):null};
 }
