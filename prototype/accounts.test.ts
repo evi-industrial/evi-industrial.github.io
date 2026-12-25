@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {Accounts,assetScope} from './accounts.ts';
+import type {Locker} from './accounts.ts';
+import type {Session} from './sso.ts';
+let saved:Session[]=[];let queue=Promise.resolve();const lock:Locker=work=>{const task=queue.then(work);queue=task.then(()=>{},()=>{});return task;};
+let renewals=0,writes=0;const vault={read:async()=>structuredClone(saved),write:async(s:Session[])=>{saved=structuredClone(s);writes++;}};
+const clock=()=>1000;
+const accounts=new Accounts(vault,async s=>{renewals++;return {...s,access:'fresh',refresh:'rotated',expires:200000};},lock,clock);
+await accounts.add({id:'123',name:'Pilot',scopes:[assetScope],expires:1000,access:'old',refresh:'old-refresh'});
+assert.deepEqual(await accounts.list(),[{id:'123',name:'Pilot',scopes:[assetScope],expires:1000}]);
+assert.deepEqual(await Promise.all([accounts.access('123'),accounts.access('123')]),['fresh','fresh']);
+assert.equal(renewals,1);assert.equal(saved[0].refresh,'rotated');assert.equal(writes,2);
+await assert.rejects(accounts.access('123',false,'missing'));
+await accounts.remove('123');await assert.rejects(accounts.access('123'));
+const corrupt=new Accounts({read:async()=>{throw Error('broken');},write:async()=>{throw Error('must not write');}},async s=>s,lock,clock);
+await assert.rejects(corrupt.add({id:'123',name:'Pilot',scopes:[assetScope],expires:200000,access:'a',refresh:'r'}),/broken/);
+console.log('PASS account refresh serialization, scope checks and vault preservation');
