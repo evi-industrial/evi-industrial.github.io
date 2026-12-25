@@ -12,7 +12,7 @@ export function NumberField({value,onRawChange,decimals=0,minFraction=0,onFocus,
  const display=formatNumber(editing?draft:value,editing?0:minFraction);
  useLayoutEffect(()=>{if(caret.current!==null&&input.current){input.current.setSelectionRange(caret.current,caret.current);caret.current=null;}});
  return <input {...props} ref={input} type="text" inputMode={decimals?'decimal':'numeric'} value={display}
- onFocus={e=>{setDraft(String(value));setEditing(true);onFocus?.(e);}}
+ onFocus={e=>{setDraft(formatNumber(value,minFraction).replace(/,/g,''));setEditing(true);onFocus?.(e);}}
  onBlur={e=>{setEditing(false);onBlur?.(e);}}
  onChange={e=>{const raw=editNumber(e.target.value,decimals);if(raw===null)return;
  const significant=e.target.value.slice(0,e.target.selectionStart??e.target.value.length).replace(/,/g,'').length;
