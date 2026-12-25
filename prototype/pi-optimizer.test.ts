@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {optimizePI,assignPilots,deadlineWindows,shoppingCost} from './pi-optimizer.ts';
+import {optimizePI,assignPilots,deadlineWindows,shoppingCost,describePI} from './pi-optimizer.ts';
 import {defaultPISchedule} from './pi.ts';
 import type {PIRecipe} from './acquisition-data.ts';
 const recipes=new Map<number,PIRecipe>([
@@ -28,3 +28,8 @@ assert.equal(shoppingCost(new Map([[1,100]]),prices,150),20000n);
 assert.equal(shoppingCost(new Map([[99,1]]),prices,0),null);
 assert.equal(optimizePI(need,recipes,profile,s,{deadlineHours:4},new Map([[4,100n]]),{brokerBps:0,logistics:0n}).baseline,null);
 console.log('PASS deadline-aware PI, conservative parallel capacity, procurement fees and net savings');
+
+const flow=describePI(new Map([[1,10],[3,5]]),recipes,[{id:3,cycles:1,output:5,used:5},{id:1,cycles:2,output:40,used:40}],new Map([[1,10],[2,40]]));
+assert.deepEqual(flow.find(x=>x.id===1),{id:1,required:10,ingredient:40,output:40,forProject:10,forFactory:30,buyForProject:0,buyForFactory:10,surplus:0});
+assert.equal(flow.find(x=>x.id===2)?.buyForFactory,40);
+assert.throws(()=>describePI(new Map([[3,5]]),recipes,[],new Map()),/balance/);
