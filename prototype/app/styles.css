@@ -11,3 +11,5 @@
 .acquisition-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acquisition-tabs button[aria-pressed=true]{background:#35303e;color:#e4d8fa}.acquisition-content{margin-top:12px}.acquisition-content>.metrics{margin:12px 0}.acquisition-content details{margin-top:10px}.acquisition-content summary{cursor:pointer;color:var(--muted);padding:8px 0}.acquisition-content details>.heading{padding:5px 0}.acquisition-content table{display:table;width:100%}
 
 .purchase-panel>.metrics{margin-top:12px}.purchase-panel form{margin:14px 0}.purchase-panel form>button{margin-top:10px}.purchase-panel .table-wrap td:last-child{white-space:nowrap}
+
+.finance-editor{margin:20px 0;padding-top:14px;border-top:1px solid var(--border)}.finance-editor>button{margin-top:8px}
