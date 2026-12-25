@@ -4,11 +4,12 @@ import {exactISK,parseISK} from '../interactions.ts';
 export function Value({display,raw,copy,children}:{display?:string;raw:string;copy:(s:string)=>void;children?:ReactNode}){
   return <button type="button" className="value" title="Clic para copiar / Click to copy" onClick={()=>copy(raw)}>{children??display??raw}</button>;
 }
-export function Item({id,name,size=26,blueprint=false,copy}:{id:number;name:string;size?:number;blueprint?:boolean;copy:(s:string)=>void}){
+export function ItemIcon({id,size=26,blueprint=false}:{id:number;size?:number;blueprint?:boolean}){
   const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[id,blueprint]);
-  return <Value raw={name} copy={copy}><span className="item" data-type-id={id}>
-    {failed?<span className="item-fallback" role="img" aria-label="Icon unavailable" style={{width:size,height:size}}/>:<img alt="" data-item-icon={id} width={size} height={size} src={`https://images.evetech.net/types/${id}/${blueprint?'bp':'icon'}?size=${size>32?64:32}`} onError={()=>setFailed(true)}/>}
-    <span>{name}</span></span></Value>;
+  return failed?<span className="item-fallback" role="img" aria-label="Icon unavailable" style={{width:size,height:size}}/>:<img alt="" data-item-icon={id} width={size} height={size} src={`https://images.evetech.net/types/${id}/${blueprint?'bp':'icon'}?size=${size>32?64:32}`} onError={()=>setFailed(true)}/>;
+}
+export function Item({id,name,size=26,blueprint=false,copy}:{id:number;name:string;size?:number;blueprint?:boolean;copy:(s:string)=>void}){
+  return <Value raw={name} copy={copy}><span className="item" data-type-id={id}><ItemIcon id={id} size={size} blueprint={blueprint}/><span>{name}</span></span></Value>;
 }
 export function Price({value,manual,copy,save,restore,t}:{value:bigint|null;manual:boolean;copy:(s:string)=>void;save:(s:string)=>void;restore:()=>void;t:(es:string,en:string)=>string}){
   const [edit,setEdit]=useState(false),[draft,setDraft]=useState(''),[error,setError]=useState(false);
