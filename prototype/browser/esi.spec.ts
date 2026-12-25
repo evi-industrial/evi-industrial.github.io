@@ -48,10 +48,15 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  await expect(page).toHaveURL(origin+'/');
  await expect(page.getByRole('button',{name:'Diseño',exact:true})).toHaveAttribute('aria-current','page');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await expect(page.getByText('Fixture Pilot',{exact:true})).toBeVisible();
+ await expect(page.locator('.character-name').getByRole('button',{name:'Fixture Pilot',exact:true})).toBeVisible();
  await expect(page.getByText('Inventario ESI confirmado',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Estación ESI',{exact:true})).toHaveValue('60003760');
  await expect(page.getByText('Planetas máximos: 5',{exact:false})).toBeVisible();
+ await page.getByLabel('Personaje de fabricación',{exact:true}).selectOption('12345');
+ await page.getByLabel('Estación de fabricación',{exact:true}).selectOption('60003760');
+ await page.getByLabel('Fixture Pilot Planetas comprometidos',{exact:true}).selectOption('2');
+ await expect(page.getByText('Datos automáticos parciales',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('Industry (0–5)',{exact:true})).toHaveValue('5');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
