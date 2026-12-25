@@ -54,3 +54,6 @@ Before declaring any visual change complete:
 If any check fails, revise the composition before advancing. Do not require routine user approvals for reversible adjustments. Publication remains a separate approval.
 
 For PI, only the result and context header uses 2:1; the explanatory plan and its tables span both columns. Use meaningful charts derived from plan data and group actions to the right. The product header and editable controls have a shared horizontal divider. Use the user's selected accent for item hover and active states, without decorating numeric hover.
+
+## Semantic type and spacing contract
+Use shared support text 14px/500/1.35 desktop and 13px/500/1.35 mobile for labels, clocks, explanations, metadata and financial captions. Section titles 20/18px; card titles 16/15px. Do not invent per-screen sizes or use italic. Actual financial values may use distinct approved display hierarchy. Measure computed styles across pages. Keep editorial title at top, tight rhythm, small meaningful chart and content-width mini tables, no decorative legend dots or redundant diagnostics in the flow. Apply changes to shared components rather than screen-specific copies.
