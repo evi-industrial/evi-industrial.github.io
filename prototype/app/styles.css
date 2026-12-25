@@ -82,7 +82,7 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.025em}h3{font-size:16px;font-
 .production .output .output-units{display:inline-flex;align-items:baseline;gap:4px;color:#c6c6c6}
 .production .output-units .value{font-weight:600;color:#ececec}
 .output-dot{color:#717171;margin:0 2px}.output-label{font-weight:500;font-size:14px}
-.requirement-tabs button,.settings-nav button{border-bottom:0;box-shadow:none}
+.requirement-tabs button{border-bottom:0;box-shadow:none}.settings-nav button{box-shadow:none}
 .requirement-tabs button[aria-pressed=true],.settings-nav button[aria-pressed=true]{background:#101010;color:color-mix(in srgb,var(--accent) 48%,#fff);box-shadow:none;border:1px solid #353535}
 .requirement-tabs button:not([aria-pressed=true]){background:#202020;border:1px solid transparent;color:#b4b4b4}
 .requirement-tabs button:hover:not([aria-pressed=true]){color:#fff;background:#2a2a2a}
@@ -241,3 +241,24 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .setup-overview{margin:12px 0}.setup-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:8px}.setup-grid .setup-metric{display:grid;text-align:left;gap:4px;background:transparent;border:0;border-radius:5px;padding:10px;min-width:0}.setup-metric strong{overflow-wrap:anywhere;font-size:var(--text-card)}.setup-metric:hover{background:var(--result-surface)}.settings-nav{margin:10px 0 12px;gap:6px}.settings-nav button{height:auto;min-height:42px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}.account-panel .selected-character{border-color:var(--accent)}.account-panel .character-actions button[aria-pressed=true]{color:var(--accent)}.account-configuration,.acquisition-config{margin:12px 0}.account-configuration>.settings,.acquisition-config>.settings,.acquisition-config details>.settings{padding:12px;margin:0;gap:12px 16px}.account-configuration .character-commitments{margin:0;padding:10px 12px}.account-configuration>p,.account-configuration>.value,.settings-caption,.acquisition-config>p,.acquisition-config>.heading,.acquisition-config>details{margin:0;padding:8px 12px}.account-configuration .station-controls{align-items:end}.account-panel .account-mode-actions{border:0}.acquisition-config details{padding:10px 12px}.acquisition-config .settings>button{justify-self:end;align-self:end}.settings-caption{color:var(--muted)}.finance-editor .settings,.industry-profile .settings{align-items:end}.setup-grid .setup-metric:focus-visible{outline:1px solid var(--accent)}@media(max-width:750px){.setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-configuration>.settings,.acquisition-config>.settings{grid-template-columns:minmax(0,1fr)}}
 
 .settings-nav button[aria-pressed=true]{border-color:var(--border);background:var(--result-surface);color:var(--accent)}.account-panel>details button+button{margin-left:8px}.account-panel .character-actions{justify-content:flex-end;gap:8px}.account-panel .character-observed{font-size:var(--text-support)}
+
+/* Dashboard price composition: grouped fields, stable price/action axes, responsive material rows. */
+.settings-nav button,.settings-nav button[aria-pressed=true]{border-width:1px;border-style:solid;box-sizing:border-box}
+.dashboard-price-panel summary{cursor:pointer}
+.dashboard-price-fields,.dashboard-material-prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 18px;align-items:start;min-width:0}
+.dashboard-price-fields{padding:12px 0;border-bottom:1px solid var(--border);margin-bottom:10px}
+.dashboard-price-entry{display:grid;gap:4px;justify-items:center;text-align:center;min-width:0}
+.dashboard-price-entry>span:first-child{color:var(--muted);font-size:var(--text-support);font-weight:500;line-height:1.35}
+.dashboard-material-prices .ledger-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,128px);align-items:center;gap:8px;min-width:0;padding:2px 0}
+.dashboard-material-prices .ledger-row>.value{text-align:left;justify-self:start;min-width:0;max-width:100%}
+.dashboard-material-prices .item{max-width:100%;min-width:0;white-space:normal;gap:6px}
+.dashboard-material-prices .item>span{min-width:0;overflow-wrap:anywhere}
+.dashboard-price-panel :is(.price,.price-editor){box-sizing:border-box;width:100%;min-width:0;max-width:100%;justify-self:end}
+.dashboard-price-panel .price{display:grid;grid-template-columns:minmax(0,1fr) 26px;align-items:center;justify-items:end;gap:4px}
+.dashboard-price-panel .price>.value{width:100%;min-width:0;text-align:right;overflow-wrap:anywhere}
+.dashboard-price-panel .price .restore-price{width:26px;min-width:26px;padding-inline:0}
+.dashboard-price-panel .price-editor{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:4px}
+.dashboard-price-panel .price-editor input{width:100%;min-width:0;box-sizing:border-box;padding-inline:4px}
+.dashboard-price-entry :is(.price,.price-editor){width:min(100%,190px);justify-self:center}
+.dashboard-price-panel .restore-price:disabled{visibility:hidden}
+@media(max-width:680px){.dashboard-price-fields,.dashboard-material-prices{grid-template-columns:minmax(0,1fr);gap:6px}.dashboard-price-entry{grid-template-columns:minmax(0,1fr) minmax(0,128px);align-items:center;justify-items:start;text-align:left;gap:8px}.dashboard-price-entry :is(.price,.price-editor){width:100%;justify-self:end}.dashboard-material-prices .ledger-row{padding:1px 0}}

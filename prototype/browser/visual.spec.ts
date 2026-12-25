@@ -92,3 +92,29 @@ test('accent choice persists and drives shared item hover without changing numer
 
 
 test('support typography is shared across all four workspace pages',async({page})=>{await page.goto('/app.html');for(const width of [1440,1024,390]){await page.setViewportSize({width,height:960});for(const tab of ['Diseño','Planes','Dashboard','Ajustes']){await page.getByRole('button',{name:tab,exact:true}).click();const style=await page.locator('.clocks,.notice,p,small,label,.metrics>span:not(.price),.profit-kpis h3,.output-label').evaluateAll(els=>els.filter(e=>e.getClientRects().length&&e.textContent?.trim()).map(e=>({text:e.textContent?.slice(0,80),size:getComputedStyle(e).fontSize,weight:getComputedStyle(e).fontWeight,style:getComputedStyle(e).fontStyle})));for(const v of style){expect(v.size,JSON.stringify(v)).toBe(width<=680?'13px':'14px');expect(v.weight,JSON.stringify(v)).toBe('500');expect(v.style,JSON.stringify(v)).toBe('normal');}}}});
+
+
+test('settings tabs have complete borders and dashboard price editing uses aligned responsive groups',async({page})=>{
+ const dir='visual-review';mkdirSync(dir,{recursive:true});
+ await page.goto('/app.html');
+ for(const width of [1440,1024,390]){
+  await page.setViewportSize({width,height:960});
+  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+  const tabs=page.locator('.settings-nav button');await expect(tabs).toHaveCount(7);
+  const geometry=await tabs.evaluateAll(nodes=>nodes.map(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return {text:n.textContent,borders:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],height:r.height,scroll:n.scrollHeight,client:n.clientHeight};}));
+  for(const g of geometry){expect(g.borders,JSON.stringify(g)).toEqual(['1px','1px','1px','1px']);expect(g.height).toBeGreaterThanOrEqual(40);expect(g.scroll).toBeLessThanOrEqual(g.client+1);}
+  await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
+  await page.screenshot({path:dir+'/settings-tabs-'+width+'.png',fullPage:true,animations:'disabled'});
+  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+  const panel=page.locator('.dashboard-price-panel');await panel.locator('summary').click();
+  await expect(panel.locator('.dashboard-price-entry')).toHaveCount(3);
+  const rows=panel.locator('.dashboard-material-prices .ledger-row');expect(await rows.count()).toBeGreaterThan(0);
+  const layout=await rows.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect(),a=n.querySelector('.item')!.getBoundingClientRect(),b=n.querySelector('.price')!.getBoundingClientRect(),v=n.querySelector('.price>.value')!.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,itemRight:a.right,priceLeft:b.left,priceRight:b.right,valueRight:v.right};}));
+  for(const g of layout){expect(g.itemRight,JSON.stringify(g)).toBeLessThanOrEqual(g.priceLeft+1);expect(Math.abs(g.right-g.priceRight)).toBeLessThanOrEqual(1);}
+  expect(new Set(layout.map(g=>Math.round(g.left))).size).toBe(width===390?1:width===1024?2:3);
+  for(const a of layout)for(const b of layout)if(Math.abs(a.left-b.left)<1)expect(Math.abs(a.valueRight-b.valueRight)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+  await page.screenshot({path:dir+'/dashboard-prices-'+width+'.png',fullPage:true,animations:'disabled'});
+  const first=rows.first();const price=first.locator('.price>.value');const previous=await price.textContent();await price.dblclick();await first.getByRole('textbox',{name:'Precio manual'}).fill('12345.67');await first.getByRole('textbox',{name:'Precio manual'}).press('Enter');await expect(first.locator('.price>.value')).toHaveText('12,345.67');await first.getByRole('button',{name:'Restaurar',exact:true}).click();await expect(first.locator('.price>.value')).toHaveText(previous!);
+ }
+});
