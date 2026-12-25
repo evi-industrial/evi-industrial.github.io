@@ -1,5 +1,5 @@
 import {initialDraft} from './model.ts';
-import {readWorkspace,workspaceKey} from './workspace.ts';
+import {defaults,readWorkspace,workspaceKey} from './workspace.ts';
 import type {Workspace} from './workspace.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
 const keys=['language','channel','stationId','inventoryConfirmed','prices','marketMode','livePrices','buyReference','sellReference','industryProfiles','piProfiles','piSchedule','iceYieldPpm','iceRich','iceRare','finance','manualStations','esiSelection','guestStationId','productionPilot','productionStation','piCommitted'] as const;
@@ -16,7 +16,7 @@ export function inspectBackup(raw:string,c:CurrentCatalog){
 }
 // Restore only in a new, empty workspace; do not silently overwrite real plans or purchase history.
 // Paused imported projects are reviewed against present stock before activation.
-export function canRestoreBackup(current:Workspace){return !current.plans.length&&current.selectedId===null&&!Object.keys(current.history??{}).length&&!Object.keys(current.settings.manualStations??{}).length&&JSON.stringify(current.draft)===JSON.stringify(initialDraft);}
+export function canRestoreBackup(current:Workspace){return !current.plans.length&&current.selectedId===null&&!Object.keys(current.history??{}).length&&!Object.keys(current.settings.manualStations??{}).length&&JSON.stringify(current.draft)===JSON.stringify(initialDraft)&&JSON.stringify(current.settings)===JSON.stringify(defaults().settings);}
 export function restoreBackup(current:Workspace,incoming:Workspace):Workspace{
  if(!canRestoreBackup(current))throw Error('Existing work must be preserved');
  // Restore records, but no historical inventory snapshot becomes a current stock confirmation.
