@@ -21,11 +21,12 @@ export function AcquisitionPanel({catalog,rows,settings,market,manual,settingsPr
  const side:Reference=settings.buyReference??'jita-buy';
  useEffect(()=>{if(open!=='pi'||settings.marketMode!=='live'||!ids){setExtra(new Map());setStatus('idle');return;}const ctrl=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;setStatus('loading');void market.batch(ids.split(',').map(Number),ctrl.signal).then(q=>{if(ctrl.signal.aborted)return;setExtra(q);setStatus('ready');timer=setTimeout(()=>setRefresh(x=>x+1),Math.max(1000,Math.min(...[...q.values()].map(q=>q.expiresAt))-Date.now()+1000));}).catch(()=>{if(!ctrl.signal.aborted){setExtra(new Map());setStatus('error');}});return()=>{ctrl.abort();if(timer!==undefined)clearTimeout(timer);};},[open,settings.marketMode,ids,market,refresh]);
  const now=Date.now();
- const piPlan=useMemo(()=>{if(open!=='pi'||!a||!pi)return null;
-  const prices=new Map<number,bigint>();for(const id of reachablePI(pi,a.pi)){const existing=rows.find(r=>r.id===id)?.price.value;const live=reference(extra.get(id),side,now);const p=resolvePrice(id,manual,settingsPrices,live===undefined?{}:{[id]:live}).value??existing;if(p!==null&&p!==undefined)prices.set(id,p);}
-  try{return recommendPI(pi,a.pi,availablePlanets(settings.piProfiles??[]),settings.piSchedule??defaultPISchedule,prices);}catch{return null;}
- },[open,a,ids,pi,rows,extra,side,manual,settingsPrices,settings.piProfiles,settings.piSchedule,Math.floor(now/1000)]);
- const icePlan=useMemo(()=>{if(open!=='ice'||!a||!ice||settings.iceYieldPpm===undefined)return null;try{return planIce(ice,a.ice,settings.iceYieldPpm,settings.iceRich??true,settings.iceRare??false);}catch{return null;}},[open,a,ice,settings.iceYieldPpm,settings.iceRich,settings.iceRare]);
+ const inputPrices=new Map<number,bigint>();
+ if(open==='pi'&&a&&pi){for(const id of reachablePI(pi,a.pi)){const existing=rows.find(r=>r.id===id)?.price.value;const live=reference(extra.get(id),side,now);const p=resolvePrice(id,manual,settingsPrices,live===undefined?{}:{[id]:live}).value??existing;if(p!==null&&p!==undefined)inputPrices.set(id,p);}}
+ const piKey=JSON.stringify({need:pi?[...pi]:null,prices:[...inputPrices].map(([id,p])=>[id,String(p)]),profiles:settings.piProfiles??[],schedule:settings.piSchedule??defaultPISchedule});
+ const piPlan=useMemo(()=>{if(open!=='pi'||!a||!pi)return null;try{return recommendPI(pi,a.pi,availablePlanets(settings.piProfiles??[]),settings.piSchedule??defaultPISchedule,inputPrices);}catch{return null;}},[open,a,piKey]);
+ const iceKey=JSON.stringify(ice?[...ice]:null);
+ const icePlan=useMemo(()=>{if(open!=='ice'||!a||!ice||settings.iceYieldPpm===undefined)return null;try{return planIce(ice,a.ice,settings.iceYieldPpm,settings.iceRich??true,settings.iceRare??false);}catch{return null;}},[open,a,iceKey,settings.iceYieldPpm,settings.iceRich,settings.iceRare]);
  if(!a||(!piRelevant&&!iceRelevant))return null;
  const num=(n:number)=><Value raw={String(n)} display={n.toLocaleString('en-US')} copy={copy}/>;
  const money=(n:bigint|null)=>n===null?'—':<Value raw={exactISK(n)} display={exactISK(n)+' ISK'} copy={copy}/>;
