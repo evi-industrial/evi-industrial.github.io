@@ -65,12 +65,14 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await expect(page.getByLabel('Industry (0–5)',{exact:true})).toHaveValue('5');
  await expect(page.locator('.character-name')).toContainText('Colonias detectadas: 1');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();
  await expect(page.locator('.owned-blueprints')).toContainText('BPC');
  await expect(page.locator('.owned-blueprints').getByRole('button',{name:'200',exact:true})).toBeVisible();
  const bp=page.locator('.blueprint-plan');await bp.getByLabel('Tipo',{exact:true}).selectOption('bpc');
  await expect(bp.getByText('Reservados',{exact:true})).toBeVisible();
  await expect(bp.getByText('Por comprar',{exact:true}).locator('..').getByRole('button',{name:'0',exact:true})).toBeVisible();
  await expect(bp.getByText('Inversión en planos',{exact:true}).locator('..').getByRole('button',{name:'0.00',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Materiales',exact:true}).click();
  const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
  expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('fixture-refresh-only');
