@@ -22,3 +22,11 @@ assert.equal(estimateCourier([{...freightRows[0],remaining:0,available:200}],new
 assert.equal(estimateCourier(freightRows,new Map([[34,0.01]]),new Map()).cost,null);
 assert.equal(estimateCourier([{...freightRows[0],quantity:700002,available:0,remaining:700002}],new Map([[34,1]]),new Map([[34,100n]])).contracts,3);
 assert.equal(estimateCourier([{...freightRows[0],remaining:null,available:null}],new Map(),new Map()).cost,null);
+
+import {cargoBreakdown,breakEvenPrice} from './finance.ts';
+const ozone=[{id:16273,name:'Liquid Ozone',quantity:300000,available:2792,remaining:297208}];
+assert.deepEqual(cargoBreakdown(ozone,new Map([[16273,0.4]])),[{id:16273,name:'Liquid Ozone',quantity:297208,unitVolume:0.4,totalVolume:118883.2}]);
+assert.equal(estimateCourier(ozone,new Map([[16273,0.4]]),new Map([[16273,7720n]])).cost,8800000000n);
+assert.equal(estimateCourier(ozone,new Map(),new Map([[16273,7720n]])).cost,null);
+assert.equal(breakEvenPrice(40000,67599579193n,'private-contract',financeDefaults),1690015n);
+for(const channel of ['private-contract','direct','market-order','instant-market'] as const){const p=breakEvenPrice(40000,67599579193n,channel,financeDefaults)!;const net=(v:bigint)=>saleLedger(40000n*v,channel,financeDefaults.salesTaxBps,financeDefaults.salesBrokerBps,1000000n).net;assert.ok(net(p)>=67599579193n);assert.ok(net(p-1n)<67599579193n);}

@@ -514,3 +514,12 @@ test('home and profile navigation preserve draft, cash and economic values are d
  await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
  await page.locator('.brand-home').click();await expect(page.getByLabel('Runs',{exact:true})).toHaveValue('123');
 });
+
+test('dashboard exposes physical cargo and break-even without silently charging freight',async({page})=>{
+ await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(page.locator('.margin-review')).toContainText('Precio Mínimo de Venta');
+ const profit=await page.locator('.dashboard-profit .big').innerText();
+ await page.getByRole('checkbox',{name:'Usar courier',exact:true}).check();await expect(page.locator('.courier-metrics')).toContainText('Volumen de Carga');
+ await page.getByText('Detalle de la Carga',{exact:true}).click();await expect(page.locator('.courier-breakdown tbody tr').first()).toBeVisible();
+ await page.getByRole('checkbox',{name:'Usar courier',exact:true}).uncheck();await expect(page.locator('.dashboard-profit .big')).toHaveText(profit);
+});

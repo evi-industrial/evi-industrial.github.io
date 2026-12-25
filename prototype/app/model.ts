@@ -1,4 +1,4 @@
-import {financeDefaults,procurementExpenses,estimateCourier} from './finance.ts';
+import {financeDefaults,procurementExpenses,estimateCourier,cargoBreakdown,breakEvenPrice} from './finance.ts';
 import type {FinanceSettings} from './finance.ts';
 import {validatePurchases,reconcilePurchases} from './purchases.ts';
 import type {Purchase} from './purchases.ts';
@@ -104,14 +104,17 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const graph=context?.componentPlan;
   const purchases=reconcilePurchases(rows,d.purchases??[],inventory.stationId);
   const procurement=procurementExpenses(rows,prices,finance,d.transport==='manual');
-  const courier=d.transport==='courier'?estimateCourier(rows,context?.catalog?.volumes??new Map(),new Map(rows.flatMap(r=>{const p=market?.mode==='live'?reference(market.quotes.get(r.id),'jita-sell',market.now):undefined;return p===undefined?[]:[[r.id,parseISK(p)] as const];}))):null;
+  const cargoVolumes=context?.catalog?.cargoVolumes??context?.catalog?.volumes??new Map<number,number>();
+  const cargo=cargoBreakdown(rows,cargoVolumes);
+  const courier=d.transport==='courier'?estimateCourier(rows,cargoVolumes,new Map(rows.flatMap(r=>{const p=market?.mode==='live'?reference(market.quotes.get(r.id),'jita-sell',market.now):undefined;return p===undefined?[]:[[r.id,parseISK(p)] as const];}))):null;
   if(courier?.cost!=null&&courier.cost>0n)expenses.push({id:'courier',label:'Courier',amount:courier.cost,paid:false});
   expenses.push(...purchases.expenses,...procurement.expenses);
   const missing=[...(installation===null?['Installation estimate']:[]),...(blueprint.expense===null?['Blueprint acquisition']:[]),...(componentCost===null?['Additional blueprint costs']:[]),...(!purchases.complete?['Purchase reconciliation']:[]),...(!procurement.complete?['Procurement fees']:[]),...(courier&&courier.cost===null?['Courier estimate']:[]),...(hasComponents&&graph?.status!=='confirmed'?['Component production']:[])];
   const ledger=accountProject(rows,purchases.lots,prices,expenses,sale?.net??null,missing);
+  const breakEven=ledger.costs===null?null:breakEvenPrice(units,ledger.costs.economicCost,channel,finance);
   // Base blueprint duration from the pinned legacy recipe: 900 seconds per run.
   // TE only; excludes skills, facility bonuses and queue delays.
   const jobPlan=context?.profile||d.legacyCopyRuns!==undefined?plannedJobs(recipe,d.runs,d.me,d.te,context?.profile,d.legacyCopyRuns):null;
   const durationSeconds=graph?.status==='confirmed'?graph.jobs.reduce((n,j)=>n+j.baseSeconds,0):jobPlan?.seconds??Number((BigInt(recipe.baseSeconds)*BigInt(d.runs)*BigInt(100-(recipe.activity==='reaction'?0:d.te))+99n)/100n);
-  return {recipe,blueprint,blueprintRows,graph,componentCost,purchases,courier,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
+  return {recipe,blueprint,blueprintRows,graph,componentCost,purchases,courier,cargo,breakEven,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
 }

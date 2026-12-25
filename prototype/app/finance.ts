@@ -1,6 +1,7 @@
 import {parseISK} from '../interactions.ts';
 import type {Expense} from '../accounting.ts';
-import type {Requirement} from '../engine.ts';
+import {saleLedger} from '../engine.ts';
+import type {Requirement,SaleChannel} from '../engine.ts';
 export type FinanceSettings={salesTaxBps:number;salesBrokerBps:number;privateContractFee:string;purchaseChannel:'direct'|'instant-market'|'buy-order';purchaseBrokerBps:number;freight:string;other:string};
 export const financeDefaults:FinanceSettings={salesTaxBps:337,salesBrokerBps:150,privateContractFee:'10000',purchaseChannel:'direct',purchaseBrokerBps:150,freight:'0',other:'0'};
 const bps=(n:unknown)=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<=10000;
@@ -47,4 +48,29 @@ export function estimateCourier(rows:readonly Requirement[],volumes:ReadonlyMap<
  if(contracts===0&&collateral===0n)return {volume,contracts,collateral:0n,cost:0n};
  const raw=BigInt(contracts)*courierDefaults.base+BigInt(volume!)*courierDefaults.perM3+ceilDiv(collateral*courierDefaults.collateralPercent,100n);
  return {volume,contracts,collateral:collateral*100n,cost:ceilDiv(raw,courierDefaults.rewardStep)*courierDefaults.rewardStep*100n};
+}
+
+/** Physical cargo breakdown; market traded quantity is never an input. */
+export function cargoBreakdown(rows:readonly Requirement[],volumes:ReadonlyMap<number,number>){
+ return rows.filter(r=>r.remaining===null||r.remaining>0).map(r=>{
+  const volume=volumes.get(r.id);
+  const valid=volume!==undefined&&Number.isFinite(volume)&&volume>=0&&Number.isSafeInteger(Math.round(volume*1e6));
+  const total=valid&&r.remaining!==null?Number(BigInt(r.remaining)*BigInt(Math.round(volume!*1e6)))/1e6:null;
+  return {id:r.id,name:r.name,quantity:r.remaining,unitVolume:valid?volume!:null,totalVolume:total};
+ });
+}
+/** Smallest unit price (ISK cents) for net proceeds >= economic costs, using exactly the sale ledger. */
+export function breakEvenPrice(units:number,cost:bigint,channel:SaleChannel,f:FinanceSettings):bigint|null{
+ if(!Number.isSafeInteger(units)||units<=0||cost<0n)return null;
+ const net=(p:bigint)=>saleLedger(BigInt(units)*p,channel,f.salesTaxBps,f.salesBrokerBps,parseISK(f.privateContractFee)).net;
+ const combined=channel==='market-order'?f.salesTaxBps+f.salesBrokerBps:channel==='instant-market'?f.salesTaxBps:0;
+ if(combined>=10000)return null;
+ if(net(0n)>=cost)return 0n;
+ let lo=0n,hi=1n;
+ while(net(hi)<cost){hi*=2n;if(hi>10n**30n)return null;}
+ // The independent rounded market charges may jump together by one cent. Binary search is exact
+ // for >=2 gross cents per unit; for one unit, scan a bounded rounding window around the threshold.
+ while(lo+1n<hi){const mid=(lo+hi)/2n;if(net(mid)>=cost)hi=mid;else lo=mid;}
+ if(units===1&&channel==='market-order'&&f.salesTaxBps&&f.salesBrokerBps){const window=ceilDiv(20000n,BigInt(10000-combined))+2n;for(let p=hi>window?hi-window:0n;p<hi;p++)if(net(p)>=cost)return p;}
+ return hi;
 }

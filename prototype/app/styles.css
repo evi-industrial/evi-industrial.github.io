@@ -324,3 +324,12 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .character-tool-buttons button{margin:0;text-align:left}
 @media(max-width:850px){.account-panel .character-workspace{grid-template-columns:minmax(0,1fr)}.character-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.character-sidebar,.character-expanded{grid-template-columns:minmax(0,1fr)}.account-panel .character-card .character-actions{border-left:0;border-top:1px solid var(--border);padding:10px 0 0}.character-summary{gap:6px;padding:8px}.character-summary-colonies strong{font-size:20px}}
+
+/* Explain margin and physical freight using compact, shared financial typography. */
+.margin-review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.margin-review-metrics>div{display:grid;gap:4px;justify-items:center;text-align:center;min-width:0}
+.margin-review-metrics>div+div{border-left:1px solid var(--border)}
+.margin-review-metrics strong{font-family:var(--display-font);font-size:20px;overflow-wrap:anywhere;max-width:100%}
+.margin-review p{margin:10px 0 0}
+.courier-breakdown{margin:10px 0}.courier-breakdown summary{cursor:pointer}.courier-breakdown table{margin:8px 0;table-layout:auto}.courier-breakdown th,.courier-breakdown td{white-space:nowrap}.courier-breakdown th:not(:first-child),.courier-breakdown td:not(:first-child){text-align:right}
+@media(max-width:680px){.margin-review-metrics strong{font-size:16px}.courier-breakdown .table-wrap{overflow-x:auto}}
