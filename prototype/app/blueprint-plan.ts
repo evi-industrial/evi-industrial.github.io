@@ -21,6 +21,6 @@ export function blueprintPlan(recipe:IndustrialRecipe,runs:number,intent?:Bluepr
 export function blueprintRunChunks(runs:number,limit:number,copyRuns?:number):number[]{
  if(!Number.isSafeInteger(runs)||runs<1||!Number.isSafeInteger(limit)||limit<1||(copyRuns!==undefined&&(!Number.isSafeInteger(copyRuns)||copyRuns<1)))throw Error('Invalid runs');
  const chunks:number[]=[];let left=runs;
- while(left>0){let onCopy=Math.min(left,copyRuns??left);while(onCopy>0){const n=Math.min(onCopy,limit);chunks.push(n);onCopy-=n;left-=n;}}
+ while(left>0){let onCopy=Math.min(left,copyRuns??left);while(onCopy>0){if(chunks.length>=100000)throw Error('Too many jobs');const n=Math.min(onCopy,limit);chunks.push(n);onCopy-=n;left-=n;}}
  return chunks;
 }
