@@ -1,0 +1,32 @@
+# Queued: Planetary Industry monitoring workspace
+
+Status: **Research queued — not implemented.** User reference: Rift Intel, two screenshots supplied December 25, 2026 (planet matrix and expanded planet detail). This is a read-only information and planning experience, not remote control of EVE colonies. Complete the current pricing/inventory/industrial-engine review first. UI placement (separate PI page, Characters, or another PI workspace) is deliberately undecided.
+
+## Reference A — Colony matrix
+
+The source screenshot displays one row per character, portrait on the left, up to six circular planet slots, a planet/product icon overlay, remaining time badges, and empty slots represented by a plus. A summary at the top reports total planets and idle colonies. Improve on this with portrait AND character name, clear counts (used/available/attention), meaningful labels, compact spacing and keyboard-accessible planet targets. Show actual planet type, product(s) or multiple-product state, extraction expiry and confirmed attention states. Empty slots reflect validated capacity, not an assumed six for every character. A red attention marker must mean a verified issue, not merely missing data.
+
+## Reference B — Colony detail
+
+Clicking a planet opens a dedicated detail view with a Return/Back action preserving previous matrix context and scroll. The screenshot shows Calventus, a planet in Q-U96U I, two jumps away, and an extraction program expiring in 21h 15m. It illustrates a level 5 command center, CPU and power bars, launchpad, storage facility, a ten-head extractor producing Heavy Metals and several basic factories producing Toxic Metals. These are reference examples only, never fixture values to present as live data.
+
+Requested information:
+- Colony header: character identity, planet name/type, solar system/security where available, distance in jumps from a clearly identified known origin, remaining extraction program time.
+- Command Center: facility name/identifier, level, CPU and power used/total/free, storage where applicable.
+- Launchpad and Storage Facility: capacity, occupied/free m³, inventory by item and quantity; filling rate or time-to-full only when a defensible estimate is possible.
+- Extractor Control Unit: resource, installed heads, installation/expiry times, cycle duration and progress, time remaining, output per cycle/average per hour/total and extraction chart only where source data or a validated calculation supports it.
+- Basic, advanced and high-tech factories: distinguish actual facility type, display name or stable label, input/output product icons and quantities, cycle progress, producing/waiting/unknown status. Use a circular cycle indicator where justified.
+- Visual semantics: restrained cyan for extraction, amber for factories, neutral blue for storage and red for verified attention. A white progress arc can show the elapsed cycle fraction; no decorative warning markers. Follow Obsidian shared typography, table/header styles, compact layout, dark surfaces and configurable accent. Bilingual ES/EN interface; retain canonical EVE item names.
+
+## Research and feasibility gates
+
+Verify current official EVE APIs and scopes before selecting a design or making promises. Investigate colony list and colony layout data (pins, links, routes, inventory contents, extractor configuration, program timestamps, factory schematics), skill capacity, static item volumes, facility CPU/power costs and planetary link requirements. Assess location and universe routing for jumps. Check whether per-pin display names, cycle state, exact extractor curve, output per cycle and filling rates are available or must be inferred. Do not infer a factory is idle simply because a snapshot is old. Distinguish reported, derived/estimated and unavailable fields; show observation age and explicit refresh. Respect authorization per character, cache expiry, rate limits and partial failures. Do not promise background updates while the browser is closed, resetting extractors, transferring resources or modifying colonies through this monitor.
+
+## Acceptance before implementation is considered complete
+
+- Matrix handles several characters, different skill capacities, occupied and empty slots, expired programs, multiple products, unknown or stale data and failed permissions independently.
+- Planet detail handles multiple extractors, factories, launchpads, storage pins and missing fields, with accurate units and time semantics. Return preserves context.
+- Verify observed quantities separately from simulated production; never label estimates as live confirmed balances. Read-only monitoring does not alter inventory, project reserves, manual profiles or profitability.
+- Use mocked positive/negative/stale scenarios then user-authorized live account checks. Preview only at /next/ until explicit production approval.
+
+Reference preservation: the screenshots are summarized above in durable text for future chat migration. Original screenshots were supplied in conversation; no image binaries are copied into the repository in this documentation-only change.

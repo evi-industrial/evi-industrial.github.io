@@ -31,3 +31,8 @@ Status: **deferred, not implemented**. Continue the current inventory/pricing an
 - Respect cache expiry and rate limits, handle access failures per character, and avoid blocking the entire card list. No claim of continuous monitoring while the page is closed. A user should be able to open the page, refresh and see which colonies need attention without logging into the game.
 - Verify with mocked positive, permission-denied, stale, mixed-account and expired-extractor states, then user-authorized real-account checks. Use the approved dark UI, selected accent, and semantic red only for real attention states.
 - Review in /next/ before any promotion to the original application. No implementation or deployment in this documentation-only queue entry.
+
+
+## Queued — PI colony matrix and detail monitor
+
+See [PI monitoring workspace and screenshot reference notes](pi-monitor-queue.md). Research-only, no implementation yet. Preserve the current manual PI planner and complete existing engine/inventory work first.
