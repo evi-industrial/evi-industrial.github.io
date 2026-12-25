@@ -3,6 +3,8 @@ import type {FinanceSettings} from './finance.ts';
 import {validatePurchases,reconcilePurchases} from './purchases.ts';
 import type {Purchase} from './purchases.ts';
 import {componentInputs,validateComponents} from './component-plan.ts';
+import {validateInventionAssumptions} from './route-planner.ts';
+import type {InventionAssumptions} from './route-planner.ts';
 import type {ProductionPlan} from '../production.ts';
 import {blueprintPlan,validateBlueprint} from './blueprint-plan.ts';
 import type {BlueprintReservation,BlueprintRequest} from './blueprint-reservations.ts';
@@ -22,10 +24,10 @@ import type {MarketQuote,Reference} from '../market.ts';
 import {resolvePrice,parseISK} from '../interactions.ts';
 import type {Overrides} from '../interactions.ts';
 import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
-export type Draft={runs:number;me:number;te:number;manual:Overrides;materialExcluded?:number[];piPurchaseExcluded?:number[];recipeKey?:string;salePrice?:string;installation?:string;blueprintRemoved?:number[];blueprintPrices?:Overrides;additionalBlueprintCost?:string|null;legacyCopyRuns?:number;components?:string[];purchases?:Purchase[];piStrategy?:'best'|'easy'};
+export type Draft={runs:number;me:number;te:number;manual:Overrides;materialExcluded?:number[];piPurchaseExcluded?:number[];recipeKey?:string;salePrice?:string;installation?:string;blueprintRemoved?:number[];blueprintPrices?:Overrides;additionalBlueprintCost?:string|null;legacyCopyRuns?:number;components?:string[];purchases?:Purchase[];piStrategy?:'best'|'easy';inventionAssumptions?:InventionAssumptions};
 const fallback:IndustrialRecipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
 export function recipeFor(d:Draft,c?:CurrentCatalog):IndustrialRecipe{const key=d.recipeKey??defaultRecipeKey;const r=c?.recipes.get(key)??(!c&&key===defaultRecipeKey?fallback:undefined);if(!r)throw Error('Recipe unavailable: '+key);return r;}
-export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},materialExcluded:undefined,piPurchaseExcluded:undefined,salePrice:undefined,installation:undefined,blueprintRemoved:undefined,blueprintPrices:undefined,additionalBlueprintCost:undefined,legacyCopyRuns:undefined,components:undefined,purchases:undefined,piStrategy:undefined};}
+export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},materialExcluded:undefined,piPurchaseExcluded:undefined,salePrice:undefined,installation:undefined,blueprintRemoved:undefined,blueprintPrices:undefined,additionalBlueprintCost:undefined,legacyCopyRuns:undefined,components:undefined,purchases:undefined,piStrategy:undefined,inventionAssumptions:undefined};}
 export function demandFor(d:Draft,c?:CurrentCatalog,p?:Profile){const r=recipeFor(d,c);return p||d.legacyCopyRuns!==undefined?plannedJobs(r,d.runs,d.me,d.te,p,d.legacyCopyRuns).materials:requirements(r,d.runs,r.activity==='reaction'?0:d.me);}
 export const initialDraft:Draft={runs:200,me:10,te:20,manual:{}};
 export const initialStock:Inventory={status:'confirmed',stationId:'demo',quantities:{16274:60000,16273:63000}};
@@ -43,6 +45,7 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   const legacy=d.blueprint===undefined?undefined:validateBlueprint(d.blueprint,recipe);
   const components=d.components===undefined?undefined:catalog?validateComponents(catalog,recipe,d.components):d.components.length===0?[]:(()=>{throw Error('Component catalog missing');})();
   const allowedBlueprintIds=new Set([recipe.blueprintId,...(components??[]).map(k=>catalog?.recipes.get(k)?.blueprintId).filter((id):id is number=>id!==undefined)]);
+  const inventionAssumptions=validateInventionAssumptions(d.inventionAssumptions,catalog,allowedBlueprintIds);
   const blueprintRemoved=d.blueprintRemoved??[];
   if(!Array.isArray(blueprintRemoved)||blueprintRemoved.some(id=>!Number.isSafeInteger(id)||!allowedBlueprintIds.has(id))||new Set(blueprintRemoved).size!==blueprintRemoved.length)throw Error('Invalid removed blueprints');
   if(d.blueprintPrices!==undefined&&(!d.blueprintPrices||typeof d.blueprintPrices!=='object'||Array.isArray(d.blueprintPrices)))throw Error('Invalid blueprint prices');
@@ -62,7 +65,7 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   const materialExcluded=d.materialExcluded??[];if(!Array.isArray(materialExcluded)||materialExcluded.some(id=>!Number.isSafeInteger(id)||!allowed.includes(id))||new Set(materialExcluded).size!==materialExcluded.length)throw Error('Invalid shopping exclusions');
   const piPurchaseExcluded=d.piPurchaseExcluded??[];if(!Array.isArray(piPurchaseExcluded)||piPurchaseExcluded.some(id=>!Number.isSafeInteger(id)||id<=0||(catalog&&!catalog.names.has(id)))||new Set(piPurchaseExcluded).size!==piPurchaseExcluded.length)throw Error('Invalid PI shopping exclusions');
   const manual:Overrides={};for(const id of allowed)if(Object.hasOwn(d.manual,id)){parseISK(d.manual[id]);manual[id]=d.manual[id];}
-  return {runs:d.runs,me:d.me,te:d.te,manual,...(materialExcluded.length?{materialExcluded}:{}),...(piPurchaseExcluded.length?{piPurchaseExcluded}:{}),...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(removed.length?{blueprintRemoved:removed}:{}),...(Object.keys(blueprintPrices).length?{blueprintPrices}:{}),...(additionalBlueprintCost===undefined?{}:{additionalBlueprintCost}),...(legacyCopyRuns===undefined?{}:{legacyCopyRuns}),...(components===undefined?{}:{components}),...(purchases===undefined?{}:{purchases}),...(d.piStrategy===undefined?{}:{piStrategy:d.piStrategy})};
+  return {runs:d.runs,me:d.me,te:d.te,manual,...(materialExcluded.length?{materialExcluded}:{}),...(piPurchaseExcluded.length?{piPurchaseExcluded}:{}),...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(removed.length?{blueprintRemoved:removed}:{}),...(Object.keys(blueprintPrices).length?{blueprintPrices}:{}),...(additionalBlueprintCost===undefined?{}:{additionalBlueprintCost}),...(legacyCopyRuns===undefined?{}:{legacyCopyRuns}),...(components===undefined?{}:{components}),...(purchases===undefined?{}:{purchases}),...(d.piStrategy===undefined?{}:{piStrategy:d.piStrategy}),...(Object.keys(inventionAssumptions).length?{inventionAssumptions}:{})};
 }
 export function requiredBlueprints(d:Draft,root:IndustrialRecipe,c?:CurrentCatalog,graph?:ProductionPlan){
  const components=(d.components??[]).flatMap(k=>{const r=c?.recipes.get(k);return r&&(graph?.status!=='confirmed'||graph.jobs.some(j=>j.blueprintId===r.blueprintId))?[r]:[];});
