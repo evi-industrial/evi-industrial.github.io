@@ -26,3 +26,5 @@
 .backup-panel input[type=file]{max-width:100%;font-size:12px}.backup-panel>label{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.backup-panel>div:last-child>button{margin-right:8px}
 
 .portfolio-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:20px;margin:12px 0}.portfolio-profit{font-size:clamp(24px,3vw,36px);font-weight:700;color:var(--positive);overflow-wrap:anywhere}.portfolio-profit.loss{color:#e18c8c}.portfolio-summary small{display:block}.portfolio-summary .heading>small{display:flex;gap:4px;white-space:nowrap}.plan-entry>div>small{display:block}@media(max-width:680px){.portfolio-grid{grid-template-columns:1fr;gap:12px}}
+
+.settings-nav{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0 12px}.settings-nav button{background:transparent;border-color:var(--border);min-height:34px}.settings-nav button:hover{border-color:var(--accent)}[id^=settings-]{scroll-margin-top:12px}
