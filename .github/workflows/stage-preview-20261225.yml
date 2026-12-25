@@ -13,13 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 53ece0f7bb6696342db70d270a344c41ff0ad9c2
+          ref: 8b356df82bf61e0451fc001754c863c6321b404e
           fetch-depth: 1
       - uses: actions/download-artifact@v4
         with:
           name: eim-review-candidate
           path: ${{ runner.temp }}/verified-candidate
-          run-id: 51775116492
+          run-id: 51776132608
           github-token: ${{ github.token }}
       - name: Verify and stage exact tested files
         env:
@@ -31,7 +31,7 @@ jobs:
           source = pathlib.Path(os.environ['CANDIDATE'])
           manifest = json.loads((source/'manifest.json').read_text())
           assert manifest['format'] == 'eim-development-candidate'
-          assert manifest['commit'] == '18eebc8f7d3065ba3b0e40bacd18be5a496a0efd'
+          assert manifest['commit'] == 'ad60cac2a9787c0288bbbb2acf28b0d3847562ff'
           declared = set()
           for f in manifest['files']:
               p = pathlib.PurePosixPath(f['path'])
@@ -55,7 +55,7 @@ jobs:
           git diff --cached --stat
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update opt-in Obsidian preview to tested 18eebc8"
-          test "$(git rev-parse HEAD^)" = "53ece0f7bb6696342db70d270a344c41ff0ad9c2"
+          git commit -m "Update opt-in Obsidian preview to tested ad60cac"
+          test "$(git rev-parse HEAD^)" = "8b356df82bf61e0451fc001754c863c6321b404e"
           echo "STAGED_PREVIEW_COMMIT=$(git rev-parse HEAD)"
-          git push origin HEAD:refs/heads/preview/stage-20261225-18eebc8
+          git push origin HEAD:refs/heads/preview/stage-20261225-ad60cac
