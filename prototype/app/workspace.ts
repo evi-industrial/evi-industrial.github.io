@@ -48,7 +48,7 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  for(const id of [w.settings.productionPilot,w.settings.productionStation])if(id!==undefined&&(typeof id!=='string'||! /^[1-9]\d*$/.test(id)||!Number.isSafeInteger(Number(id))))throw Error('Invalid production selection');
  if(w.settings.piCommitted!==undefined){if(!w.settings.piCommitted||typeof w.settings.piCommitted!=='object'||Array.isArray(w.settings.piCommitted))throw Error('Invalid PI commitments');for(const [id,n] of Object.entries(w.settings.piCommitted))if(!/^[1-9]\d*$/.test(id)||!Number.isSafeInteger(Number(id))||!Number.isInteger(n)||n<0||n>6)throw Error('Invalid PI commitment');}
  const history=w.history===undefined?undefined:validateHistory(w.history);
- const allowed=['jita-buy','jita-sell','jita-split'];
+ const allowed=['jita-buy','jita-sell','jita-split','fiko-split'];
  if(w.settings.marketMode!==undefined&&!['demo','live'].includes(w.settings.marketMode))throw Error('Invalid market mode');
  if([w.settings.buyReference,w.settings.sellReference].some(x=>x!==undefined&&!allowed.includes(x)))throw Error('Invalid market reference');
  const profiles:Record<string,Profile>={};if(w.settings.industryProfiles!==undefined){if(!w.settings.industryProfiles||typeof w.settings.industryProfiles!=='object'||Array.isArray(w.settings.industryProfiles))throw Error('Invalid profiles');for(const [key,p] of Object.entries(w.settings.industryProfiles)){if(!/^\d+:[mr]:\d+$/.test(key)||(c&&!c.recipes.has(key)))throw Error('Unknown profile recipe');profiles[key]=validateProfile(p);}}

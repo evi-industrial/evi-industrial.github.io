@@ -308,7 +308,7 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await expect(page.locator('.ledger')).toContainText('Comisión orden de compra');
  await expect(page.locator('.ledger')).not.toContainText('Transporte');
  await page.getByRole('checkbox',{name:/Usar transporte manual/}).check();await expect(page.locator('.ledger')).toContainText('Transporte');
- await page.getByRole('checkbox',{name:'Usar courier',exact:true}).check();await expect(page.getByRole('checkbox',{name:/Usar transporte manual/})).not.toBeChecked();await expect(page.locator('.ledger')).not.toContainText('Transporte');await page.getByRole('checkbox',{name:'Usar courier',exact:true}).uncheck();
+ await page.locator('.courier-breakdown summary').click();const ship=page.locator('.courier-breakdown').getByRole('checkbox').first();await ship.check();await expect(page.getByRole('checkbox',{name:/Usar transporte manual/})).not.toBeChecked();await expect(page.locator('.ledger')).not.toContainText('Transporte');await ship.uncheck();
  await expect(page.locator('.ledger')).not.toContainText('Impuesto de venta');
  await expect(page.locator('.ledger'),await page.locator('.ledger').innerText()).toContainText('1,234.00 ISK');
  await expect(page.locator('.ledger').getByRole('button',{name:'1,234.00 ISK',exact:true})).toBeVisible();
@@ -519,7 +519,9 @@ test('dashboard exposes physical cargo and break-even without silently charging 
  await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(page.locator('.margin-review')).toContainText('Precio Mínimo de Venta');
  const profit=await page.locator('.dashboard-profit .big').innerText();
- await page.getByRole('checkbox',{name:'Usar courier',exact:true}).check();await expect(page.locator('.courier-metrics')).toContainText('Volumen de Carga');
- await page.getByText('Detalle de la Carga',{exact:true}).click();await expect(page.locator('.courier-breakdown tbody tr').first()).toBeVisible();
- await page.getByRole('checkbox',{name:'Usar courier',exact:true}).uncheck();await expect(page.locator('.dashboard-profit .big')).toHaveText(profit);
+ await expect(page.locator('.courier-panel .courier-metrics')).toContainText('Volumen de Carga');await page.locator('.courier-breakdown summary').click();await expect(page.locator('.courier-breakdown tbody tr').first()).toBeVisible();const checks=page.locator('.courier-breakdown').getByRole('checkbox');await checks.first().check();await checks.nth(1).check();await checks.first().uncheck();await expect(checks.nth(1)).toBeChecked();await checks.nth(1).uncheck();await expect(page.locator('.dashboard-profit .big')).toHaveText(profit);
+});
+
+test('sale choice and individual courier selection persist',async({page})=>{
+ await page.goto('/app.html');const item=page.locator('.materials-pane').getByRole('checkbox',{name:'Courier Helium Isotopes',exact:true});await item.check();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await page.locator('.courier-breakdown summary').click();const ship=page.locator('.courier-breakdown').getByRole('checkbox',{name:'Courier Helium Isotopes',exact:true});await expect(ship).toBeChecked();await ship.uncheck();const b=page.getByRole('button',{name:'Usar Break-even',exact:true});await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await page.reload();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(b).toHaveAttribute('aria-pressed','true');
 });

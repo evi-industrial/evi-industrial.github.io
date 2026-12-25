@@ -30,17 +30,24 @@ assert.equal(audit.totals?.economicCost,67599579193n);assert.equal(audit.totals?
 const ctx={rows:baseline.rows,settingsPrices:{16274:'120.00'},finance:{...financeDefaults,freight:'10000000'}};
 assert.equal(buildModel(initialDraft,initialStock,'private-contract',ctx).ledger.totals?.pending,baseline.ledger.totals?.pending);
 assert.equal(buildModel({...initialDraft,transport:'manual'},initialStock,'private-contract',ctx).ledger.totals!.pending-baseline.ledger.totals!.pending,1000000000n);
-assert.equal(buildModel({...initialDraft,transport:'courier'},initialStock,'private-contract',ctx).ledger.totals,null);
-assert.equal(readDraft({getItem:()=>JSON.stringify({...initialDraft,transport:'courier'})}).transport,'courier');
+assert.equal(buildModel({...initialDraft,courierIds:[16274]},initialStock,'private-contract',ctx).ledger.totals,null);
+assert.equal(readDraft({getItem:()=>JSON.stringify({...initialDraft,transport:'courier'})}).transport,undefined);assert.deepEqual(readDraft({getItem:()=>JSON.stringify({...initialDraft,courierIds:[16274]})}).courierIds,[16274]);
 
 const ozone={id:16273,name:'Liquid Ozone',quantity:300000,available:2792,remaining:297208};
 const courierCatalog={release:'fixture',recipes:new Map([['4315:m:4247',baseline.recipe]]),names:new Map([[16273,'Liquid Ozone']]),volumes:new Map([[16273,0.4]])};
 const courierContext={rows:[ozone],settingsPrices:{16273:'77.20'},catalog:courierCatalog,market:{mode:'live' as const,buy:'jita-buy' as const,sell:'jita-buy' as const,now:1,quotes:new Map([[16273,{id:16273,buy:7720n,sell:7720n,observedAt:0,expiresAt:2}]])}};
 const courierDraft={...initialDraft,salePrice:'16480',installation:'38474956.47',blueprintRemoved:[4315]};
 const noCourier=buildModel(courierDraft,initialStock,'private-contract',courierContext);
-const withCourier=buildModel({...courierDraft,transport:'courier'},initialStock,'private-contract',courierContext);
+const withCourier=buildModel({...courierDraft,courierIds:[16273]},initialStock,'private-contract',courierContext);
 assert.equal(withCourier.ledger.totals!.economicCost-noCourier.ledger.totals!.economicCost,8800000000n);
 assert.equal(withCourier.ledger.totals!.cashCost-noCourier.ledger.totals!.cashCost,8800000000n);
 assert.equal(withCourier.ledger.lines.filter(l=>l.key==='expense:courier').length,1);
 assert.equal(noCourier.ledger.lines.filter(l=>l.key==='expense:courier').length,0);
 assert.equal(withCourier.cargo[0].totalVolume,118883.2);
+
+const selectedBreak=buildModel({...courierDraft,salePrice:undefined,salePriceChoice:'break-even'},initialStock,'private-contract',courierContext);
+assert.equal(selectedBreak.salePrice,selectedBreak.breakEven);assert.ok(selectedBreak.ledger.totals!.economicProfit>=0n);
+const selectedMin=buildModel({...courierDraft,salePrice:undefined,salePriceChoice:'minimum-profit'},initialStock,'private-contract',courierContext);assert.ok(selectedMin.ledger.totals!.economicProfit>0n);
+const qctx={...courierContext,market:{...courierContext.market,quotes:new Map([...courierContext.market.quotes,[4247,{id:4247,buy:1600000n,sell:2000000n,observedAt:0,expiresAt:2}] as const])}};
+const fiko=buildModel({...courierDraft,salePrice:undefined,salePriceChoice:'fiko-split'},initialStock,'private-contract',qctx);assert.equal(fiko.salePrice,1700000n);
+assert.equal(buildModel({...courierDraft,courierIds:[16273],manual:{16273:'1'}},initialStock,'private-contract',courierContext).courier.cost,withCourier.courier.cost);

@@ -21,3 +21,5 @@ const partial=new JitaMarket(async(input)=>{const id=Number(new URL(String(input
 const result=await partial.partialBatch([34,35,36,34]);assert.deepEqual([...result.quotes.keys()],[34,36]);assert.deepEqual(result.missing,[35]);
 
 assert.equal(partial.refreshDelay(result.quotes,result.missing.length),60000);assert.equal(partial.refreshDelay(new Map(),3),60000);assert.equal(limited.refreshDelay(new Map(),1),60000);assert.equal(api.refreshDelay(api.cached([34]),0),61000);assert.deepEqual([...api.cached([34,99]).keys()],[34]);
+
+assert.equal(reference(q,'fiko-split',now),'5.16');assert.equal(reference({...q,sell:null},'fiko-split',now),undefined);

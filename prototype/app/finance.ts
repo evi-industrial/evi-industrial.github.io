@@ -74,3 +74,11 @@ export function breakEvenPrice(units:number,cost:bigint,channel:SaleChannel,f:Fi
  if(units===1&&channel==='market-order'&&f.salesTaxBps&&f.salesBrokerBps){const window=ceilDiv(20000n,BigInt(10000-combined))+2n;for(let p=hi>window?hi-window:0n;p<hi;p++)if(net(p)>=cost)return p;}
  return hi;
 }
+
+export function materialCouriers(rows:readonly Requirement[],volumes:ReadonlyMap<number,number>,sellPrices:ReadonlyMap<number,bigint>,selected:readonly number[]){
+ const ids=new Set(selected),items=rows.filter(r=>r.remaining!==0).map(r=>({id:r.id,name:r.name,quantity:r.remaining,selected:ids.has(r.id),...estimateCourier([r],volumes,sellPrices)}));
+ const chosen=items.filter(r=>r.selected),other=items.filter(r=>!r.selected);
+ const sumNumber=(a:typeof items,k:'volume'|'contracts')=>a.some(r=>r[k]===null)?null:a.reduce((n,r)=>n+r[k]!,0);
+ const sumMoney=(a:typeof items,k:'collateral'|'cost')=>a.some(r=>r[k]===null)?null:a.reduce((n,r)=>n+r[k]!,0n);
+ return {items,volume:sumNumber(chosen,'volume'),contracts:sumNumber(chosen,'contracts'),collateral:sumMoney(chosen,'collateral'),cost:sumMoney(chosen,'cost'),otherVolume:sumNumber(other,'volume'),selectedCount:chosen.length};
+}

@@ -1,5 +1,5 @@
 import {parseISK,exactISK} from './interactions.ts';
-export type Reference='jita-buy'|'jita-sell'|'jita-split';
+export type Reference='jita-buy'|'jita-sell'|'jita-split'|'fiko-split';
 export type MarketQuote={id:number;buy:bigint|null;sell:bigint|null;observedAt:number;expiresAt:number};
 export const JITA=60003760,FORGE=10000002;
 const validId=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
@@ -20,7 +20,7 @@ export function quoteOrders(id:number,orders:readonly unknown[],observedAt:numbe
 }
 export function reference(q:MarketQuote|undefined,side:Reference,now:number):string|undefined{
  if(!q||q.expiresAt<=now)return undefined;
- const value=side==='jita-buy'?q.buy:side==='jita-sell'?q.sell:q.buy===null||q.sell===null?null:(q.buy+q.sell+1n)/2n;
+ const value=side==='jita-buy'?q.buy:side==='jita-sell'?q.sell:q.buy===null||q.sell===null?null:side==='fiko-split'?(3n*q.buy+q.sell+2n)/4n:(q.buy+q.sell+1n)/2n;
  return value===null?undefined:exactISK(value);
 }
 export class JitaMarket{

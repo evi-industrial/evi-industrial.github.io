@@ -30,3 +30,10 @@ assert.equal(estimateCourier(ozone,new Map([[16273,0.4]]),new Map([[16273,7720n]
 assert.equal(estimateCourier(ozone,new Map(),new Map([[16273,7720n]])).cost,null);
 assert.equal(breakEvenPrice(40000,67599579193n,'private-contract',financeDefaults),1690015n);
 for(const channel of ['private-contract','direct','market-order','instant-market'] as const){const p=breakEvenPrice(40000,67599579193n,channel,financeDefaults)!;const net=(v:bigint)=>saleLedger(40000n*v,channel,financeDefaults.salesTaxBps,financeDefaults.salesBrokerBps,1000000n).net;assert.ok(net(p)>=67599579193n);assert.ok(net(p-1n)<67599579193n);}
+
+import {materialCouriers} from './finance.ts';
+const two=[{id:34,name:'Tritanium',quantity:3,available:1,remaining:2},{id:35,name:'Pyerite',quantity:5,available:1,remaining:4}];
+const vv=new Map([[34,0.4],[35,0.4]]),pp=new Map([[34,101n],[35,101n]]);
+assert.equal(materialCouriers(two,vv,pp,[]).cost,0n);const one=materialCouriers(two,vv,pp,[34]);assert.equal(one.cost,1100000000n);assert.equal(one.volume,1);assert.equal(one.otherVolume,2);assert.equal(one.collateral,300n);
+const both=materialCouriers(two,vv,pp,[34,35]);assert.equal(both.cost,2200000000n);assert.equal(both.volume,3);assert.equal(both.otherVolume,0);
+assert.equal(materialCouriers(two,vv,new Map([[34,101n]]),[34]).cost,1100000000n);assert.equal(materialCouriers(two,vv,new Map([[34,101n]]),[34,35]).cost,null);
