@@ -15,6 +15,14 @@ test('capture desktop and mobile review evidence',async({page})=>{
    const icons=await page.evaluate(()=>({loadedIcons:[...document.images].filter(i=>i.complete&&i.naturalWidth>0).length,totalIcons:document.images.length}));
    stats.push({page:key,width,...icons});
    const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.table-wrap');}).slice(0,10).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right}))}));expect(geometry.width,JSON.stringify({key,viewportWidth:width,...geometry})).toBeLessThanOrEqual(width+1);
+   if(key==='design'){
+    const tables=await page.locator('.material-block').evaluateAll(blocks=>blocks.map(block=>{
+     const r=block.getBoundingClientRect();const table=block.querySelector('table')!;const tr=table.querySelector('tbody tr')!;const cells=[...tr.querySelectorAll('td')].map(td=>{const c=td.getBoundingClientRect();return {left:c.left,right:c.right,width:c.width,text:td.textContent};});
+     return {left:r.left,right:r.right,clientWidth:block.clientWidth,scrollWidth:block.scrollWidth,cells};
+    }));
+    expect(tables.length).toBeGreaterThan(0);
+    for(const g of tables){expect(g.cells).toHaveLength(4);expect(g.cells.every(c=>c.width>0&&c.text?.trim())).toBeTruthy();if(width===1440){expect(g.scrollWidth,JSON.stringify(g)).toBeLessThanOrEqual(g.clientWidth+2);expect(g.cells[3].right,JSON.stringify(g)).toBeLessThanOrEqual(g.right+1);}}
+   }
    await page.screenshot({path:dir+'/'+key+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});
    if(key==='settings'){for(const [tab,file] of [['Inventario','stock'],['Finanzas','finance'],['Producción','production'],['PI / Hielo','pi-settings'],['Respaldo','backup']]){await page.locator('.settings-nav').getByRole('button',{name:tab,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth),file).toBeLessThanOrEqual(width+1);await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();}
    if(key==='design'){await expect(page.locator('.production img[data-item-icon="4247"]')).toBeVisible();await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveCount(0);for(const [tab,file] of [['Blueprints y Fórmulas','blueprints'],['PI / Hielo','acquisition']]){await page.getByRole('button',{name:tab,exact:true}).click();await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.getByRole('button',{name:'Materiales',exact:true}).click();}
