@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {componentPlan,componentLedgerRows,validateComponents,componentInputs} from './component-plan.ts';
+import {componentPlan,componentLedgerRows,validateComponents,componentInputs,connectedComponents,availableComponents} from './component-plan.ts';
 import {readCatalog} from '../catalog.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
 import type {Draft} from './model.ts';
@@ -17,3 +17,8 @@ assert.deepEqual(componentInputs(c,root,d.components!),[1,2,3,4]);
 assert.equal(componentPlan(c,root,d,{},inv,'B').copy,null);
 assert.throws(()=>validateComponents(c,root,['12:m:2','12:m:2']));
 console.log('PASS selected component variants and nonduplicated inventory accounting');
+
+const chain=readCatalog({1:{bp:11,a:'m',out:1,t:10,m:[[2,4]]},2:{bp:12,a:'m',out:2,t:10,m:[[3,2]]},3:{bp:13,a:'r',out:1,t:10,m:[[4,3]]}},{1:['Root'],2:['Component'],3:['Reaction'],4:['Raw'],11:['Root BP'],12:['Component BP'],13:['Reaction Formula']},'chain');
+const chainCatalog:CurrentCatalog={release:'chain',names:chain.names,recipes:new Map([...chain.recipes.values()].map(r=>[r.blueprintId+':'+(r.activity==='reaction'?'r':'m')+':'+r.id,r]))};
+const chainRoot=chain.recipes.get(1)!,chainKeys=['12:m:2','13:r:3'];assert.deepEqual(validateComponents(chainCatalog,chainRoot,chainKeys),chainKeys);assert.throws(()=>validateComponents(chainCatalog,chainRoot,['13:r:3']));assert.deepEqual(connectedComponents(chainCatalog,chainRoot,['13:r:3']),[]);assert.ok(availableComponents(chainCatalog,chainRoot,['12:m:2']).some(([k])=>k==='13:r:3'));
+const chainPlan=componentPlan(chainCatalog,chainRoot,{...d,components:chainKeys},{},{status:'confirmed',stationId:'A',quantities:{2:2,3:1,4:2}},'A');assert.deepEqual(chainPlan.jobs.map(j=>[j.productId,j.runs]),[[3,5],[2,3],[1,2]]);assert.equal(chainPlan.purchases.find(r=>r.id===4)?.remaining,13);assert.equal(chainPlan.owned.find(r=>r.id===3)?.quantity,1);

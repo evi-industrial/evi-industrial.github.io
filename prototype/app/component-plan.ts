@@ -5,17 +5,22 @@ import type {IndustrialRecipe,Catalog} from '../catalog.ts';
 import type {Inventory,Requirement} from '../engine.ts';
 import type {Draft} from './model.ts';
 import type {Profile} from './industry-profile.ts';
-export function availableComponents(c:CurrentCatalog,root:IndustrialRecipe){
- const ids=new Set(root.materials.map(m=>m.id));
+// Only follow recipes the user has explicitly selected; never auto-expand an arbitrary variant.
+export function connectedComponents(c:CurrentCatalog,root:IndustrialRecipe,keys:readonly string[]){
+ const selected=new Map<number,{key:string;recipe:IndustrialRecipe}>();
+ for(const key of keys){const r=c.recipes.get(key);if(!r||r.id===root.id||selected.has(r.id))throw Error('Duplicate or unavailable component');selected.set(r.id,{key,recipe:r});}
+ const reachable=new Set<string>(),visiting=new Set<number>(),visited=new Set<number>();
+ const visit=(r:IndustrialRecipe)=>{if(visiting.has(r.id))throw Error('Cyclic component selection');if(visited.has(r.id))return;visiting.add(r.id);for(const m of r.materials){const next=selected.get(m.id);if(next){reachable.add(next.key);visit(next.recipe);}}visiting.delete(r.id);visited.add(r.id);};
+ visit(root);return keys.filter(k=>reachable.has(k));
+}
+export function availableComponents(c:CurrentCatalog,root:IndustrialRecipe,keys:readonly string[]=[]){
+ const connected=connectedComponents(c,root,keys),ids=new Set([root,...connected.map(k=>c.recipes.get(k)!)].flatMap(r=>r.materials.map(m=>m.id)));
  return [...c.recipes].filter(([,r])=>ids.has(r.id)&&r.id!==root.id).sort(([,a],[,b])=>a.name.localeCompare(b.name)||a.blueprintId-b.blueprintId);
 }
 export function validateComponents(c:CurrentCatalog,root:IndustrialRecipe,keys:unknown):string[]{
- if(!Array.isArray(keys)||keys.length>root.materials.length)throw Error('Invalid component selection');
- const allowed=new Map(availableComponents(c,root)),seen=new Set<number>(),recipes=new Map<number,IndustrialRecipe>([[root.id,root]]);
- for(const key of keys){if(typeof key!=='string')throw Error('Invalid component key');const r=allowed.get(key);if(!r||seen.has(r.id))throw Error('Duplicate or unavailable component');seen.add(r.id);recipes.set(r.id,r);}
- const visiting=new Set<number>(),visited=new Set<number>();
- function visit(id:number){if(visiting.has(id))throw Error('Cyclic component selection');if(visited.has(id))return;visiting.add(id);for(const m of recipes.get(id)?.materials??[])if(recipes.has(m.id))visit(m.id);visiting.delete(id);visited.add(id);}
- visit(root.id);return [...keys];
+ if(!Array.isArray(keys)||keys.length>1000||keys.some(k=>typeof k!=='string'))throw Error('Invalid component selection');
+ const connected=connectedComponents(c,root,keys);if(connected.length!==keys.length)throw Error('Unreachable component');
+ return connected;
 }
 export function componentInputs(c:CurrentCatalog,root:IndustrialRecipe,keys:readonly string[]){
  return [...new Set([root.id,...root.materials.map(m=>m.id),...keys.flatMap(k=>c.recipes.get(k)?.materials.map(m=>m.id)??[])])];

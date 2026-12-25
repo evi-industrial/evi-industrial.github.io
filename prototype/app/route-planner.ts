@@ -2,6 +2,7 @@ import type {CurrentCatalog,InventionRoute} from '../current-catalog.ts';
 import type {IndustrialRecipe} from '../catalog.ts';
 import type {Requirement} from '../engine.ts';
 import type {ProductionPlan} from '../production.ts';
+import {validateComponents} from './component-plan.ts';
 export function reactionIndex(c:CurrentCatalog){const index=new Map<number,IndustrialRecipe[]>();for(const r of c.recipes.values())if(r.activity==='reaction'){const list=index.get(r.id)??[];list.push(r);index.set(r.id,list);}return index;}
 export type ReactionIndex=ReturnType<typeof reactionIndex>;
 export function reactionTier(index:ReactionIndex,id:number){const options=index.get(id);return options?.some(r=>r.materials.some(m=>index.has(m.id)))?'advanced':'basic';}
@@ -18,3 +19,11 @@ export function reactionForecast(rows:readonly Requirement[],index:ReactionIndex
 export function inventionTargets(c:CurrentCatalog,root:IndustrialRecipe,runs:number,graph?:ProductionPlan){const demand=new Map<number,number>();if(graph?.status==='confirmed'){for(const j of graph.jobs)if(c.inventions?.has(j.blueprintId))demand.set(j.blueprintId,safe((demand.get(j.blueprintId)??0)+j.runs));}else if(c.inventions?.has(root.blueprintId))demand.set(root.blueprintId,runs);return [...demand].map(([id,runs])=>({id,runs,routes:c.inventions!.get(id)!}));}
 export function inventionForecast(r:InventionRoute,runs:number,runsPerCopy:number,chance=r.chance){if(!Number.isSafeInteger(runsPerCopy)||runsPerCopy<1||!Number.isFinite(chance)||chance<=0||chance>1)throw Error('Invalid invention assumptions');const successful=Math.ceil(runs/(runsPerCopy*r.copies)),attempts=safe(Math.ceil(successful/chance));return {successful,attempts,materials:r.materials.map(m=>({id:m.id,quantity:safe(m.quantity*attempts)}))};}
 export function copyQuantities(c:CurrentCatalog,quantities:ReadonlyMap<number,number>){return [...quantities].filter(([,q])=>q>0).map(([id,q])=>(c.names.get(id)??String(id))+' '+q).join('\n');}
+
+export function reactionSelection(c:CurrentCatalog,root:IndustrialRecipe,existing:readonly string[],forecast:ReturnType<typeof reactionForecast>){
+ if(!forecast?.jobs.length)return null;
+ const selected=new Set(existing),products=new Set(existing.map(k=>c.recipes.get(k)?.id));
+ for(const job of forecast.jobs){if(products.has(job.id))continue;const match=[...c.recipes].find(([,r])=>r.id===job.id&&r.blueprintId===job.blueprintId&&r.activity==='reaction');if(!match)return null;selected.add(match[0]);products.add(job.id);}
+ if(selected.size===existing.length)return null;
+ try{return validateComponents(c,root,[...selected]);}catch{return null;}
+}
