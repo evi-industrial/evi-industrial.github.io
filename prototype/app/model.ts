@@ -1,3 +1,5 @@
+import {financeDefaults,procurementExpenses} from './finance.ts';
+import type {FinanceSettings} from './finance.ts';
 import {validatePurchases,reconcilePurchases} from './purchases.ts';
 import type {Purchase} from './purchases.ts';
 import {componentInputs,validateComponents} from './component-plan.ts';
@@ -44,7 +46,7 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   const manual:Overrides={};for(const id of allowed)if(Object.hasOwn(d.manual,id)){parseISK(d.manual[id]);manual[id]=d.manual[id];}
   return {runs:d.runs,me:d.me,te:d.te,manual,...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(blueprint===undefined?{}:{blueprint}),...(components===undefined?{}:{components}),...(d.componentBlueprintCost===undefined?{}:{componentBlueprintCost:d.componentBlueprintCost}),...(purchases===undefined?{}:{purchases})};
 }
-export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;componentPlan?:ProductionPlan;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number}}){
+export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;componentPlan?:ProductionPlan;finance?:FinanceSettings;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number}}){
   if(!Number.isInteger(d.te)||d.te<0||d.te>20)throw RangeError('Invalid TE');
   const recipe=recipeFor(d,context?.catalog);const fixture=recipe.id===4247&&recipe.blueprintId===4315&&context?.market?.mode!=='live';
   const market=context?.market;
@@ -55,7 +57,8 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const units=d.runs*recipe.output;
   const saleQuote=market?.mode==='live'?reference(market.quotes.get(recipe.id),market.sell,market.now):undefined;
   const salePrice=d.salePrice!==undefined?parseISK(d.salePrice):fixture?100000n:saleQuote!==undefined?parseISK(saleQuote):null;
-  const sale=salePrice===null?null:saleLedger(BigInt(units)*salePrice,channel,337,150,1000000n);
+  const finance=context?.finance??financeDefaults;
+  const sale=salePrice===null?null:saleLedger(BigInt(units)*salePrice,channel,finance.salesTaxBps,finance.salesBrokerBps,parseISK(finance.privateContractFee));
   const hasComponents=Boolean(d.components?.length);
   const calculatedInstallation=hasComponents?null:estimatedInstallation(recipe,d.runs,context?.profile,context?.industryData??null,market?.now??Date.now(),d.blueprint?.copyRuns);
   const installation=d.installation!==undefined?parseISK(d.installation):calculatedInstallation?.total??(fixture&&!context?.profile&&!hasComponents?500000n:null);
@@ -66,8 +69,9 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   if(componentCost!==null&&componentCost>0n)expenses.push({id:'component-blueprints',label:'Component blueprints',amount:componentCost,paid:false});
   const graph=context?.componentPlan;
   const purchases=reconcilePurchases(rows,d.purchases??[],inventory.stationId);
-  expenses.push(...purchases.expenses);
-  const ledger=accountProject(rows,purchases.lots,prices,expenses,installation===null||(blueprint!==null&&blueprint.expense===null)||componentCost===null||!purchases.complete||(hasComponents&&graph?.status!=='confirmed')?null:sale?.net??null);
+  const procurement=procurementExpenses(rows,prices,finance);
+  expenses.push(...purchases.expenses,...procurement.expenses);
+  const ledger=accountProject(rows,purchases.lots,prices,expenses,installation===null||(blueprint!==null&&blueprint.expense===null)||componentCost===null||!purchases.complete||!procurement.complete||(hasComponents&&graph?.status!=='confirmed')?null:sale?.net??null);
   // Base blueprint duration from the pinned legacy recipe: 900 seconds per run.
   // TE only; excludes skills, facility bonuses and queue delays.
   const jobPlan=context?.profile||d.blueprint?.kind==='bpc'?plannedJobs(recipe,d.runs,d.me,d.te,context?.profile,d.blueprint?.copyRuns):null;
