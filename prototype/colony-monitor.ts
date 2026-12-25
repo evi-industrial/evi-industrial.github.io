@@ -57,3 +57,22 @@ export function observedExtractorPresence(pins:readonly Pin[],names:ReadonlyMap<
  if(pins.some(p=>p.extractor||facilityKind(names.get(p.typeId))==='extractor'))return 'present';
  return pins.every(p=>facilityKind(names.get(p.typeId))!=='unknown')?'none':'unknown';
 }
+
+/** Planning projection, not measured production. Based on CCP's documented extractor
+ * curve (dogma 1683/1687 reference values). ESI cycle_time is seconds.
+ * Integer truncation follows the C# example; the other documented implementation
+ * differs at exact integer boundaries. Missing or malformed programs remain unknown.
+ * https://developers.eveonline.com/docs/guides/pi/
+ */
+export function extractionForecast(pin:Pin,now:number){
+ const e=pin.extractor;
+ if(!e||e.product===null||e.quantity===null||!Number.isSafeInteger(e.quantity)||e.quantity<0||e.cycle===null||e.cycle<900||e.cycle%900!==0||pin.install===null||pin.expiry===null||!Number.isFinite(now))return null;
+ const duration=(pin.expiry-pin.install)/1000,count=duration/e.cycle;
+ if(!Number.isInteger(count)||count<1||count>1344||duration>14*86400)return null;
+ const width=e.cycle/900,phase=e.quantity**0.7,values:number[]=[];
+ for(let i=0;i<count;i++){const t=(i+0.5)*width,decay=e.quantity/(1+0.012*t),noise=Math.max(0,(Math.cos(phase+t/12)+Math.cos(phase/2+t/5)+Math.cos(t/2))/3);const output=Math.floor(width*decay*(1+0.8*noise));if(!Number.isSafeInteger(output)||output<0)return null;values.push(output);}
+ const total=values.reduce((a,b)=>a+b,0);if(!Number.isSafeInteger(total))return null;
+ const elapsed=Math.max(0,Math.min(count,Math.floor((now-pin.install)/(e.cycle*1000))));
+ const active=now>=pin.install&&now<pin.expiry;
+ return {values,total,averageHourly:Math.floor(total*3600/duration),completedCycles:elapsed,currentCycle:active?elapsed+1:null,currentOutput:active?values[elapsed]:null,remainingOutput:values.slice(elapsed).reduce((a,b)=>a+b,0),cycleFraction:active?((now-pin.install)%(e.cycle*1000))/(e.cycle*1000):null};
+}

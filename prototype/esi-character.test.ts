@@ -37,3 +37,14 @@ assert.equal(colonyResources([...facilities,{...facilities[0],typeId:999999}],5,
 assert.equal(observedExtractorPresence(facilities.filter(p=>p.typeId!==2254),facilityNames),'none');
 assert.equal(observedExtractorPresence([{...facilities[0],typeId:999999}],facilityNames),'unknown');
 assert.equal(observedExtractorPresence([{...facilities[3],extractor:null}],facilityNames),'present');
+
+import {extractionForecast} from './colony-monitor.ts';
+const dayStart=Date.parse('2026-12-25T00:00:00Z');
+const forecastPin={...pins[0],install:dayStart,expiry:dayStart+86400000,extractor:{product:34,heads:10,cycle:900,quantity:6965}};
+const projection=extractionForecast(forecastPin,dayStart+450000)!;
+assert.equal(projection.values.length,96);assert.equal(projection.completedCycles,0);assert.equal(projection.cycleFraction,0.5);assert.equal(projection.currentOutput,projection.values[0]);assert.equal(projection.total,projection.values.reduce((a,b)=>a+b,0));assert.equal(projection.averageHourly,Math.floor(projection.total/24));assert.ok(projection.values.every(v=>Number.isSafeInteger(v)&&v>=0));
+const endProjection=extractionForecast(forecastPin,dayStart+86400000)!;assert.equal(endProjection.remainingOutput,0);assert.equal(endProjection.currentOutput,null);assert.equal(endProjection.completedCycles,96);
+assert.equal(extractionForecast({...forecastPin,install:null},now),null);
+assert.equal(extractionForecast({...forecastPin,expiry:dayStart+1000},now),null);
+assert.equal(extractionForecast({...forecastPin,extractor:{...forecastPin.extractor,cycle:15}},now),null);
+assert.equal(extractionForecast({...forecastPin,extractor:{...forecastPin.extractor,quantity:null}},now),null);
