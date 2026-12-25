@@ -152,3 +152,14 @@ test('Settings industrial profile changes shared material quantities, job time a
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
 });
+
+test('BPC acquisition and job split update the shared draft',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('450');
+ const bp=page.locator('.blueprint-plan');await bp.getByLabel('Tipo',{exact:true}).selectOption('bpc');
+ await expect(bp.getByRole('button',{name:'3',exact:true})).toBeVisible();
+ await bp.getByRole('button',{name:'—',exact:true}).dblclick();await bp.getByRole('textbox',{name:'Precio manual'}).fill('1000');await bp.getByRole('textbox',{name:'Precio manual'}).press('Enter');
+ await expect(bp.getByRole('button',{name:'3000.00',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.getByRole('button',{name:'3000.00 ISK',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.reload();await expect(bp.getByLabel('Tipo',{exact:true})).toHaveValue('bpc');
+});
