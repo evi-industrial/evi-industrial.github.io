@@ -16,3 +16,5 @@ assert.ok(c.inventions&&c.inventions.size>100,'pinned catalog contains invention
 assert.ok(c.groups&&[...c.groups.values()].includes('Moon Materials'),'pinned groups classify lunar materials');
 
 assert.ok(c.volumes&&c.volumes.size>0);assert.ok([...c.names.values()].some(n=>n==='Barren Command Center'));assert.ok(c.acquisition&&[...c.acquisition.pi.values()].some(r=>r.inputs.every(m=>c.volumes?.has(m.id))));
+
+assert.equal(c.capacities?.get(2524),500);assert.equal(c.capacities?.get(2544),10000);assert.equal(c.capacities?.get(2541),12000);assert.equal(c.names.get(2482),'Temperate High-Tech Production Plant');

@@ -9,7 +9,7 @@ import {PIMonitor,planetNames} from './PIMonitor.tsx';
 import {useCharacterOverview} from './useCharacterOverview.ts';
 import {locationScope,shipScope,walletScope,implantScope} from '../esi-character.ts';
 type T=(es:string,en:string)=>string;
-export function AccountPanel({esi,selection,productionPilot,productionStation,piCommitted,update,choosePilot,save,guest,copy,t,names,recipes,volumes,visible}:{esi:ReturnType<typeof useEsi>;selection?:EsiSelection;productionPilot?:string;productionStation?:string;piCommitted:Record<string,number>;update:(s:Partial<DemoSettings>)=>void;choosePilot:(id:string)=>void;save:(s:EsiSelection)=>void;guest:()=>void;copy:(s:string)=>void;t:T;names:ReadonlyMap<number,string>;recipes?:ReadonlyMap<number,PIRecipe>;volumes?:ReadonlyMap<number,number>;visible:boolean}){
+export function AccountPanel({esi,selection,productionPilot,productionStation,piCommitted,update,choosePilot,save,guest,copy,t,names,recipes,volumes,capacities,visible}:{esi:ReturnType<typeof useEsi>;selection?:EsiSelection;productionPilot?:string;productionStation?:string;piCommitted:Record<string,number>;update:(s:Partial<DemoSettings>)=>void;choosePilot:(id:string)=>void;save:(s:EsiSelection)=>void;guest:()=>void;copy:(s:string)=>void;t:T;names:ReadonlyMap<number,string>;recipes?:ReadonlyMap<number,PIRecipe>;volumes?:ReadonlyMap<number,number>;capacities?:ReadonlyMap<number,number>;visible:boolean}){
  const [removing,setRemoving]=useState<string|null>(null),[monitor,setMonitor]=useState(false);
  const overview=useCharacterOverview(esi.characters,visible&&!monitor&&esi.enabled&&esi.accountStatus==='ready');
  const missing=(c:{scopes:string[]},scope:string,failed:boolean)=>!c.scopes.includes(scope)?t('Sin permiso','Not authorized'):failed?t('No disponible','Unavailable'):t('Pendiente','Pending');
@@ -17,7 +17,7 @@ export function AccountPanel({esi,selection,productionPilot,productionStation,pi
  const stationOptions=(chosen?:string|null)=>{const known=esi.stations.filter(s=>s.name).sort((a,b)=>a.name!.localeCompare(b.name!));return <>{chosen&&!known.some(s=>s.id===chosen)&&<option value={chosen} disabled>{t('Nombre de estación pendiente','Station name pending')}</option>}{known.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</>;};
  const unresolved=esi.stations.filter(s=>!s.name).length;
  const stationName=(id?:string|null)=>esi.stations.find(s=>s.id===id)?.name??undefined;
- if(monitor&&visible)return <PIMonitor esi={esi} names={names} recipes={recipes} volumes={volumes} copy={copy} t={t} back={()=>setMonitor(false)}/>;
+ if(monitor&&visible)return <PIMonitor esi={esi} names={names} recipes={recipes} volumes={volumes} capacities={capacities} copy={copy} t={t} back={()=>setMonitor(false)}/>;
  return <section className="account-panel"><div className="heading"><h2>{t('Personajes','Characters')}</h2><button disabled={!esi.enabled||esi.accountStatus==='loading'||esi.loginPending} onClick={()=>void esi.login()}>{esi.loginPending?t('Conectando…','Connecting…'):esi.characters.length?t('Añadir Personaje','Add Character'):t('Entrar con EVE','Sign in with EVE')}</button></div>
  {esi.accountStatus==='error'||esi.error?<p role="alert">{t('No se pudo recuperar o autorizar la sesión. No se modificaron las sesiones anteriores.','Session could not be restored or authorized. Previous sessions were not modified.')}</p>:null}
  <div className="character-workspace"><div className="character-grid">

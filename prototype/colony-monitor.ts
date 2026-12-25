@@ -22,3 +22,38 @@ export function monitorSummary(rows:{capacity:number|null;colonies:number|null}[
  const pending=observations.filter(r=>!r||r.expiresAt<=now||r.pins.some(p=>p.extractor&&p.expiry===null)).length;
  return {capacity,used,available:capacity!==null&&used!==null&&rows.every(r=>r.colonies!<=r.capacity!)?capacity-used:null,expired,pending};
 }
+
+/** Only canonical, known facility names are classified; absence of details alone does not imply idle. */
+export type FacilityKind='command'|'extractor'|'basic'|'advanced'|'high-tech'|'storage'|'launchpad'|'unknown';
+export function facilityKind(name:string|undefined):FacilityKind{
+ if(!name)return 'unknown';
+ if(name.endsWith(' Command Center'))return 'command';
+ if(name.endsWith(' Extractor Control Unit'))return 'extractor';
+ if(name.endsWith(' Basic Industry Facility'))return 'basic';
+ if(name.endsWith(' Advanced Industry Facility'))return 'advanced';
+ if(name.endsWith(' High-Tech Production Plant')||name.endsWith(' High-Tech Industry Facility'))return 'high-tech';
+ if(name.endsWith(' Storage Facility'))return 'storage';
+ if(name.endsWith(' Launchpad'))return 'launchpad';
+ return 'unknown';
+}
+export function storageSnapshot(pin:Pin,names:ReadonlyMap<number,string>,capacities:ReadonlyMap<number,number>,volumes:ReadonlyMap<number,number>){
+ const kind=facilityKind(names.get(pin.typeId));
+ if(!['command','storage','launchpad'].includes(kind))return null;
+ const capacity=capacities.get(pin.typeId)??null,used=contentsVolume(pin.contents,volumes);
+ return {capacity,used,free:capacity!==null&&used!==null&&used<=capacity?Math.round((capacity-used)*1000)/1000:null,fraction:capacity!==null&&capacity>0&&used!==null&&used<=capacity?used/capacity:null};
+}
+// EVE University Planetary Buildings, Command Center and Structure Properties tables.
+// Static budgets by upgrade level; installed pin/head subtotal deliberately excludes every planetary link.
+const centerBudget=[[1675,6000],[7057,9000],[12136,12000],[17215,15000],[21315,17000],[25415,19000]] as const;
+const load={command:[0,0],extractor:[400,2600],basic:[200,800],advanced:[500,700],'high-tech':[1100,400],storage:[500,700],launchpad:[3600,700]} as const;
+export function colonyResources(pins:readonly Pin[],level:number,names:ReadonlyMap<number,string>){
+ const hasCenter=pins.filter(p=>facilityKind(names.get(p.typeId))==='command').length===1;
+ const budget=hasCenter&&Number.isInteger(level)&&level>=0&&level<centerBudget.length?centerBudget[level]:null;
+ let cpu=0,power=0,complete=true;
+ for(const p of pins){const kind=facilityKind(names.get(p.typeId));if(kind==='unknown'){complete=false;continue;}const [c,w]=load[kind];cpu+=c;power+=w;if(kind==='extractor'){const h=p.extractor?.heads;if(h===null||h===undefined||h<0||h>10){complete=false;continue;}cpu+=110*h;power+=550*h;}}
+ return {cpuBudget:budget?.[0]??null,powerBudget:budget?.[1]??null,cpuSubtotal:complete?cpu:null,powerSubtotal:complete?power:null};
+}
+export function observedExtractorPresence(pins:readonly Pin[],names:ReadonlyMap<number,string>):'present'|'none'|'unknown'{
+ if(pins.some(p=>p.extractor||facilityKind(names.get(p.typeId))==='extractor'))return 'present';
+ return pins.every(p=>facilityKind(names.get(p.typeId))!=='unknown')?'none':'unknown';
+}

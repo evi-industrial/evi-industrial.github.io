@@ -25,3 +25,15 @@ assert.deepEqual(monitorSummary([{capacity:5,colonies:1}],[{name:null,pins,obser
 assert.deepEqual(monitorSummary([{capacity:5,colonies:1},{capacity:6,colonies:null}],[{name:null,pins,observedAt:now,expiresAt:now}],now),{capacity:11,used:null,available:null,expired:0,pending:1});
 
 let cachedCalls=0;const cachedCharacter=new CharacterData(async()=> 'token',async()=>{cachedCalls++;return Response.json({skills},{headers:{expires:new Date(Date.now()+120000).toUTCString()}});});await cachedCharacter.skills('123');await cachedCharacter.skills('123');assert.equal(cachedCalls,1);await cachedCharacter.skills('456');assert.equal(cachedCalls,2);cachedCharacter.clearCache();await cachedCharacter.skills('123');assert.equal(cachedCalls,3);
+
+import {facilityKind,storageSnapshot,colonyResources,observedExtractorPresence} from './colony-monitor.ts';
+const facilityNames=new Map([[2524,'Barren Command Center'],[2544,'Barren Launchpad'],[2541,'Barren Storage Facility'],[2254,'Barren Extractor Control Unit'],[2482,'Temperate High-Tech Production Plant']]);
+const facilities=readColonyLayout({pins:[{pin_id:1,type_id:2524,contents:[]},{pin_id:2,type_id:2544,contents:[{type_id:34,amount:500}]},{pin_id:3,type_id:2541,contents:[]},{pin_id:4,type_id:2254,extractor_details:{heads:Array(10).fill({})}},{pin_id:5,type_id:2482}]});
+assert.equal(facilityKind(facilityNames.get(2482)),'high-tech');
+assert.deepEqual(storageSnapshot(facilities[1],facilityNames,new Map([[2544,10000]]),new Map([[34,0.01]])),{capacity:10000,used:5,free:9995,fraction:0.0005});
+assert.equal(storageSnapshot(facilities[1],facilityNames,new Map([[2544,10000]]),new Map())?.free,null);
+assert.deepEqual(colonyResources(facilities,5,facilityNames),{cpuBudget:25415,powerBudget:19000,cpuSubtotal:6700,powerSubtotal:9900});
+assert.equal(colonyResources([...facilities,{...facilities[0],typeId:999999}],5,facilityNames).cpuSubtotal,null);
+assert.equal(observedExtractorPresence(facilities.filter(p=>p.typeId!==2254),facilityNames),'none');
+assert.equal(observedExtractorPresence([{...facilities[0],typeId:999999}],facilityNames),'unknown');
+assert.equal(observedExtractorPresence([{...facilities[3],extractor:null}],facilityNames),'present');

@@ -20,11 +20,11 @@ export function activeSkills(raw:unknown):SkillSummary{
  return {industry:map.get(3380)??0,advancedIndustry:map.get(3388)??0,reactions:map.get(45746)??0,interplanetaryConsolidation:map.get(2495)??0};
 }
 export class CharacterData{
- private readonly access:ScopedAccess;private readonly fetcher:typeof fetch;private blockedUntil=0;private readonly publicNames=new Map<string,{name:string;expiresAt:number}>();private readonly responses=new Map<string,{response:Response;expiresAt:number}>();private generation=0;
+ private readonly access:ScopedAccess;private readonly fetcher:typeof fetch;private blockedUntil=0;private readonly publicNames=new Map<string,{name:string;expiresAt:number}>();private readonly responses=new Map<string,{response:Response;expiresAt:number;observedAt:number}>();private readonly observations=new WeakMap<Response,{expiresAt:number;observedAt:number}>();private generation=0;
  clearCache(){this.generation++;this.responses.clear();this.publicNames.clear();}
  constructor(access:ScopedAccess,fetcher:typeof fetch=guardedEsiFetch){this.access=access;this.fetcher=fetcher;}
  private async request(path:string,signal?:AbortSignal,auth?:{id:string;scope:string}){
-  if(signal?.aborted)throw Error('Cancelled');const key=(auth?auth.id+':'+auth.scope:'public')+':'+path,cached=this.responses.get(key),generation=this.generation;if(cached&&cached.expiresAt>Date.now())return cached.response.clone();
+  if(signal?.aborted)throw Error('Cancelled');const key=(auth?auth.id+':'+auth.scope:'public')+':'+path,cached=this.responses.get(key),generation=this.generation;if(cached&&cached.expiresAt>Date.now()){const clone=cached.response.clone();this.observations.set(clone,cached);return clone;}
   const url=new URL(path,'https://esi.evetech.net');url.searchParams.set('compatibility_date','2026-12-23');url.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');
   for(const force of [false,true]){
    if(signal?.aborted||Date.now()<this.blockedUntil)throw Error('Character data paused');
@@ -35,7 +35,7 @@ export class CharacterData{
    const r=await this.fetcher(url,{headers,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,timeout]):timeout});
    if(r.status===401&&auth&&!force)continue;
    if(r.status===420||r.status===429){const raw=r.headers.get('retry-after')??r.headers.get('x-esi-error-limit-reset'),seconds=raw===null?NaN:Number(raw);this.blockedUntil=Date.now()+(Number.isFinite(seconds)?Math.max(1,seconds):60)*1000;throw Error('Character data rate limited');}
-   if(!r.ok)throw Error('Character data unavailable');const expiry=cacheExpiry(r.headers,Date.now());if(generation===this.generation&&Number.isFinite(expiry)&&expiry>Date.now()){if(this.responses.size>=1000)this.responses.clear();this.responses.set(key,{response:r.clone(),expiresAt:expiry});}return r;
+   if(!r.ok)throw Error('Character data unavailable');const observedAt=Date.now(),expiry=cacheExpiry(r.headers,observedAt);this.observations.set(r,{observedAt,expiresAt:expiry});if(generation===this.generation&&Number.isFinite(expiry)&&expiry>observedAt){if(this.responses.size>=1000)this.responses.clear();this.responses.set(key,{response:r.clone(),expiresAt:expiry,observedAt});}return r;
   }
   throw Error('Character authorization unavailable');
  }
@@ -47,7 +47,7 @@ export class CharacterData{
  async ship(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/ship/',signal,{id,scope:shipScope});if(!safe(raw.ship_type_id))throw Error('Invalid ship');return raw.ship_type_id as number;}
  async wallet(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/wallet/',signal,{id,scope:walletScope});if(typeof raw!=='number'||!Number.isFinite(raw))throw Error('Invalid wallet');return raw;}
  async implants(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/implants/',signal,{id,scope:implantScope});if(!Array.isArray(raw)||!raw.every(safe))throw Error('Invalid implants');return raw as number[];}
- async colony(id:string,planetId:number,signal?:AbortSignal,systemId?:number):Promise<ColonyObservation>{if(!safe(planetId))throw Error('Invalid planet');const r=await this.request('/characters/'+this.checkedId(id)+'/planets/'+planetId+'/',signal,{id,scope:'esi-planets.manage_planets.v1'});const pins=readColonyLayout(await r.json()),observedAt=Date.now(),expires=cacheExpiry(r.headers,Date.now());const [name,systemName]=await Promise.all([this.named('/universe/planets/'+planetId+'/',signal),safe(systemId)?this.named('/universe/systems/'+systemId+'/',signal):Promise.resolve(null)]);return {name,systemName,pins,observedAt,expiresAt:Number.isFinite(expires)?expires:observedAt+300000};}
+ async colony(id:string,planetId:number,signal?:AbortSignal,systemId?:number):Promise<ColonyObservation>{if(!safe(planetId))throw Error('Invalid planet');const r=await this.request('/characters/'+this.checkedId(id)+'/planets/'+planetId+'/',signal,{id,scope:'esi-planets.manage_planets.v1'});const pins=readColonyLayout(await r.json()),observedAt=this.observations.get(r)?.observedAt??Date.now(),expires=this.observations.get(r)?.expiresAt??cacheExpiry(r.headers,observedAt);const [name,systemName]=await Promise.all([this.named('/universe/planets/'+planetId+'/',signal),safe(systemId)?this.named('/universe/systems/'+systemId+'/',signal):Promise.resolve(null)]);return {name,systemName,pins,observedAt,expiresAt:Number.isFinite(expires)?expires:observedAt+300000};}
  async systemInfo(id:number,signal?:AbortSignal){if(!safe(id))throw Error('Invalid system');const raw=await this.get('/universe/systems/'+id+'/',signal);if(typeof raw.name!=='string'||typeof raw.security_status!=='number'||!Number.isFinite(raw.security_status))throw Error('System data unavailable');return {name:raw.name,security:raw.security_status};}
  async station(s:StationCandidate,signal?:AbortSignal):Promise<StationCandidate>{
   if(!safe(Number(s.id))||!/^\d+$/.test(s.id))throw Error('Invalid station');

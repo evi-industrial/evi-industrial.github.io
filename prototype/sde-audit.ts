@@ -90,11 +90,11 @@ if(process.argv.includes('--candidate')){
   return {id,materials:r.materials.map((m:{materialTypeID:number;quantity:number})=>({id:m.materialTypeID,quantity:m.quantity}))};
  });
  if(iceMaterials.length!==iceIds.length||planetary.length<68)throw Error('Incomplete acquisition data');
- const names:Record<number,{name:string;published:boolean|null;group?:string;volume?:number;repackable?:boolean;packagedVolume?:number}>={};
+ const names:Record<number,{name:string;published:boolean|null;group?:string;volume?:number;capacity?:number;repackable?:boolean;packagedVolume?:number}>={};
  for(const record of types){
-  if(!ids.has(record.typeID)&&!(typeof record.name?.en==='string'&&/ (Command Center|Extractor Control Unit|Industry Facility|Launchpad|Storage Facility)$/.test(record.name.en)))continue;
+  if(!ids.has(record.typeID)&&!(typeof record.name?.en==='string'&&/ (Command Center|Extractor Control Unit|Industry Facility|High-Tech Production Plant|Launchpad|Storage Facility)$/.test(record.name.en)))continue;
   if(Object.hasOwn(names,record.typeID)||typeof record.name?.en!=='string'||!record.name.en)throw Error('Invalid referenced type '+record.typeID);
-  names[record.typeID]={name:record.name.en,published:typeof record.published==='boolean'?record.published:null,group:groupNames.get(record.groupID),...(typeof record.volume==='number'&&Number.isFinite(record.volume)&&record.volume>=0?{volume:record.volume}:{}),...(record.isRepackable===true?{repackable:true}:{}),...(typeof record.packagedVolume==='number'&&Number.isFinite(record.packagedVolume)&&record.packagedVolume>=0?{packagedVolume:record.packagedVolume}:{})};
+  names[record.typeID]={name:record.name.en,published:typeof record.published==='boolean'?record.published:null,group:groupNames.get(record.groupID),...(typeof record.volume==='number'&&Number.isFinite(record.volume)&&record.volume>=0?{volume:record.volume}:{}),...(typeof record.capacity==='number'&&Number.isFinite(record.capacity)&&record.capacity>0?{capacity:record.capacity}:{}),...(record.isRepackable===true?{repackable:true}:{}),...(typeof record.packagedVolume==='number'&&Number.isFinite(record.packagedVolume)&&record.packagedVolume>=0?{packagedVolume:record.packagedVolume}:{})};
  }
  const missingNames=[...ids].filter(id=>!Object.hasOwn(names,id));
  const quarantined=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].some(id=>!Object.hasOwn(names,id)));
