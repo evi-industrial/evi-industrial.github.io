@@ -298,3 +298,38 @@ test('Dashboard manual reference override updates Design without altering record
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await expect(page.getByRole('row').filter({hasText:'Helium Isotopes'}).getByRole('button',{name:'180.00',exact:true})).toBeVisible();
 });
+
+test('active projects share stock in chosen priority and record comparable observations',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ const stock=async(q:number)=>{
+  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+  await page.getByRole('button',{name:'Importar lista',exact:true}).click();
+  await page.getByLabel('Nombre de estación',{exact:true}).fill('Shared station');
+  await page.getByLabel('Lista completa de materiales',{exact:true}).fill('Helium Isotopes '+q);
+  await page.getByLabel('Confirmo que esta lista contiene todos los materiales de la estación',{exact:true}).check();
+  await page.getByRole('button',{name:'Aplicar inventario',exact:true}).click();
+ };
+ await stock(60000);
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await page.getByLabel('Nombre del plan').fill('First project');
+ await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
+ await stock(70000);
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ const project=page.locator('.plan-entry').filter({hasText:'First project'});
+ await expect(project.locator('.project-review')).toContainText('Última revisión');
+ await expect(project.locator('.project-review')).toContainText('+10,000');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();
+ await page.getByLabel('Nombre del plan').fill('Second project');
+ await page.getByRole('button',{name:'Empezar proyecto',exact:true}).click();
+ await page.getByRole('button',{name:'Subir prioridad Second project',exact:true}).click();
+ await expect(page.locator('.plan-entry').first()).toContainText('Second project');
+ await page.locator('.plan-entry').first().getByRole('button',{name:'Pausar',exact:true}).click();
+ await expect(page.locator('.plan-entry')).toHaveCount(1);
+ await expect(page.locator('.plan-entry').first()).toContainText('First project');
+ await page.getByRole('button',{name:'Planes',exact:true}).click();
+ await page.locator('.plan-entry').filter({hasText:'Second project'}).getByRole('button',{name:'Activar',exact:true}).click();
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(page.locator('.plan-entry')).toHaveCount(2);
+});
