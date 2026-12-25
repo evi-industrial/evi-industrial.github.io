@@ -12,7 +12,10 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  const signed=base({alg:'RS256',kid:'fixture-key'})+'.'+base(payload);
  const token=signed+'.'+sign('RSA-SHA256',Buffer.from(signed),privateKey).toString('base64url');
  const cors={'access-control-allow-origin':origin,'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS','access-control-expose-headers':'x-pages,last-modified,expires'};
- let tokenCalls=0,assetCalls=0;
+ let tokenCalls=0,assetCalls=0;const trace:string[]=[];
+ await page.route('**/*',r=>r.abort());
+ page.on('request',r=>{const u=new URL(r.url());if(u.hostname==='login.eveonline.com'||u.hostname==='evi-industrial.github.io')trace.push(r.method()+' '+u.hostname+u.pathname);});
+ page.on('pageerror',e=>trace.push('pageerror: '+e.name));
  // Every request to the official origin is fulfilled from the local build.
  // No real site, character or credential is accessed.
  await page.route(origin+'/**',async r=>{
@@ -26,7 +29,7 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  await page.route('https://login.eveonline.com/**',async r=>{
   const u=new URL(r.request().url());
   if(u.pathname.includes('.well-known'))return r.fulfill({headers:cors,json:{authorization_endpoint:'https://login.eveonline.com/v2/oauth/authorize',token_endpoint:'https://login.eveonline.com/v2/oauth/token',jwks_uri:'https://login.eveonline.com/jwks'}});
-  if(u.pathname.endsWith('/authorize')){expect(u.searchParams.get('code_challenge_method')).toBe('S256');expect(u.searchParams.get('redirect_uri')).toBe(origin+'/');return r.fulfill({status:302,headers:{location:origin+'/?code=fixture-code&state='+encodeURIComponent(u.searchParams.get('state')!)}});}
+  if(u.pathname.endsWith('/authorize')){expect(u.searchParams.get('code_challenge_method')).toBe('S256');expect(u.searchParams.get('redirect_uri')).toBe(origin+'/');const target=origin+'/?code=fixture-code&state='+encodeURIComponent(u.searchParams.get('state')!);return r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><meta name="referrer" content="no-referrer"><script>location.replace('+JSON.stringify(target)+')</script>'});}
   if(u.pathname.endsWith('/token')){tokenCalls++;const body=new URLSearchParams(r.request().postData()??'');expect(body.get('code_verifier')).toMatch(/^[A-Za-z0-9_-]{43}$/);expect(body.has('client_secret')).toBe(false);return r.fulfill({headers:cors,json:{access_token:token,refresh_token:'fixture-refresh-only'}});}
   if(u.pathname==='/jwks')return r.fulfill({headers:cors,json:{keys:[jwk]}});
   return r.abort();
@@ -41,7 +44,7 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  });
  await page.goto(origin+'/');await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.getByRole('button',{name:'Entrar con EVE',exact:true}).click();
- await expect.poll(()=>tokenCalls,{timeout:15000}).toBe(1);
+ try{await expect.poll(()=>tokenCalls,{timeout:15000}).toBe(1);}catch(e){console.log('Mock OAuth request paths:',trace,'UI:',(await page.locator('body').innerText()).slice(0,1000));throw e;}
  await expect(page).toHaveURL(origin+'/');
  await expect(page.getByRole('button',{name:'Diseño',exact:true})).toHaveAttribute('aria-current','page');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
