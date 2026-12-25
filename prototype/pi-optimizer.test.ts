@@ -19,6 +19,7 @@ const plan=optimizePI(need,recipes,profile,s,{deadlineHours:4},prices,{brokerBps
 assert.equal(plan.baseline,30000n);assert.ok(plan.best.savings!>0n);assert.equal(plan.best.total,plan.best.purchases!+500n);assert.equal(plan.best.savings,plan.baseline!-plan.best.total!);
 assert.ok(plan.best.planets<=3);assert.ok(plan.easy.planets<=plan.best.planets);
 assert.ok(plan.best.jobs.every(j=>j.hours<=plan.best.windows.get(j.id)!));
+assert.ok(plan.best.jobs.every(j=>plan.best.starts.get(j.id)!+plan.best.windows.get(j.id)!<=4));
 const allocated=assignPilots(profile,plan.best.jobs);assert.ok(allocated.filter(x=>x.pilot==='A').reduce((n,x)=>n+x.planets,0)<=2);
 assert.ok(allocated.filter(x=>x.pilot==='B').reduce((n,x)=>n+x.planets,0)<=1);
 const unknown=optimizePI(need,recipes,profile,s,{deadlineHours:4},prices,{brokerBps:0,logistics:null});assert.equal(unknown.best.savings,null);assert.ok(unknown.best.estimatedAvoidance!>0n);
