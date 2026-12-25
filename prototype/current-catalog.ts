@@ -1,8 +1,10 @@
+import {readAcquisition} from './acquisition-data.ts';
+import type {AcquisitionData} from './acquisition-data.ts';
 import {readCatalog} from './catalog.ts';
 import type {IndustrialRecipe} from './catalog.ts';
 export const pinnedRelease='/tranquility/20261217T111834Z/';
 export const defaultRecipeKey='4315:m:4247';
-export type CurrentCatalog={release:string;recipes:ReadonlyMap<string,IndustrialRecipe>;names:ReadonlyMap<number,string>};
+export type CurrentCatalog={release:string;recipes:ReadonlyMap<string,IndustrialRecipe>;names:ReadonlyMap<number,string>;acquisition?:AcquisitionData};
 const obj=(x:unknown):Record<string,unknown>=>{if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Invalid SDE object');return x as Record<string,unknown>;};
 const id=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>0;
 export function readCurrent(raw:unknown):CurrentCatalog{
@@ -21,7 +23,9 @@ export function readCurrent(raw:unknown):CurrentCatalog{
   recipes.set(key,parsed);
  }
  if(!recipes.has(defaultRecipeKey))throw Error('Default recipe missing');
- return {release:String(c.release),recipes,names:new Map(Object.entries(names).map(([k,v])=>[Number(k),v[0]]))};
+ const nameMap=new Map(Object.entries(names).map(([k,v])=>[Number(k),v[0]]));
+ const acquisition=c.planetary===undefined&&c.iceMaterials===undefined?undefined:readAcquisition(c,nameMap);
+ return {release:String(c.release),recipes,names:nameMap,acquisition};
 }
 export function findVariants(c:CurrentCatalog,query:string,limit=24){
  const q=query.trim().toLowerCase();return [...c.recipes].filter(([k,r])=>!q||r.name.toLowerCase().includes(q)||r.blueprintName.toLowerCase().includes(q)||String(r.id)===q||k===q).sort(([,a],[,b])=>Number(!a.name.toLowerCase().startsWith(q))-Number(!b.name.toLowerCase().startsWith(q))||a.name.localeCompare(b.name)||a.blueprintId-b.blueprintId).slice(0,limit);
