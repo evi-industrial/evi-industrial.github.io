@@ -219,3 +219,26 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  await expect(page.locator('.acquisition-content').getByText('Inventario pendiente de confirmar.',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Copiar hielo'})).toHaveCount(0);
 });
+
+test('actual purchases replace reference cost only after receipt and do not create physical stock',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ const panel=page.locator('.purchase-panel');await panel.getByRole('button',{name:'Registrar compra'}).click();
+ await panel.getByLabel('Material comprado',{exact:true}).selectOption('16274');
+ await panel.getByLabel('Cantidad comprada',{exact:true}).fill('100');
+ await panel.getByLabel('Precio unitario pagado',{exact:true}).fill('200');
+ await panel.getByLabel('Comisiones pagadas (total)',{exact:true}).fill('10');
+ await panel.getByRole('button',{name:'Guardar compra'}).click();
+ await expect(panel.getByText('Rentabilidad pendiente de conciliar compras.',{exact:false})).toBeVisible();
+ await expect(page.locator('.big')).toHaveText('—');
+ await panel.getByRole('button',{name:'En tránsito',exact:true}).click();
+ await expect(panel.getByText('Rentabilidad pendiente de conciliar compras.',{exact:false})).toHaveCount(0);
+ await expect(page.locator('.ledger')).toContainText('Compra registrada');
+ await expect(page.locator('.ledger')).toContainText('Comisión de compra');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
+ expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
+ await page.reload();await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(panel.getByRole('button',{name:'Recibido',exact:true})).toBeVisible();
+ await expect(panel.getByRole('button',{name:'20010.00 ISK',exact:true}).first()).toBeVisible();
+});
