@@ -7,6 +7,7 @@ mkdirSync(site,{recursive:true});
 copyFileSync('dist/app.html',join(site,'index.html'));
 copyFileSync('dist/catalog-current.json',join(site,'catalog-current.json'));
 cpSync('dist/assets',join(site,'assets'),{recursive:true});
+copyFileSync('node_modules/@fontsource/barlow-semi-condensed/LICENSE',join(site,'FONT-LICENSE.txt'));
 const html=readFileSync(join(site,'index.html'),'utf8');
 for(const m of html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g))if(!existsSync(join(site,m[1])))throw Error('Missing entry asset: '+m[1]);
 const catalog=JSON.parse(readFileSync(join(site,'catalog-current.json'),'utf8'));
