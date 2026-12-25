@@ -163,3 +163,27 @@ test('BPC acquisition and job split update the shared draft',async({page})=>{
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.getByRole('button',{name:'3000.00 ISK',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.reload();await expect(bp.getByLabel('Tipo',{exact:true})).toHaveValue('bpc');
 });
+
+test('component manufacturing recalculates materials and persists selected variant',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ await page.getByRole('textbox',{name:'Buscar producto'}).fill('Orca');
+ await page.locator('.product-option').filter({hasText:'Orca Blueprint'}).first().click();
+ await expect(page.locator('.production h2')).toHaveText('Orca');
+ await page.getByLabel('Runs',{exact:true}).fill('1');
+ const choice=page.locator('.component-choice').first();
+ await expect(choice).toBeVisible();
+ const item=await choice.locator('.item').first().innerText();
+ const before=await page.locator('.table-wrap').innerText();
+ await choice.getByRole('button',{name:'Comprar',exact:true}).click();
+ await expect(choice.getByRole('button',{name:'Fabricar',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('.component-jobs')).toContainText(item);
+ await expect(page.locator('.table-wrap')).not.toHaveText(before);
+ await expect(page.locator('.big')).toHaveText('—');
+ await page.reload();
+ await expect(page.locator('.component-choice').first().getByRole('button',{name:'Fabricar',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByLabel('Simular inventario confirmado').uncheck();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Copiar lista'})).toBeDisabled();
+});
