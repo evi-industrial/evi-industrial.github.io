@@ -63,3 +63,5 @@ Blueprints use the same material-category table primitives, title and copy actio
 Prices: double-click edit, blur/Enter commits, Escape cancels; no Save button. Stable action column for restore icon, no reflow after editing. Equivalent material and summary headers share height and title baseline. Language switch stays in the header; translate PI and blueprint labels with locale. Ice is conditional on actual requirements. Do not remove physical manufacturing requirements to hide purchase costs.
 
 The PI six-metric card uses only its single horizontal divider. Planets Used displays the numeric used/available count without a progress bar or extra line. Material completion progress is unaffected.
+
+Shared table actions use 26px icon slots (copy, reset, X) without button chrome. Keep header alignment and left-align quantity/status headers and values. Row reset visible only for manual price; X revealed on hover/focus or touch. Never move columns on hover. Status has colored text only.
