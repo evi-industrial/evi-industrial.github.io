@@ -6,7 +6,7 @@ export function formatNumber(raw:string|number|bigint,minFraction=0):string{
  return m[1]+m[2].replace(/\B(?=(\d{3})+(?!\d))/g,',')+(fraction!==undefined||minFraction>0?'.': '')+(fraction??'').padEnd(minFraction,'0');
 }
 export function formatDisplay(s:string):string{
- const m=/^([+-]?\d+(?:\.\d+)?)( ?(?:ISK|%))?$/.exec(s);
+ const m=/^([+-]?\d+(?:\.\d+)?)( ?(?:[MB] ISK|ISK|%))?$/.exec(s);
  return m?formatNumber(m[1],m[2]?2:0)+(m[2]??''):s;
 }
 export function editNumber(text:string,decimals:number):string|null{
