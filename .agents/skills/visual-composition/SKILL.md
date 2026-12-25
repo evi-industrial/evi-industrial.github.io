@@ -71,3 +71,5 @@ Match PI header to Costs exactly; actions below. Material reset beside category 
 Ice reprocessing: independent sibling card below Ice Summary with shared 48px header. Yield inputs share 0.1–90.6% range, one decimal and bounded arrow steps.
 
 Character settings: use shared spacing and right-aligned actions, clear divider padding, no clipped navigation labels or numeric-only station options. Keep technical implementation labels out of the user interface.
+
+PI purchases follow the approved Blueprints table: gray category strip only, black column header/body, identical header height. PI optimize/refresh and strategy/copy share one compact row, wrapping only if needed.
