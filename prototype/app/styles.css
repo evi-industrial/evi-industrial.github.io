@@ -112,3 +112,14 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.025em}h3{font-size:16px;font-
 
 /* Keep true unit-price labels readable on narrow columns, not stacked unnecessarily. */
 @media(min-width:901px){.material-block .material-name{width:36%}.material-block .material-quantity{width:16%}.material-block .material-status{width:24%}.material-block .material-price{width:24%}.material-block th:last-child{text-align:right}.material-block .material-state{white-space:normal}}
+
+/* Shared header treatment for category tables and contextual summaries. */
+:root{--section-header:#242424}
+.material-block-head,.summary-card-head,.summary-heading{background:var(--section-header)}
+.summary-card-head{display:flex;align-items:center;justify-content:space-between;margin:-14px -14px 14px;padding:10px 14px;min-height:48px;border-radius:9px 9px 0 0;border-bottom:1px solid #303030}
+.summary-card-head h3{font-size:16px;font-weight:650;color:#e6e6e6;margin:0;line-height:1.25}
+.summary-heading{margin:0 -14px 6px;padding:7px 14px;border-block:1px solid #303030;min-height:45px}
+.summary-heading h3{font-size:16px;color:#e6e6e6}
+.summary-heading .summary-copy{background:#303030;border:1px solid #424242;border-radius:6px;padding:6px 10px;min-height:32px;font-size:13px;font-weight:600;white-space:nowrap;color:#ececec}
+.summary-heading .summary-copy:hover:not(:disabled){background:#3b3b3b;border-color:var(--accent)}
+.summary-heading .summary-copy:disabled{opacity:.45}
