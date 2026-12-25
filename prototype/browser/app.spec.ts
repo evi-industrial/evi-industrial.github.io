@@ -392,3 +392,11 @@ test('portfolio totals reflect saved projects and one shared inventory',async({p
  await page.locator('.plan-entry').filter({hasText:'Second balance'}).getByRole('button',{name:'Pausar',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText(first);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText('—');
 });
+
+test('financial disclosure uses one material row and exact copyable cost columns',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ const row=page.locator('.ledger-materials tbody tr').filter({hasText:'Helium Isotopes'});await expect(row).toHaveCount(1);await expect(row.locator('img[data-item-icon="16274"]')).toHaveCount(1);
+ await expect(row.getByRole('button',{name:'7,200,000.00',exact:true})).toBeVisible();await expect(row.getByRole('button',{name:'2,520,000.00',exact:true})).toBeVisible();
+ await row.getByRole('button',{name:'7,200,000.00',exact:true}).click();await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe('7200000.00');
+});
