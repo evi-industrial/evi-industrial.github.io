@@ -15,3 +15,5 @@ assert.equal(restored.plans[0].active,false);assert.equal(restored.plans[0].need
 assert.throws(()=>restoreBackup(w,b.workspace),/preserved/);
 assert.throws(()=>inspectBackup('{"format":"wrong"}',c));
 console.log('PASS workspace backup validation and non-destructive restoration');
+
+assert.throws(()=>restoreBackup({...defaults(),settings:{...defaults().settings,language:'en'}},b.workspace),/preserved/);
