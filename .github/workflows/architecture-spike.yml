@@ -21,8 +21,15 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm ls --depth=0
+      - run: npm run prepare:catalog
       - run: npm run typecheck
       - run: npm run test:engine
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eim-development-preview
+          path: prototype/dist/
+          retention-days: 14
+          if-no-files-found: error
