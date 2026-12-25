@@ -3,6 +3,8 @@ import type {ProjectHistory} from './project-history.ts';
 import type {EsiSelection} from './useEsi.ts';
 import {validateManualStations} from './manual-inventory.ts';
 import type {ManualStations} from './manual-inventory.ts';
+import {validatePIOptions} from '../pi-optimizer.ts';
+import type {PIOptions} from '../pi-optimizer.ts';
 import {validateFinance} from './finance.ts';
 import type {FinanceSettings} from './finance.ts';
 import {availablePlanets,validateSchedule} from '../pi.ts';
@@ -20,7 +22,7 @@ import type {Profile} from './industry-profile.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string;productionPilot?:string;productionStation?:string;piCommitted?:Record<string,number>};
+export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;piOptions?:PIOptions;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string;productionPilot?:string;productionStation?:string;piCommitted?:Record<string,number>};
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number;legacySourceId?:string;needsReview?:boolean};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[];history?:ProjectHistory};
 export const workspaceKey='eim.development.workspace.v1';
@@ -51,6 +53,7 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  if(w.settings.finance!==undefined)validateFinance(w.settings.finance);
  if(w.settings.piProfiles!==undefined){if(!Array.isArray(w.settings.piProfiles))throw Error('Invalid PI profiles');availablePlanets(w.settings.piProfiles);}
  if(w.settings.piSchedule!==undefined)validateSchedule(w.settings.piSchedule);
+ if(w.settings.piOptions!==undefined)validatePIOptions(w.settings.piOptions);
  if(w.settings.iceYieldPpm!==undefined&&(!Number.isSafeInteger(w.settings.iceYieldPpm)||w.settings.iceYieldPpm<1||w.settings.iceYieldPpm>1000000))throw Error('Invalid ice yield');
  if([w.settings.iceRich,w.settings.iceRare].some(x=>x!==undefined&&typeof x!=='boolean'))throw Error('Invalid ice options');
  const seen=new Set<string>();const plans=w.plans.map(p=>{
