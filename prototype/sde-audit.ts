@@ -1,11 +1,14 @@
 // Read-only current CCP blueprint audit. Does not overwrite the extracted baseline.
 import {readFileSync,writeFileSync} from 'node:fs';
 const origin='https://sde.evetech.net';
-const latest=origin+'/tranquility/latest/';
+const pinned=process.argv.find(x=>x.startsWith('--release='))?.slice(10);
+if(pinned&&!/^\d{8}T\d{6}Z$/.test(pinned))throw Error('Invalid release argument');
+const latest=origin+'/tranquility/'+(pinned??'latest')+'/';
 const legacy=JSON.parse(readFileSync(new URL('./catalog/recipes.json',import.meta.url),'utf8')) as Record<string,{bp:number;a:string;out:number;m:number[][];t:number}>;
 const response=await fetch(latest,{signal:AbortSignal.timeout(30000)});
 if(!response.ok)throw Error('CCP release manifest HTTP '+response.status);
 const manifest=await response.json();
+if(pinned&&manifest.release!==pinned)throw Error('Requested release differs from manifest');
 const release=new URL(response.url);
 if(release.origin!==origin||!/^\/tranquility\/\d{8}T\d{6}Z\/$/.test(release.pathname))throw Error('Unpinned or untrusted release URL: '+release.href);
 const table=manifest.tables?.blueprints??(Array.isArray(manifest.tables)?manifest.tables.find((x:Record<string,unknown>)=>x.name==='blueprints'||x.table==='blueprints'):undefined);
@@ -63,6 +66,7 @@ if(process.argv.includes('--candidate')){
  const usable=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].every(id=>Object.hasOwn(names,id)));
  if(!usable.length||!usable.some(r=>r.productId===4247))throw Error('Incomplete type table: baseline product unavailable');
  const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants:usable,names,quarantine:{missingTypeIds:missingNames,variants:quarantined},excluded:{multipleOutputs:skipped,zeroDuration}};
- writeFileSync('catalog-candidate.json',JSON.stringify(candidate)+'\n',{flag:'wx'});
+ const output=process.argv.find(x=>x.startsWith('--output='))?.slice(9)??'catalog-candidate.json';
+ writeFileSync(output,JSON.stringify(candidate)+'\n',{flag:'wx'});
  console.log(JSON.stringify({candidateVariants:usable.length,quarantinedVariants:quarantined.length,missingTypeIds:missingNames.length,referencedTypes:ids.size,publishedProductVariants:usable.filter(r=>names[r.productId].published===true&&names[r.bp].published===true).length,unknownPublication:usable.filter(r=>names[r.productId].published===null||names[r.bp].published===null).length}));
 }
