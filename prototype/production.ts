@@ -1,7 +1,10 @@
-import {requirements,shoppingCopy} from './engine.ts';
+import {shoppingCopy} from './engine.ts';
 import type {Inventory,Requirement} from './engine.ts';
+import {calculateJob,baseEfficiency} from './industry.ts';
+import type {Efficiency} from './industry.ts';
+import {blueprintRunChunks} from './app/blueprint-plan.ts';
 import type {Catalog,IndustrialRecipe} from './catalog.ts';
-export type JobConfig={me:number;te:number;maxRunsPerJob:number};
+export type JobConfig={me:number;te:number;maxRunsPerJob:number;efficiency?:Efficiency;copyRuns?:number};
 export type ProductionJob={productId:number;blueprintId:number;activity:IndustrialRecipe['activity'];runs:number;output:number;baseSeconds:number};
 export type ProductionPlan={status:'confirmed'|'unknown';jobs:ProductionJob[];purchases:Requirement[];owned:{id:number;name:string;quantity:number}[];surplus:{id:number;name:string;quantity:number}[];copy:string|null};
 const positive=(n:number)=>Number.isSafeInteger(n)&&n>0;
@@ -9,7 +12,7 @@ function multiply(a:number,b:number){const n=a*b;if(!Number.isSafeInteger(n)||n<
 function add(a:number,b:number){const n=a+b;if(!Number.isSafeInteger(n)||n<0)throw RangeError('Unsafe production quantity');return n;}
 // Expand only explicitly selected component recipes. Every job must have known ME/TE and a job-run limit.
 // Legacy bpc is a hint, not proof of an actual available blueprint/copy. This engine does not reserve blueprints.
-// No structure/skill/rig multipliers, installation cost, invention or parallel scheduling in this stage.
+// Supports explicit effective modifiers. No installation cost, invention or parallel scheduling in this stage.
 export function planProduction(catalog:Catalog,rootId:number,runs:number,buildIds:ReadonlySet<number>,configs:ReadonlyMap<number,JobConfig>,inventory:Inventory,stationId:string):ProductionPlan{
  if(!positive(rootId)||!positive(runs)||!catalog.recipes.has(rootId)||!stationId)throw Error('Invalid production request');
  const order:number[]=[],visiting=new Set<number>(),visited=new Set<number>();
@@ -39,13 +42,13 @@ export function planProduction(catalog:Catalog,rootId:number,runs:number,buildId
   if(r.activity==='reaction'&&(config.me!==0||config.te!==0))throw Error('Reaction formulas do not use blueprint ME/TE');
   const totalRuns=Math.ceil(remaining/r.output),output=multiply(totalRuns,r.output);
   if(output>remaining)surplus.push({id,name,quantity:output-remaining});
-  // Explicit job split so material rounding follows each individual job. Bound resource usage.
-  const count=Math.ceil(totalRuns/config.maxRunsPerJob);if(count>100000||jobs.length+count>100000)throw Error('Too many jobs');
-  for(let left=totalRuns;left>0;){
-   const n=Math.min(left,config.maxRunsPerJob);left-=n;
-   const baseSeconds=Number((BigInt(multiply(r.baseSeconds,n))*BigInt(100-config.te)+99n)/100n);
-   jobs.push({productId:id,blueprintId:r.blueprintId,activity:r.activity,runs:n,output:multiply(n,r.output),baseSeconds});
-   for(const m of requirements(r,n,config.me))demand.set(m.id,add(demand.get(m.id)??0,m.quantity));
+  // Explicit job split respects copy boundaries and effective modifiers.
+  if(totalRuns>100000)throw Error('Too many runs for component preview');
+  const chunks=blueprintRunChunks(totalRuns,config.maxRunsPerJob,config.copyRuns);if(jobs.length+chunks.length>100000)throw Error('Too many jobs');
+  for(const n of chunks){
+   const calculated=calculateJob(r,n,config.me,config.te,config.efficiency??baseEfficiency);
+   jobs.push({productId:id,blueprintId:r.blueprintId,activity:r.activity,runs:n,output:calculated.units,baseSeconds:calculated.seconds});
+   for(const m of calculated.materials)demand.set(m.id,add(demand.get(m.id)??0,m.quantity));
   }
  }
  return {status:'confirmed',jobs:jobs.reverse(),purchases,owned,surplus,copy:shoppingCopy(purchases)};
