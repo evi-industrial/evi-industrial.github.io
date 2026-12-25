@@ -17,7 +17,10 @@ assert.equal(factory.buy.get(3),5);assert.equal(factory.buy.get(1),40);assert.eq
 const chain=evaluatePI(demand,recipes,[{id:3,planets:1},{id:1,planets:1},{id:2,planets:1}],schedule,3,prices);
 assert.deepEqual([...chain.buy],[[3,5]]);assert.equal(chain.grossAvoided,10000n);
 assert.throws(()=>evaluatePI(demand,recipes,[{id:3,planets:4}],schedule,3,prices));
-assert.equal(recommendPI(demand,recipes,3,schedule,prices).best.purchase,10000n);
+const twoFactories=evaluatePI(demand,recipes,[{id:3,planets:2},{id:1,planets:1}],schedule,3,prices);
+assert.deepEqual([...twoFactories.buy],[[2,80]]);assert.equal(twoFactories.purchase,8000n);
+const all:bigint[]=[];for(let a=0;a<=3;a++)for(let b=0;b<=3-a;b++)for(let c=0;c<=3-a-b;c++){const assignments=[{id:1,planets:a},{id:2,planets:b},{id:3,planets:c}].filter(x=>x.planets>0);all.push(evaluatePI(demand,recipes,assignments,schedule,3,prices).purchase!);}
+assert.equal(recommendPI(demand,recipes,3,schedule,prices).best.purchase,all.reduce((min,x)=>x<min?x:min));
 assert.equal(recommendPI(demand,recipes,3,schedule,new Map()).estimated,false);
 assert.equal(demand.get(3),10);
 console.log('PASS PI capacity, stage yields, input purchase and recommendation checks');
