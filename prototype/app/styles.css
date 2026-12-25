@@ -343,3 +343,9 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 
 /* Courier disclosure occupies its own complete grid row, preserving the existing PI/Ice/Route panel geometry. */
 .requirements-pane>.courier-group{grid-column:1/-1;min-width:0;max-width:100%;margin:0}
+
+/* PI facility budgets: two balanced axes, compact storage status on the existing surface. */
+.pi-monitor .monitor-overview.monitor-resources{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.pi-monitor .monitor-overview.monitor-storage{margin:3px 0 6px;border:0;border-radius:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px 0}
+.monitor-storage progress{width:min(100%,96px);height:6px;accent-color:var(--accent)}
+@media(max-width:680px){.monitor-resources small{max-width:150px}.monitor-storage strong{font-size:16px}}
