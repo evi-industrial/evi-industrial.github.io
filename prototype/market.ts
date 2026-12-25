@@ -25,7 +25,7 @@ export function reference(q:MarketQuote|undefined,side:Reference,now:number):str
 }
 export class JitaMarket{
  private readonly fetcher:typeof fetch;private readonly clock:()=>number;private readonly cache=new Map<number,MarketQuote>();private blockedUntil=0;
- constructor(fetcher:typeof fetch=fetch,clock=Date.now){this.fetcher=fetcher;this.clock=clock;}
+ constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock=Date.now){this.fetcher=fetcher;this.clock=clock;}
  async get(id:number,signal?:AbortSignal):Promise<MarketQuote>{
   if(!validId(id)||signal?.aborted)throw Error('Invalid or cancelled market request');
   const existing=this.cache.get(id);if(existing&&existing.expiresAt>this.clock())return existing;
