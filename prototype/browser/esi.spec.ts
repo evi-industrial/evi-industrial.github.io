@@ -7,7 +7,7 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  const origin='https://evi-industrial.github.io',client='8ff2506aaea3482e98728345619f56d2';
  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
  const jwk={...publicKey.export({format:'jwk'}),kid:'fixture-key',alg:'RS256'};
- const payload={iss:'https://login.eveonline.com/',aud:[client,'EVE Online'],sub:'CHARACTER:EVE:12345',name:'Fixture Pilot',scp:['esi-assets.read_assets.v1','esi-universe.read_structures.v1','esi-skills.read_skills.v1'],exp:Math.floor(Date.now()/1000)+3600};
+ const payload={iss:'https://login.eveonline.com/',aud:[client,'EVE Online'],sub:'CHARACTER:EVE:12345',name:'Fixture Pilot',scp:['esi-assets.read_assets.v1','esi-universe.read_structures.v1','esi-skills.read_skills.v1','esi-characters.read_blueprints.v1','esi-planets.manage_planets.v1'],exp:Math.floor(Date.now()/1000)+3600};
  const base=(x:unknown)=>Buffer.from(JSON.stringify(x)).toString('base64url');
  const signed=base({alg:'RS256',kid:'fixture-key'})+'.'+base(payload);
  const token=signed+'.'+sign('RSA-SHA256',Buffer.from(signed),privateKey).toString('base64url');
@@ -38,12 +38,15 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
   const u=new URL(r.request().url());
   if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
   if(u.pathname.endsWith('/assets/')){assetCalls++;expect(r.request().headers()['authorization']).toBe('Bearer '+token);return r.fulfill({headers:{...cors,'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString()},json:[{item_id:100,location_id:60003760,location_type:'station',location_flag:'Hangar',type_id:16274,quantity:70000,is_singleton:false}]});}
+  if(u.pathname.endsWith('/blueprints/'))return r.fulfill({headers:{...cors,'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString()},json:[{item_id:101,type_id:4315,location_id:60003760,location_flag:'Hangar',quantity:-2,runs:200,material_efficiency:10,time_efficiency:20}]});
+  if(u.pathname.endsWith('/planets/'))return r.fulfill({headers:{...cors,expires:new Date(Date.now()+120000).toUTCString()},json:[{planet_id:123,solar_system_id:30000142,num_pins:20,upgrade_level:5,planet_type:'barren'}]});
   if(u.pathname.endsWith('/skills/'))return r.fulfill({headers:cors,json:{skills:[{skill_id:2495,active_skill_level:4},{skill_id:3380,active_skill_level:5}]}});
   if(u.pathname==='/universe/stations/60003760/')return r.fulfill({headers:cors,json:{name:'Jita fixture station',system_id:30000142}});
   return r.abort();
  });
  await page.goto(origin+'/');await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await page.getByRole('button',{name:'Entrar con EVE',exact:true}).click();
+ await page.getByText('Permisos industriales adicionales',{exact:true}).click();
+ await page.getByRole('button',{name:'Autorizar industria',exact:true}).click();
  try{await expect.poll(()=>tokenCalls,{timeout:15000}).toBe(1);}catch(e){console.log('Mock OAuth request paths:',trace,'UI:',(await page.locator('body').innerText()).slice(0,1000));throw e;}
  await expect(page).toHaveURL(origin+'/');
  await expect(page.getByRole('button',{name:'Diseño',exact:true})).toHaveAttribute('aria-current','page');
@@ -57,7 +60,10 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  await page.getByLabel('Fixture Pilot Planetas comprometidos',{exact:true}).selectOption('2');
  await expect(page.getByText('Datos automáticos parciales',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Industry (0–5)',{exact:true})).toHaveValue('5');
+ await expect(page.locator('.character-name')).toContainText('Colonias detectadas: 1');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await expect(page.locator('.owned-blueprints')).toContainText('BPC');
+ await expect(page.locator('.owned-blueprints').getByRole('button',{name:'200',exact:true})).toBeVisible();
  const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
  expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('fixture-refresh-only');
