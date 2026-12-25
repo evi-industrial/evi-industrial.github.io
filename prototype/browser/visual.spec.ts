@@ -11,10 +11,12 @@ test('capture desktop and mobile review evidence',async({page})=>{
    await page.getByRole('button',{name,exact:true}).click();
    await page.evaluate(()=>window.scrollTo(0,0));
    await page.evaluate(async()=>{await Promise.race([Promise.allSettled([...document.images].map(i=>i.decode())),new Promise(r=>setTimeout(r,2500))]);});
+   const italics=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&getComputedStyle(e).fontStyle!=='normal'&&e.textContent?.trim()).map(e=>e.tagName+': '+e.textContent?.slice(0,80)));expect(italics).toEqual([]);
    const icons=await page.evaluate(()=>({loadedIcons:[...document.images].filter(i=>i.complete&&i.naturalWidth>0).length,totalIcons:document.images.length}));
    stats.push({page:key,width,...icons});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
    await page.screenshot({path:dir+'/'+key+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});
+   if(key==='design'){await expect(page.locator('.production img[data-item-icon="4247"]')).toBeVisible();await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveCount(0);for(const [tab,file] of [['Blueprints y fórmulas','blueprints'],['PI / Hielo','acquisition']]){await page.getByRole('button',{name:tab,exact:true}).click();await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.getByRole('button',{name:'Materiales',exact:true}).click();}
   }
  }
  writeFileSync(dir+'/icon-status.json',JSON.stringify(stats,null,2));
