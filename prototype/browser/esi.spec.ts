@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {generateKeyPairSync,sign} from 'node:crypto';
-test('isolated mocked production-origin SSO, encrypted vault, station and reload',async({page})=>{
+for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alternate-path':'production-origin')+' SSO, encrypted vault, station and reload',async({page})=>{
  test.setTimeout(60000);
  const origin='https://evi-industrial.github.io',client='8ff2506aaea3482e98728345619f56d2';
  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
@@ -19,9 +19,11 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  // Every request to the official origin is fulfilled from the local build.
  // No real site, character or credential is accessed.
  await page.route(origin+'/**',async r=>{
-  const path=new URL(r.request().url()).pathname;
-  if(path!=='/'&&path!=='/catalog-current.json'&&!/^\/assets\/[A-Za-z0-9_.-]+\.(js|css)$/.test(path)){await r.abort();return;}
-  const file=resolve('dist',path==='/'?'app.html':path.slice(1));
+  const requestURL=new URL(r.request().url()),path=requestURL.pathname;
+  if(alternate&&path==='/'&&(requestURL.searchParams.has('code')||requestURL.searchParams.has('error'))){return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="referrer" content="no-referrer"><script>'+readFileSync('public/oauth-bridge.js','utf8')+'</script><div>Legacy callback fallback</div>'});}
+  const resolvedPath=alternate&&path.startsWith('/next/')?path.slice(5):path;
+  if(resolvedPath!=='/'&&resolvedPath!=='/catalog-current.json'&&!/^\/assets\/[A-Za-z0-9_.-]+\.(js|css)$/.test(resolvedPath)){await r.abort();return;}
+  const file=resolve('dist',resolvedPath==='/'?'app.html':resolvedPath.slice(1));
   const types:Record<string,string>={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'};
   await r.fulfill({status:200,contentType:types[extname(file)]??'application/octet-stream',body:readFileSync(file)});
  });
@@ -45,11 +47,11 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
   if(u.pathname==='/universe/stations/60003760/')return r.fulfill({headers:cors,json:{name:'Jita fixture station',system_id:30000142}});
   return r.abort();
  });
- await page.goto(origin+'/');await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.goto(origin+(alternate?'/next/':'/'));await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.getByText('Permisos industriales adicionales',{exact:true}).click();
  await page.getByRole('button',{name:'Autorizar industria',exact:true}).click();
  try{await expect.poll(()=>tokenCalls,{timeout:15000}).toBe(1);}catch(e){console.log('Mock OAuth request paths:',trace,'UI:',(await page.locator('body').innerText()).slice(0,1000));throw e;}
- await expect(page).toHaveURL(origin+'/');
+ await expect(page).toHaveURL(origin+(alternate?'/next/':'/'));
  await expect(page.getByRole('button',{name:'Diseño',exact:true})).toHaveAttribute('aria-current','page');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await expect(page.locator('.character-name').getByRole('button',{name:'Fixture Pilot',exact:true})).toBeVisible();
@@ -72,6 +74,8 @@ test('isolated mocked production-origin SSO, encrypted vault, station and reload
  const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
  expect(await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}))).not.toContain('fixture-refresh-only');
+ expect(await page.evaluate(()=>sessionStorage.getItem('eim.next.callback.v1'))).toBeNull();
+ expect(await page.evaluate(()=>sessionStorage.getItem('eim.next.flow.v1'))).toBeNull();
  const stored=await page.evaluate(async()=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('eim-account-vault-v1',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});const result=await new Promise<{key:boolean;encrypted:boolean}>((resolve,reject)=>{const tx=db.transaction('private','readonly'),store=tx.objectStore('private'),k=store.get('key'),a=store.get('accounts');tx.oncomplete=()=>resolve({key:k.result instanceof CryptoKey&&!k.result.extractable,encrypted:a.result?.data instanceof ArrayBuffer});tx.onerror=()=>reject(tx.error);});db.close();return result;});
  expect(stored).toEqual({key:true,encrypted:true});
  await page.reload();await expect(page.locator('.notice')).toContainText('Inventario ESI');
