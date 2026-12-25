@@ -333,3 +333,17 @@ test('active projects share stock in chosen priority and record comparable obser
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(page.locator('.plan-entry')).toHaveCount(2);
 });
+
+test('compact account header and mobile layouts remain usable',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ await expect(page.locator('.header-account')).toContainText('Invitado');
+ await expect(page.locator('.clocks')).toContainText('EVE');
+ await page.getByRole('button',{name:'Abrir personajes',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
+ for(const name of ['Diseño','Planes','Dashboard','Ajustes']){
+  await page.getByRole('button',{name,exact:true}).click();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ }
+});
