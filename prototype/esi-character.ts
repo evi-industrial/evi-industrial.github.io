@@ -30,8 +30,10 @@ export class CharacterData{
  }
  async station(s:StationCandidate,signal?:AbortSignal):Promise<StationCandidate>{
   if(!safe(Number(s.id))||!/^\d+$/.test(s.id))throw Error('Invalid station');
-  const auth=s.kind==='structure'?{id:s.characterIds[0],scope:structureScope}:undefined;
-  const raw=await this.get('/universe/'+(s.kind==='station'?'stations':'structures')+'/'+s.id+'/',signal,auth);
+  const path='/universe/'+(s.kind==='station'?'stations':'structures')+'/'+s.id+'/';
+  let raw;
+  if(s.kind==='station')raw=await this.get(path,signal);
+  else{for(const id of [...new Set(s.characterIds)]){if(signal?.aborted)throw Error('Cancelled');try{raw=await this.get(path,signal,{id,scope:structureScope});break;}catch(e){if(signal?.aborted||Date.now()<this.blockedUntil)throw e;}}if(!raw)throw Error('Station name unavailable');}
   const system=raw.system_id??raw.solar_system_id;
   if(typeof raw.name!=='string'||!raw.name||!safe(system))throw Error('Unknown station metadata');
   return {...s,name:raw.name,systemId:system};

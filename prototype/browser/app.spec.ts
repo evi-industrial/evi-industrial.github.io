@@ -289,7 +289,7 @@ test('manual station observations update missing stock and keep purchase evidenc
  await expect(page.getByRole('button',{name:'+10,000',exact:true})).toBeVisible();
  await expect(page.locator('.purchase-panel')).not.toContainText('Compra registrada ·');
  await page.reload();
- await expect(page.locator('.notice')).toContainText('Inventario manual');
+ await expect(page.locator('.notice')).toHaveCount(0);
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
 });
 test('Finance settings apply only applicable fees and persist',async({page})=>{

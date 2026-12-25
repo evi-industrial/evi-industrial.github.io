@@ -69,3 +69,5 @@ Shared table actions use 26px icon slots (copy, reset, X) without button chrome.
 Match PI header to Costs exactly; actions below. Material reset beside category copy, reserved invisible slot until changes. Whole row hover using accent, PI purchase X/reset same shared icons. Ice efficiency compact sidebar card. Global export icon group separated vertically; common 19px glyphs. Copy feedback adjacent to the actual pointer click (keyboard anchor fallback), not the screen corner.
 
 Ice reprocessing: independent sibling card below Ice Summary with shared 48px header. Yield inputs share 0.1–90.6% range, one decimal and bounded arrow steps.
+
+Character settings: use shared spacing and right-aligned actions, clear divider padding, no clipped navigation labels or numeric-only station options. Keep technical implementation labels out of the user interface.

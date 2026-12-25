@@ -55,8 +55,8 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await expect(page.getByRole('button',{name:'Diseño',exact:true})).toHaveAttribute('aria-current','page');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await expect(page.locator('.character-name').getByRole('button',{name:'Fixture Pilot',exact:true})).toBeVisible();
- await expect(page.getByText('Inventario ESI confirmado',{exact:true})).toBeVisible();
- await expect(page.getByLabel('Estación ESI',{exact:true})).toHaveValue('60003760');
+ await expect(page.getByText('Inventario confirmado',{exact:true})).toBeVisible();
+ await expect(page.getByLabel('Estación de inventario',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Estación de inventario',{exact:true}).locator('option:checked')).toHaveText('Jita fixture station');await expect(page.getByLabel('Estación de fabricación',{exact:true}).locator('option[value="60003760"]')).toHaveText('Jita fixture station');
  await expect(page.getByText('Planetas máximos: 5',{exact:false})).toBeVisible();
  await page.getByLabel('Personaje de fabricación',{exact:true}).selectOption('12345');
  await page.getByLabel('Estación de fabricación',{exact:true}).selectOption('60003760');
@@ -80,7 +80,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  expect(await page.evaluate(()=>sessionStorage.getItem('eim.next.flow.v1'))).toBeNull();
  const stored=await page.evaluate(async()=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('eim-account-vault-v1',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});const result=await new Promise<{key:boolean;encrypted:boolean}>((resolve,reject)=>{const tx=db.transaction('private','readonly'),store=tx.objectStore('private'),k=store.get('key'),a=store.get('accounts');tx.oncomplete=()=>resolve({key:k.result instanceof CryptoKey&&!k.result.extractable,encrypted:a.result?.data instanceof ArrayBuffer});tx.onerror=()=>reject(tx.error);});db.close();return result;});
  expect(stored).toEqual({key:true,encrypted:true});
- await page.reload();await expect(page.locator('.notice')).toContainText('Inventario ESI');
+ await page.reload();await expect(page.locator('.notice')).toHaveCount(0);
  await expect.poll(async()=>Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
  expect(tokenCalls).toBe(1);expect(assetCalls).toBeGreaterThanOrEqual(2);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();await page.getByRole('button',{name:'Modo invitado',exact:true}).click();
@@ -90,5 +90,5 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
 test('development callback mismatch disables login rather than redirecting to production',async({page})=>{
  await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await expect(page.getByRole('button',{name:'Entrar con EVE',exact:true})).toBeDisabled();
- await expect(page.getByText('El inicio de sesión está desactivado en esta vista de desarrollo:',{exact:false})).toBeVisible();
+ await expect(page.getByText('El inicio de sesión no está disponible en esta dirección.',{exact:false})).toBeVisible();
 });

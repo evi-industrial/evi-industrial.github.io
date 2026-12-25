@@ -8,3 +8,5 @@ assert.equal((await api.skills('123')).interplanetaryConsolidation,4);
 assert.equal((await api.station({id:'60003760',kind:'station',characterIds:['123'],name:null,systemId:null})).systemId,30000142);
 assert.equal(calls,2);
 console.log('PASS character active skills and public station metadata');
+
+const attempts:string[]=[];const structure=new CharacterData(async id=>{attempts.push(id);return id;},async(_u,init)=>new Headers(init?.headers).get('authorization')==='Bearer 456'?Response.json({name:'Fixture Refinery',solar_system_id:30000142}):new Response('',{status:403}));const result=await structure.station({id:'1000000000001',kind:'structure',characterIds:['123','456'],name:null,systemId:null});assert.equal(result.name,'Fixture Refinery');assert.deepEqual(attempts,['123','456']);
