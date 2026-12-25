@@ -135,7 +135,7 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.025em}h3{font-size:16px;font-
 .pi-metric>span{font-size:13px;color:#c6c6c6;line-height:1.2;align-self:end}
 .pi-metric strong{font-family:var(--display-font);font-size:25px;font-weight:700;line-height:1.1;white-space:normal;overflow-wrap:anywhere;align-self:start}
 .pi-metric .pi-savings{font-size:30px;color:var(--positive)}.pi-metric .pi-reduction{color:var(--positive)}
-.pi-metric progress{width:70%;height:3px;accent-color:var(--accent);margin-top:0}
+
 .pi-strategies{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.pi-strategies button[aria-pressed=true]{background:#101010;color:color-mix(in srgb,var(--accent) 48%,#fff);border-color:#505050}
 .pi-optimizer h3{margin:16px 0 8px}.pi-optimizer .table-wrap{margin-bottom:8px}.pi-optimizer table{width:100%;table-layout:auto}.pi-optimizer th,.pi-optimizer td{padding:7px 6px;white-space:nowrap}.pi-optimizer th:first-child,.pi-optimizer td:first-child{white-space:normal}.pi-optimizer td:not(:first-child){text-align:right}.pi-optimizer .item{gap:6px}.pi-optimizer p{font-size:13px;line-height:1.4}
 .pi-impact{display:grid;justify-items:center;text-align:center;gap:3px;padding:3px 0 8px}.pi-impact>span{font-size:14px;color:#bdbdbd}.pi-impact strong{font-family:var(--display-font);font-size:28px;line-height:1.1;overflow-wrap:anywhere}.pi-impact>span:nth-of-type(2){margin-top:10px}

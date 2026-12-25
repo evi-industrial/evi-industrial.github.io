@@ -61,3 +61,5 @@ Use shared support text 14px/500/1.35 desktop and 13px/500/1.35 mobile for label
 Blueprints use the same material-category table primitives, title and copy actions. Only Planos and Fórmulas groups. One original per required distinct type, manual/Jita Buy price, remove X, restore list above/right. No separate type/acquisition control strip. Additional copy cost belongs in Dashboard.
 
 Prices: double-click edit, blur/Enter commits, Escape cancels; no Save button. Stable action column for restore icon, no reflow after editing. Equivalent material and summary headers share height and title baseline. Language switch stays in the header; translate PI and blueprint labels with locale. Ice is conditional on actual requirements. Do not remove physical manufacturing requirements to hide purchase costs.
+
+The PI six-metric card uses only its single horizontal divider. Planets Used displays the numeric used/available count without a progress bar or extra line. Material completion progress is unaffected.
