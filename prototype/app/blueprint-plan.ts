@@ -1,7 +1,5 @@
 import {parseISK} from '../interactions.ts';
 import type {IndustrialRecipe} from '../catalog.ts';
-import type {Profile} from './industry-profile.ts';
-import {emptyProfile} from './industry-profile.ts';
 export type BlueprintIntent={kind:'bpo'|'bpc'|'formula';source:'purchase'|'provided';copyRuns?:number;unitPrice?:string};
 export function validateBlueprint(value:unknown,recipe:IndustrialRecipe):BlueprintIntent{
  if(!value||typeof value!=='object')throw Error('Invalid blueprint intent');
@@ -19,12 +17,6 @@ export function blueprintPlan(recipe:IndustrialRecipe,runs:number,intent?:Bluepr
  const count=b.kind==='bpc'?Math.ceil(runs/b.copyRuns!):1;
  const expense=b.source==='provided'?0n:b.unitPrice===undefined?null:BigInt(count)*parseISK(b.unitPrice);
  return {intent:b,count,expense,acquisition:b.source==='purchase'?'planned' as const:'declared' as const};
-}
-export function effectiveProfile(recipe:IndustrialRecipe,intent:BlueprintIntent|undefined,profile?:Profile):Profile|undefined{
- if(!intent||intent.kind!=='bpc')return profile;
- const b=validateBlueprint(intent,recipe);
- // Preserve the physical copy boundaries even if facility run cap is smaller.
- return {...(profile??emptyProfile),maxRuns:profile?.maxRuns||b.copyRuns!};
 }
 export function blueprintRunChunks(runs:number,limit:number,copyRuns?:number):number[]{
  if(!Number.isSafeInteger(runs)||runs<1||!Number.isSafeInteger(limit)||limit<1||(copyRuns!==undefined&&(!Number.isSafeInteger(copyRuns)||copyRuns<1)))throw Error('Invalid runs');
