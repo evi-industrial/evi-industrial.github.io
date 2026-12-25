@@ -27,6 +27,15 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: eim-failed-browser-evidence
+          path: |
+            prototype/test-results/
+            prototype/visual-review/
+          retention-days: 3
+          if-no-files-found: ignore
       - run: node --experimental-strip-types package-preview.ts
       - uses: actions/upload-artifact@v4
         with:
