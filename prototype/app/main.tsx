@@ -120,7 +120,7 @@ function App({catalog,callback}:{catalog:CurrentCatalog;callback:string|null}){
   const clock=(utc:boolean)=>new Intl.DateTimeFormat(lang==='es'?'es-CR':'en-US',{hour:'2-digit',minute:'2-digit',hour12:!utc,...(utc?{timeZone:'UTC'}:{})}).format(now);
   const duration=model.durationSeconds;const durationText=Math.floor(duration/86400)+'D '+Math.floor(duration%86400/3600)+'H '+Math.floor(duration%3600/60)+'M';
   const totals=model.ledger.totals;
-  const piFingerprint=JSON.stringify({plan:workspace.selectedId,recipe:selectedKey,runs:draft.runs,me:draft.me,te:draft.te,station:inventory.stationId,rows:model.rows.map(r=>[r.id,r.remaining,String(r.price.value)]),profiles:resolvedPI,schedule:settings.piSchedule,options:settings.piOptions,finance:settings.finance,marketMode,buyReference,pending:String(totals?.pending),profit:String(totals?.economicProfit)});
+  const piFingerprint=JSON.stringify({plan:workspace.selectedId,recipe:selectedKey,runs:draft.runs,me:draft.me,te:draft.te,station:inventory.stationId,rows:model.rows.map(r=>[r.id,r.remaining,String(r.price.value)]),profiles:resolvedPI,schedule:settings.piSchedule,options:settings.piOptions,finance:settings.finance,prices:effectiveSettingsPrices,marketMode,buyReference,pending:String(totals?.pending),profit:String(totals?.economicProfit)});
   const currentPI=piForecast&&piForecast.key===piFingerprint&&piForecast.expiresAt>Date.now()?piForecast:null;
   useEffect(()=>{if(piForecast&&(!currentPI||piForecast.key!==piFingerprint))setPIForecast(null);},[piForecast,currentPI,piFingerprint]);
   const headerPilot=settings.esiSelection?(esi.characters.find(c=>c.id===settings.productionPilot)??esi.characters[0]):undefined;
