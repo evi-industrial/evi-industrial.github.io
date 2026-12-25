@@ -50,8 +50,8 @@ test('capture optimized PI with configured demonstration characters and prices',
  await expect(page.locator('.pi-metrics .pi-savings')).not.toHaveText('—');
  await expect(page.locator('.pi-optimizer')).toContainText('Plan por Personaje');
  await expect(page.locator('.pi-optimizer')).toContainText('Oxygen');
- await expect(page.locator('.acquisition-pane:not([hidden]) .pi-impact strong').last()).not.toHaveText('—');
- const expected=await page.locator('.acquisition-pane:not([hidden]) .pi-impact strong').last().innerText();
+ await expect(page.locator('.pi-metrics .pi-metric-row').nth(1).locator('.pi-metric strong').first()).not.toHaveText('—');
+ const expected=await page.locator('.pi-metrics .pi-metric-row').nth(1).locator('.pi-metric strong').first().innerText();
  await page.getByRole('button',{name:'Aplicar Previsión',exact:true}).click();
  await expect(page.locator('.pi-forecast-strip strong').first()).toHaveText(expected);
  await page.getByRole('button',{name:'Materiales',exact:true}).click();
