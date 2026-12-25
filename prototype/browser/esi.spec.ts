@@ -7,7 +7,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  const origin='https://evi-industrial.github.io',client='8ff2506aaea3482e98728345619f56d2';
  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
  const jwk={...publicKey.export({format:'jwk'}),kid:'fixture-key',alg:'RS256'};
- const payload={iss:'https://login.eveonline.com/',aud:[client,'EVE Online'],sub:'CHARACTER:EVE:12345',name:'Fixture Pilot',scp:['esi-assets.read_assets.v1','esi-universe.read_structures.v1','esi-skills.read_skills.v1','esi-characters.read_blueprints.v1','esi-planets.manage_planets.v1','esi-industry.read_character_jobs.v1'],exp:Math.floor(Date.now()/1000)+3600};
+ const payload={iss:'https://login.eveonline.com/',aud:[client,'EVE Online'],sub:'CHARACTER:EVE:12345',name:'Fixture Pilot',scp:['esi-assets.read_assets.v1','esi-universe.read_structures.v1','esi-skills.read_skills.v1','esi-characters.read_blueprints.v1','esi-planets.manage_planets.v1','esi-industry.read_character_jobs.v1','esi-location.read_location.v1','esi-location.read_ship_type.v1','esi-wallet.read_character_wallet.v1','esi-clones.read_implants.v1'],exp:Math.floor(Date.now()/1000)+3600};
  const base=(x:unknown)=>Buffer.from(JSON.stringify(x)).toString('base64url');
  const signed=base({alg:'RS256',kid:'fixture-key'})+'.'+base(payload);
  const token=signed+'.'+sign('RSA-SHA256',Buffer.from(signed),privateKey).toString('base64url');
@@ -39,6 +39,14 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.route('https://esi.evetech.net/**',async r=>{
   const u=new URL(r.request().url());
   if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers:cors});
+  if(u.pathname==='/characters/12345/')return r.fulfill({headers:cors,json:{corporation_id:12,alliance_id:34}});
+  if(u.pathname==='/corporations/12/')return r.fulfill({headers:cors,json:{name:'Fixture Corp'}});
+  if(u.pathname==='/alliances/34/')return r.fulfill({headers:cors,json:{name:'Fixture Alliance'}});
+  if(u.pathname==='/characters/12345/location/')return r.fulfill({headers:cors,json:{solar_system_id:30000142,station_id:60003760}});
+  if(u.pathname==='/universe/systems/30000142/')return r.fulfill({headers:cors,json:{name:'Jita'}});
+  if(u.pathname==='/characters/12345/ship/')return r.fulfill({headers:cors,json:{ship_type_id:670}});
+  if(u.pathname==='/characters/12345/wallet/')return r.fulfill({headers:cors,json:12345.67});
+  if(u.pathname==='/characters/12345/implants/')return r.fulfill({headers:cors,json:[10212]});
   if(u.pathname.endsWith('/assets/')){assetCalls++;expect(r.request().headers()['authorization']).toBe('Bearer '+token);if(failInventory)return r.fulfill({status:503,headers:cors,body:''});return r.fulfill({headers:{...cors,'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString()},json:[{item_id:100,location_id:60003760,location_type:'station',location_flag:'Hangar',type_id:16274,quantity:70000,is_singleton:false}]});}
   if(u.pathname.endsWith('/blueprints/'))return r.fulfill({headers:{...cors,'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString()},json:[{item_id:101,type_id:4315,location_id:60003760,location_flag:'Hangar',quantity:-2,runs:200,material_efficiency:10,time_efficiency:20}]});
   if(u.pathname.endsWith('/industry/jobs/')){expect(u.searchParams.get('include_completed')).toBe('false');return r.fulfill({headers:{...cors,expires:new Date(Date.now()+120000).toUTCString()},json:[]});}
@@ -54,7 +62,7 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await expect(page).toHaveURL(origin+(alternate?'/next/':'/'));
  await expect(page.getByRole('button',{name:'Diseño',exact:true})).toHaveAttribute('aria-current','page');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await expect(page.locator('.character-name').getByRole('button',{name:'Fixture Pilot',exact:true})).toBeVisible();
+ await expect(page.locator('.character-name').getByRole('button',{name:'Fixture Pilot',exact:true})).toBeVisible();await expect(page.locator('.character-card')).toHaveCount(1);await expect(page.locator('.character-card')).toContainText('12,345.67 ISK');await expect(page.locator('.character-card')).toContainText('Jita · En estación');await expect(page.locator('.character-card img[alt="Fixture Corp"]')).toBeVisible();await expect(page.locator('.character-card img[alt="Fixture Alliance"]')).toBeVisible();await expect(page.locator('.implant-icons img[data-item-icon="10212"]')).toBeVisible();
  await expect(page.getByText('Inventario confirmado',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Estación de inventario',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Estación de inventario',{exact:true}).locator('option:checked')).toHaveText('Jita fixture station');await expect(page.getByLabel('Estación de fabricación',{exact:true}).locator('option[value="60003760"]')).toHaveText('Jita fixture station');
  await expect(page.getByText('Planetas máximos: 5',{exact:false})).toBeVisible();

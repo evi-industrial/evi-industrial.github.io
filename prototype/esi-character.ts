@@ -2,6 +2,11 @@ import type {AccessProvider} from './esi-transport.ts';
 import type {StationCandidate} from './esi-stations.ts';
 type ScopedAccess=(id:string,force:boolean,scope:string)=>Promise<string>;
 export const skillScope='esi-skills.read_skills.v1',structureScope='esi-universe.read_structures.v1';
+export const locationScope='esi-location.read_location.v1',shipScope='esi-location.read_ship_type.v1',walletScope='esi-wallet.read_character_wallet.v1',implantScope='esi-clones.read_implants.v1';
+export const overviewScopes=[locationScope,shipScope,walletScope,implantScope] as const;
+export type Affiliation={corporationId:number;corporationName:string|null;allianceId:number|null;allianceName:string|null};
+export type CharacterLocation={systemId:number;systemName:string|null;docked:boolean;stationName:string|null;stationTypeId:number|null};
+export type CharacterOverview={identity?:Affiliation;location?:CharacterLocation;ship?:number;wallet?:number;implants?:number[]};
 export type SkillSummary={industry:number;advancedIndustry:number;reactions:number;interplanetaryConsolidation:number};
 const safe=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
 export function activeSkills(raw:unknown):SkillSummary{
@@ -13,7 +18,7 @@ export function activeSkills(raw:unknown):SkillSummary{
 export class CharacterData{
  private readonly access:ScopedAccess;private readonly fetcher:typeof fetch;private blockedUntil=0;
  constructor(access:ScopedAccess,fetcher:typeof fetch=globalThis.fetch.bind(globalThis)){this.access=access;this.fetcher=fetcher;}
- private async get(path:string,signal?:AbortSignal,auth?:{id:string;scope:string}){
+ private async request(path:string,signal?:AbortSignal,auth?:{id:string;scope:string}){
   const url=new URL(path,'https://esi.evetech.net');url.searchParams.set('compatibility_date','2026-12-23');url.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');
   for(const force of [false,true]){
    if(signal?.aborted||Date.now()<this.blockedUntil)throw Error('Character data paused');
@@ -24,10 +29,18 @@ export class CharacterData{
    const r=await this.fetcher(url,{headers,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,timeout]):timeout});
    if(r.status===401&&auth&&!force)continue;
    if(r.status===420||r.status===429){const raw=r.headers.get('retry-after')??r.headers.get('x-esi-error-limit-reset'),seconds=raw===null?NaN:Number(raw);this.blockedUntil=Date.now()+(Number.isFinite(seconds)?Math.max(1,seconds):60)*1000;throw Error('Character data rate limited');}
-   if(!r.ok)throw Error('Character data unavailable');return r.json();
+   if(!r.ok)throw Error('Character data unavailable');return r;
   }
   throw Error('Character authorization unavailable');
  }
+ private async get(path:string,signal?:AbortSignal,auth?:{id:string;scope:string}){return (await this.request(path,signal,auth)).json();}
+ private checkedId(id:string){if(!safe(Number(id))||!/^\d+$/.test(id))throw Error('Invalid character');return id;}
+ private async named(path:string,signal?:AbortSignal){try{const raw=await this.get(path,signal);return typeof raw.name==='string'&&raw.name?raw.name:null;}catch{return null;}}
+ async identity(id:string,signal?:AbortSignal):Promise<Affiliation>{const raw=await this.get('/characters/'+this.checkedId(id)+'/',signal);if(!safe(raw.corporation_id)||raw.alliance_id!==undefined&&!safe(raw.alliance_id))throw Error('Invalid affiliation');const [corporationName,allianceName]=await Promise.all([this.named('/corporations/'+raw.corporation_id+'/',signal),raw.alliance_id?this.named('/alliances/'+raw.alliance_id+'/',signal):Promise.resolve(null)]);return {corporationId:raw.corporation_id,corporationName,allianceId:raw.alliance_id??null,allianceName};}
+ async location(id:string,signal?:AbortSignal):Promise<CharacterLocation>{const raw=await this.get('/characters/'+this.checkedId(id)+'/location/',signal,{id,scope:locationScope});if(!safe(raw.solar_system_id)||raw.station_id!==undefined&&!safe(raw.station_id)||raw.structure_id!==undefined&&!safe(raw.structure_id)||raw.station_id&&raw.structure_id)throw Error('Invalid location');const systemName=await this.named('/universe/systems/'+raw.solar_system_id+'/',signal);let stationName=null,stationTypeId=null;const docked=Boolean(raw.station_id||raw.structure_id);if(docked){try{const structure=Boolean(raw.structure_id),data=await this.get('/universe/'+(structure?'structures/'+raw.structure_id:'stations/'+raw.station_id)+'/',signal,structure?{id,scope:structureScope}:undefined);stationName=typeof data.name==='string'&&data.name?data.name:null;stationTypeId=safe(data.type_id)?data.type_id:null;}catch{/* Docked status remains observed even when metadata is inaccessible. */}}return {systemId:raw.solar_system_id,systemName,docked,stationName,stationTypeId};}
+ async ship(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/ship/',signal,{id,scope:shipScope});if(!safe(raw.ship_type_id))throw Error('Invalid ship');return raw.ship_type_id as number;}
+ async wallet(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/wallet/',signal,{id,scope:walletScope});if(typeof raw!=='number'||!Number.isFinite(raw))throw Error('Invalid wallet');return raw;}
+ async implants(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/implants/',signal,{id,scope:implantScope});if(!Array.isArray(raw)||!raw.every(safe))throw Error('Invalid implants');return raw as number[];}
  async station(s:StationCandidate,signal?:AbortSignal):Promise<StationCandidate>{
   if(!safe(Number(s.id))||!/^\d+$/.test(s.id))throw Error('Invalid station');
   const path='/universe/'+(s.kind==='station'?'stations':'structures')+'/'+s.id+'/';

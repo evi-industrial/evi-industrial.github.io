@@ -13,7 +13,7 @@ Next: physical blueprint inventory and PI colonies, account/profile polish, cons
 
 ## Queued — Character overview cards (user reference: Rift Intel, 2026-12-25)
 
-Status: **deferred, not implemented**. Continue the current inventory/pricing and industrial engine review first. The user wants an at-a-glance industrial account overview, inspired by Rift Intel's compact portrait/list composition, not a copy of its interface.
+Status: **first card and read-only overview implementation**. Public affiliation, optional location/ship/wallet/active implants and observed colony counts are implemented; private structure metadata, scope registration and live account verification remain pending. Planet layout details remain in the PI monitor queue. The user wants an at-a-glance industrial account overview, inspired by Rift Intel's compact portrait/list composition, not a copy of its interface.
 
 ### Card contents
 - Character portrait and name; corporation and alliance logos, with accessible names.
@@ -36,3 +36,5 @@ Status: **deferred, not implemented**. Continue the current inventory/pricing an
 ## Queued — PI colony matrix and detail monitor
 
 See [PI monitoring workspace and screenshot reference notes](pi-monitor-queue.md). Research-only, no implementation yet. Preserve the current manual PI planner and complete existing engine/inventory work first.
+
+API references: https://developers.eveonline.com/docs/services/esi/overview/ and https://docs.esi.evetech.net/docs/XML_to_ESI.html . New optional scopes must be enabled for the registered EVE application before real authorization will work. The preview does not change the developer registration.

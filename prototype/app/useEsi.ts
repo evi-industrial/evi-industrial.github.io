@@ -8,7 +8,7 @@ import {EncryptedVault} from '../session-vault.ts';
 import {EsiAssets} from '../esi-transport.ts';
 import {loadStations,snapshotFor} from '../esi-stations.ts';
 import type {StationBatch,StationCandidate} from '../esi-stations.ts';
-import {CharacterData,skillScope,structureScope} from '../esi-character.ts';
+import {CharacterData,skillScope,structureScope,overviewScopes} from '../esi-character.ts';
 import type {SkillSummary} from '../esi-character.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
 import type {Inventory} from '../engine.ts';
@@ -18,7 +18,7 @@ export const sso=new SsoClient(publicClient,callbackURL);
 const accounts=new Accounts(new EncryptedVault(),s=>sso.renew(s));
 const assets=new EsiAssets((id,force)=>accounts.access(id,force));
 const productionAssets=new ProductionAssets((id,force,scope)=>accounts.access(id,force,scope));
-const characterData=new CharacterData((id,force,scope)=>accounts.access(id,force,scope));
+export const characterData=new CharacterData((id,force,scope)=>accounts.access(id,force,scope));
 const isNext=()=>location.origin==='https://evi-industrial.github.io'&&['/next/','/next/index.html'].includes(location.pathname);
 const canConnect=()=>location.origin+location.pathname===callbackURL||isNext();
 export function captureCallback():string|null{
@@ -105,7 +105,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const validBatch=selected&&enabled&&accountStatus==='ready'&&batch&&batchAuth===authKey&&batch.characters.join(',')===key&&batch.expiresAt>clock?batch:null;
  const stationId=selection?.stationId??'';
  const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Date.now()):{stationId,quantities:{},status:'unknown'},[validBatch,stationId,bp]);
- const login=async(extended=false)=>{if(!enabled||loginPending)return;setLoginPending(true);setError(false);try{const destination=await sso.begin(isNext()?callbackURL:location.href,extended?[...scopes,blueprintScope,planetScope,jobScope]:scopes,sessionStorage);if(isNext()){sessionStorage.setItem('eim.next.flow.v1',new URL(destination).searchParams.get('state')!);}else sessionStorage.removeItem('eim.next.flow.v1');location.assign(destination);}catch{setError(true);setLoginPending(false);}};
+ const login=async(extended=false,overview=false)=>{if(!enabled||loginPending)return;setLoginPending(true);setError(false);try{const destination=await sso.begin(isNext()?callbackURL:location.href,overview?[...scopes,blueprintScope,planetScope,jobScope,...overviewScopes]:extended?[...scopes,blueprintScope,planetScope,jobScope]:scopes,sessionStorage);if(isNext()){sessionStorage.setItem('eim.next.flow.v1',new URL(destination).searchParams.get('state')!);}else sessionStorage.removeItem('eim.next.flow.v1');location.assign(destination);}catch{setError(true);setLoginPending(false);}};
  const reload=async()=>{stationNames.current.clear();setBatch(null);setSkills({});setBlueprints({});setColonies({});setJobs({});try{setCharacters(await accounts.list());refresh(x=>x+1);}catch{setError(true);setAccountStatus('error');}};
  const remove=async(id:string)=>{try{await accounts.remove(id);await reload();}catch{setError(true);}};
  const modulesValid=selected&&enabled&&accountStatus==='ready'&&moduleAuth===authKey;
