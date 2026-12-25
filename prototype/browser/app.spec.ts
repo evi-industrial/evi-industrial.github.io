@@ -83,3 +83,41 @@ test('Settings persists and active projects share one station allocation',async(
  await expect(page.getByRole('button',{name:'First',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Second',exact:true})).toBeVisible();
 });
+
+test('published product selection, saved identity and live quotes do not leak demo values',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ const requests:number[]=[];
+ await page.route('https://esi.evetech.net/markets/**',async route=>{
+  const id=Number(new URL(route.request().url()).searchParams.get('type_id'));requests.push(id);
+  const row=(buy:boolean)=>({order_id:id*10+(buy?1:2),type_id:id,location_id:60003760,price:buy?50:60,is_buy_order:buy,volume_remain:100000});
+  await route.fulfill({status:200,contentType:'application/json',headers:{'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+120000).toUTCString(),'access-control-allow-origin':'*','access-control-expose-headers':'x-pages,last-modified,expires'},body:JSON.stringify([row(true),row(false)])});
+ });
+ await page.goto('/app.html');
+ await page.getByRole('textbox',{name:'Buscar producto'}).fill('Rifter');
+ await page.locator('.product-option').filter({hasText:'Rifter Blueprint'}).first().click();
+ await expect(page.locator('.production h2')).toHaveText('Rifter');
+ await expect(page.locator('.production img[data-item-icon="587"]')).toBeVisible();
+ const trit=page.getByRole('row').filter({hasText:'Tritanium'});
+ await expect(trit).toBeVisible();
+ expect(Number((await trit.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(5760000);
+ await expect(trit.getByRole('button',{name:'—',exact:true})).toBeVisible();
+ await expect(page.locator('.big')).toHaveText('—');
+ await page.getByLabel('Nombre del plan').fill('Rifter test');
+ await page.getByRole('button',{name:'Guardar plan'}).click();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ await page.getByLabel('Fuente de precios').selectOption('live');
+ await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await expect(trit.getByRole('button',{name:'50.00',exact:true})).toBeVisible();
+ await page.getByLabel('Nombre del plan').fill('Rifter test');
+ await page.getByRole('button',{name:'Guardar plan'}).click();
+ await page.getByRole('button',{name:'Nuevo plan',exact:true}).click();
+ await expect(page.locator('.production h2')).toHaveText('Helium Fuel Block');
+ await page.getByRole('button',{name:'Planes',exact:true}).click();
+ await page.getByRole('button',{name:'Abrir',exact:true}).click();
+ await expect(page.locator('.production h2')).toHaveText('Rifter');
+ await page.reload();
+ await expect(page.locator('.production h2')).toHaveText('Rifter');
+ await expect(trit.getByRole('button',{name:'50.00',exact:true})).toBeVisible({timeout:20000});
+ expect(requests).toContain(587);expect(requests).toContain(34);
+});
