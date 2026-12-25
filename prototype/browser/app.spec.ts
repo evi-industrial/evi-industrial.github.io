@@ -509,8 +509,8 @@ test('global reference price uses the same requirements and respects per-plan ov
 test('home and profile navigation preserve draft, cash and economic values are distinguished',async({page})=>{
  await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('123');
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
- await expect(page.locator('.dashboard-profit .cash-profit')).toContainText('Ganancia de caja');
- await expect(page.locator('.dashboard-profit .profit-context')).toContainText('Ganancia económica');
+ await expect(page.locator('.dashboard-profit .cash-profit')).toContainText('Ganancia de Caja');
+ await expect(page.locator('.dashboard-profit .profit-context')).toContainText('Ganancia Económica');
  await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
  await page.locator('.brand-home').click();await expect(page.getByLabel('Runs',{exact:true})).toHaveValue('123');
 });
