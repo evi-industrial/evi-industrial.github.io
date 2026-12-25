@@ -18,8 +18,9 @@ export function validateComponents(c:CurrentCatalog,root:IndustrialRecipe,keys:u
  visit(root.id);return [...keys];
 }
 export function componentInputs(c:CurrentCatalog,root:IndustrialRecipe,keys:readonly string[]){
- return [...new Set([root.id,root.blueprintId,...root.materials.map(m=>m.id),...keys.flatMap(k=>{const r=c.recipes.get(k);return r?[r.blueprintId,...r.materials.map(m=>m.id)]:[];})])];
+ return [...new Set([root.id,...root.materials.map(m=>m.id),...keys.flatMap(k=>c.recipes.get(k)?.materials.map(m=>m.id)??[])])];
 }
+export function marketQuoteIds(c:CurrentCatalog,root:IndustrialRecipe,keys:readonly string[]){return [...new Set([...componentInputs(c,root,keys),root.blueprintId,...keys.flatMap(k=>{const r=c.recipes.get(k);return r?[r.blueprintId]:[];})])];}
 export function componentPlan(c:CurrentCatalog,root:IndustrialRecipe,d:Draft,profiles:Readonly<Record<string,Profile>>,inventory:Inventory,stationId:string){
  const keys=validateComponents(c,root,d.components??[]);
  const recipes=new Map<number,IndustrialRecipe>([[root.id,root]]),configs=new Map<number,JobConfig>();

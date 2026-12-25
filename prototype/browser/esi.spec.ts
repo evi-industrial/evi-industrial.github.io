@@ -65,10 +65,10 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
  await expect(page.getByText('Datos automáticos parciales',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Industry (0–5)',{exact:true})).toHaveValue('5');
- await page.getByRole('button',{name:'Diseño',exact:true}).click();
- await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();
  await expect(page.locator('.owned-blueprints')).toContainText('BPC');
  await expect(page.locator('.owned-blueprints').getByRole('button',{name:'200',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await page.getByRole('button',{name:'Planos y Fórmulas',exact:true}).click();
  const bp=page.locator('.blueprint-plan');await expect(bp.getByRole('button',{name:'BPC',exact:true})).toHaveCount(0);
  // A physical copy does not satisfy the original blueprint shopping list.
  await expect(bp.locator('[data-field="remaining"]').getByRole('button',{name:'1',exact:true})).toBeVisible();

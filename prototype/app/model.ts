@@ -53,6 +53,7 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   if(legacyCopyRuns!==undefined&&(!Number.isSafeInteger(legacyCopyRuns)||legacyCopyRuns<1||legacyCopyRuns>100000))throw Error('Invalid legacy copy size');
   if(d.componentBlueprintCost!==undefined){const previous=parseISK(d.componentBlueprintCost);if(additionalBlueprintCost===undefined)additionalBlueprintCost=exactISK(previous);}
   const removed=[...blueprintRemoved];
+  if(d.componentBlueprintCost!==undefined)for(const k of components??[]){const id=catalog?.recipes.get(k)?.blueprintId;if(id!==undefined&&!removed.includes(id))removed.push(id);}
   if(legacy){if(legacy.kind==='bpc'){const old=blueprintPlan(recipe,d.runs,legacy);if(!removed.includes(recipe.blueprintId))removed.push(recipe.blueprintId);legacyCopyRuns=legacy.copyRuns;additionalBlueprintCost=old?.expense==null?null:exactISK(old.expense+(additionalBlueprintCost==null?0n:parseISK(additionalBlueprintCost)));}else if(legacy.source==='provided'){if(!removed.includes(recipe.blueprintId))removed.push(recipe.blueprintId);}else if(legacy.unitPrice!==undefined)blueprintPrices[recipe.blueprintId]=legacy.unitPrice;}
 
   if(d.piStrategy!==undefined&&d.piStrategy!=='best'&&d.piStrategy!=='easy')throw Error('Invalid PI strategy');
