@@ -9,7 +9,7 @@ export function prepareLegacyImport(storage:Pick<Storage,'getItem'>,catalog:Curr
   const variants=[...catalog.recipes].filter(([,r])=>r.id===p.productId);
   if(variants.length!==1){issues.push('Recipe identity requires review: '+p.name);continue;}
   const [recipeKey,r]=variants[0];
-  if(p.runs>100000||p.te%2||p.name.trim().length>100||(r.activity==='reaction'&&(p.me!==0||p.te!==0))){issues.push('Blueprint settings require review: '+p.name);continue;}
+  if(p.runs>100000||p.te%2||!p.name.trim()||p.name.trim().length>100||(r.activity==='reaction'&&(p.me!==0||p.te!==0))){issues.push('Blueprint settings require review: '+p.name);continue;}
   const id='legacy:'+p.id;
   if(ids.has(id)){issues.push('Plan ID conflict: '+p.name);continue;}
   ids.add(id);sourceIds.add(p.id);
