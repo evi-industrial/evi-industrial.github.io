@@ -347,3 +347,27 @@ test('compact account header and mobile layouts remain usable',async({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  }
 });
+
+test('workspace backup downloads, refuses overwrite, and restores paused plans in an empty browser',async({page,browser})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');await page.getByLabel('Nombre del plan').fill('Backup fixture');
+ await page.getByRole('button',{name:'Guardar plan',exact:true}).click();
+ await page.getByRole('button',{name:'Ajustes',exact:true}).click();
+ const backup=page.locator('.backup-panel');
+ const downloadPromise=page.waitForEvent('download');await backup.getByRole('button',{name:'Exportar datos'}).click();const download=await downloadPromise;
+ const file=await download.path();expect(file).toBeTruthy();
+ await backup.getByLabel('Revisar copia JSON').setInputFiles(file!);
+ await expect(backup.getByText('1 planes recuperables',{exact:false})).toBeVisible();
+ await expect(backup.getByRole('button',{name:'Restaurar copia'})).toBeDisabled();
+ const fresh=await browser.newContext({baseURL:new URL(page.url()).origin});
+ try{
+  const p=await fresh.newPage();await p.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+  await p.goto('/app.html');await p.getByRole('button',{name:'Ajustes',exact:true}).click();const panel=p.locator('.backup-panel');
+  await panel.getByLabel('Revisar copia JSON').setInputFiles(file!);await panel.getByRole('button',{name:'Restaurar copia'}).click();
+  await p.getByRole('button',{name:'Planes',exact:true}).click();
+  await expect(p.locator('.plan-entry').filter({hasText:'Backup fixture'})).toContainText('Revisión pendiente');
+  await p.getByRole('button',{name:'Abrir',exact:true}).click();
+  await expect(p.getByRole('button',{name:'Empezar proyecto',exact:true})).toBeDisabled();
+  await expect(p.getByRole('button',{name:'Copiar lista',exact:true})).toBeDisabled();
+ }finally{await fresh.close();}
+});
