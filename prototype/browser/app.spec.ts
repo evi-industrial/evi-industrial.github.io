@@ -4,17 +4,20 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   // Validate the exact image requests without relying on an external CDN in regression tests.
   await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#444"/></svg>'}));
   await page.goto('/app.html');
-  await expect(page.locator('img[data-item-icon]')).toHaveCount(12);
+  await expect(page.locator('img[data-item-icon]')).toHaveCount(11);
   await expect(page.locator('img[data-item-icon="4247"]')).toHaveAttribute('src','https://images.evetech.net/types/4247/icon?size=64');
-  await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveAttribute('src','https://images.evetech.net/types/4315/bp?size=32');
+  await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveCount(0);
+  await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();
+  await expect(page.locator('.blueprint-plan img[data-item-icon="4315"]')).toHaveAttribute('src','https://images.evetech.net/types/4315/bp?size=32');
+  await page.getByRole('button',{name:'Materiales',exact:true}).click();
   const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
   await expect(helium.locator('img')).toHaveAttribute('src','https://images.evetech.net/types/16274/icon?size=32');
   const amount=async()=>{const text=await helium.locator('td').nth(1).innerText();return Number(text.replace(/[^0-9]/g,''));};
   expect(await amount()).toBe(21000);
-  await page.getByLabel('ME',{exact:true}).selectOption('0');expect(await amount()).toBe(30000);
+  await page.getByLabel('ME',{exact:true}).fill('0');expect(await amount()).toBe(30000);
   const before=await page.locator('.output').innerText();
-  await page.getByLabel('TE',{exact:true}).selectOption('0');expect(await amount()).toBe(30000);expect(await page.locator('.output').innerText()).not.toBe(before);
-  await page.getByLabel('ME',{exact:true}).selectOption('10');
+  await page.getByLabel('TE',{exact:true}).fill('0');expect(await amount()).toBe(30000);expect(await page.locator('.output').innerText()).not.toBe(before);
+  await page.getByLabel('ME',{exact:true}).fill('10');
   const profit=await page.locator('.big').innerText();
   await helium.getByRole('button',{name:'120.00',exact:true}).dblclick();
   await page.getByRole('textbox',{name:'Precio manual'}).fill('0');
@@ -44,7 +47,7 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   expect(errors).toEqual([]);
 });
 
-test('unreadable development draft is never overwritten',async({page})=>{await page.addInitScript(()=>localStorage.setItem('eim.development.slice.v1','invalid-json'));await page.goto('/app.html');await expect(page.getByRole('alert')).toContainText('Se conserva intacto');await page.getByLabel('ME',{exact:true}).selectOption('0');expect(await page.evaluate(()=>localStorage.getItem('eim.development.slice.v1'))).toBe('invalid-json');});
+test('unreadable development draft is never overwritten',async({page})=>{await page.addInitScript(()=>localStorage.setItem('eim.development.slice.v1','invalid-json'));await page.goto('/app.html');await expect(page.getByRole('alert')).toContainText('Se conserva intacto');await page.getByLabel('ME',{exact:true}).fill('0');expect(await page.evaluate(()=>localStorage.getItem('eim.development.slice.v1'))).toBe('invalid-json');});
 
 test('Settings persists and active projects share one station allocation',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
@@ -156,21 +159,23 @@ test('Settings industrial profile changes shared material quantities, job time a
 test('BPC acquisition and job split update the shared draft',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
  await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('450');
+ await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();
  const bp=page.locator('.blueprint-plan');await bp.getByLabel('Tipo',{exact:true}).selectOption('bpc');
  await expect(bp.getByRole('button',{name:'3',exact:true})).toBeVisible();
  await bp.getByRole('button',{name:'—',exact:true}).dblclick();await bp.getByRole('textbox',{name:'Precio manual'}).fill('1000');await bp.getByRole('textbox',{name:'Precio manual'}).press('Enter');
  await expect(bp.getByRole('button',{name:'3000.00',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.getByRole('button',{name:'3000.00 ISK',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.reload();await expect(bp.getByLabel('Tipo',{exact:true})).toHaveValue('bpc');
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.reload();await page.getByRole('button',{name:'Blueprints y fórmulas',exact:true}).click();await expect(bp.getByLabel('Tipo',{exact:true})).toHaveValue('bpc');
 });
 
 test('component manufacturing recalculates materials and persists selected variant',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
  await page.goto('/app.html');
  await page.getByRole('textbox',{name:'Buscar producto'}).fill('Orca');
- await page.locator('.product-option').filter({hasText:'Orca Blueprint'}).first().click();
+ await page.locator('.product-option').filter({hasText:'Orca'}).first().click();
  await expect(page.locator('.production h2')).toHaveText('Orca');
  await page.getByLabel('Runs',{exact:true}).fill('1');
+ await page.getByText('Fabricar componentes',{exact:true}).click();
  const choice=page.locator('.component-choice').first();
  await expect(choice).toBeVisible();
  const item=await choice.locator('.item').first().innerText();
@@ -200,6 +205,7 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'}).first();
  const before=await helium.locator('td').nth(1).innerText();
+ await page.getByRole('button',{name:'PI / Hielo',exact:true}).click();
  await page.getByRole('button',{name:'Minería de hielo',exact:true}).click();
  await expect(page.getByText('Bloques recomendados',{exact:true})).toBeVisible();
  const ice=page.locator('.acquisition-content');
@@ -210,11 +216,13 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
  await expect(page.getByText('Precios pendientes para recomendar una ruta.',{exact:false})).toBeVisible();
  await page.reload();
+ await page.getByRole('button',{name:'PI / Hielo',exact:true}).click();
  await page.getByRole('button',{name:'Minería de hielo',exact:true}).click();
  await expect(page.getByText('Bloques recomendados',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.getByLabel('Simular inventario confirmado').uncheck();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
+ await page.getByRole('button',{name:'PI / Hielo',exact:true}).click();
  await page.getByRole('button',{name:'Minería de hielo',exact:true}).click();
  await expect(page.locator('.acquisition-content').getByText('Inventario pendiente de confirmar.',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Copiar hielo'})).toHaveCount(0);
