@@ -12,13 +12,14 @@ export function effectiveIndustryProfiles(manual:Readonly<Record<string,Profile>
  }
  return result;
 }
-export function effectivePIProfiles(manual:readonly PIProfile[],characters:readonly {id:string;name:string}[],skills:Readonly<Record<string,SkillSummary>>,committed:Readonly<Record<string,number>>){
+export function effectivePIProfiles(manual:readonly PIProfile[],characters:readonly {id:string;name:string}[],skills:Readonly<Record<string,SkillSummary>>,committed:Readonly<Record<string,number>>,colonyCounts:Readonly<Record<string,number>>={}){
  const automatic:PIProfile[]=[];
  for(const c of characters){const skill=skills[c.id];if(!skill)continue;
   const maxPlanets=1+skill.interplanetaryConsolidation,used=committed[c.id];
   // Capacity is not availability. Require explicit allocation before counting it.
   if(used===undefined||!Number.isSafeInteger(used)||used<0||used>maxPlanets)continue;
-  automatic.push({id:'esi:'+c.id,name:c.name,maxPlanets,committed:used});
+  const actual=colonyCounts[c.id];if(actual!==undefined&&(!Number.isSafeInteger(actual)||actual<0||actual>maxPlanets))continue;
+  automatic.push({id:'esi:'+c.id,name:c.name,maxPlanets,committed:Math.max(used,actual??0)});
  }
  const names=new Set(characters.map(c=>c.name.trim().toLowerCase()));
  return [...manual.filter(p=>!names.has(p.name.trim().toLowerCase())),...automatic];
