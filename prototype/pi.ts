@@ -8,8 +8,8 @@ const int=(n:number,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&
 const safe=(n:number)=>{if(!int(n))throw Error('Unsafe PI quantity');return n;};
 const add=(m:Map<number,number>,id:number,q:number)=>{if(q)m.set(id,safe((m.get(id)??0)+q));};
 export function availablePlanets(profiles:readonly PIProfile[]):number{
- const ids=new Set<string>();let slots=0;
- for(const p of profiles){if(!p.id||ids.has(p.id)||!p.name.trim()||!int(p.maxPlanets,1,6)||!int(p.committed,0,p.maxPlanets))throw Error('Invalid PI character capacity');ids.add(p.id);slots+=p.maxPlanets-p.committed;}
+ const ids=new Set<string>(),names=new Set<string>();let slots=0;
+ for(const p of profiles){if(!p.id||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||names.has(p.name.trim().toLowerCase())||!int(p.maxPlanets,1,6)||!int(p.committed,0,p.maxPlanets))throw Error('Invalid PI character capacity');ids.add(p.id);names.add(p.name.trim().toLowerCase());slots+=p.maxPlanets-p.committed;}
  if(slots>120)throw Error('PI capacity exceeds preview limit');return slots;
 }
 export function validateSchedule(s:PISchedule){if(![s.extractHours,s.p2Hours,s.p3Hours].every(n=>int(n,0,720))||!int(s.rawPerHour,0,10000000)||![s.basicFactories,s.p2Factories,s.p3Factories].every(n=>int(n,1,40)))throw Error('Invalid PI schedule');return s;}
