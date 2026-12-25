@@ -1,17 +1,42 @@
 {
   "format": "eim-development-candidate",
-  "commit": "0b675485231cc8954933632f909fbbf3057a446e",
+  "commit": "d9eb1f64546442375f4d30ed27fb956250b4bf94",
   "sde": "/tranquility/20261217T111834Z/",
   "files": [
     {
-      "path": "site/assets/app-BG17BVjV.js",
-      "bytes": 162533,
-      "sha256": "c31969df72a22e353bd28cb57df8dee9cff1a9a1e1dbc2e714375366c02ec990"
+      "path": "site/FONT-LICENSE.txt",
+      "bytes": 6235,
+      "sha256": "56027070a748db90a33c074bf7b9b7f0df66dd38a8a0d3e3a951f79035f9c4a0"
     },
     {
-      "path": "site/assets/app-Buzj7zkl.css",
-      "bytes": 10248,
-      "sha256": "3fee309a660c877e3cd1fa4fbba69789e6481cece4a58cdfc7c085934edab5a9"
+      "path": "site/assets/app-BMACxMDH.css",
+      "bytes": 39961,
+      "sha256": "bf3aa18f83993488cc83dcc60b869b0cc064f51dbafc18f40051ecd46dd6fecf"
+    },
+    {
+      "path": "site/assets/app-BnPGQccq.js",
+      "bytes": 186470,
+      "sha256": "680fe88197daa1db190c54ec21396b9931b95fc4028becfbdf7bac4df6341bfd"
+    },
+    {
+      "path": "site/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+      "bytes": 22984,
+      "sha256": "f158417e9207b5362f9b71a2fe779ce5bb836ad972f38445c3163af39d2c998d"
+    },
+    {
+      "path": "site/assets/barlow-semi-condensed-latin-600-normal-DyOfdMBA.woff",
+      "bytes": 20028,
+      "sha256": "4b949f7e4f39840f7a80d5bd03a043a7ef9fe36e95d490188738695337df2748"
+    },
+    {
+      "path": "site/assets/barlow-semi-condensed-latin-700-normal-BMyZXq_9.woff",
+      "bytes": 19940,
+      "sha256": "1132749c992385f3be61ed778030b8a9dcada78e10cfc41b3f841c2322d16429"
+    },
+    {
+      "path": "site/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2",
+      "bytes": 23244,
+      "sha256": "fb958c8c20a05552ac8a85d925d96028d52565792650e941a5fe96b6997aa5cb"
     },
     {
       "path": "site/assets/client-CV7x7gqQ.js",
@@ -66,7 +91,7 @@
     {
       "path": "site/index.html",
       "bytes": 889,
-      "sha256": "c50fbad75839509602640fc8e68be096e0a467c702c3b684c29a97df9a5ae4da"
+      "sha256": "c4d0cc19c9432c5d96c2a6c75df10bff096d04adc001c94fac43dc5f14fd34a6"
     }
   ]
 }
