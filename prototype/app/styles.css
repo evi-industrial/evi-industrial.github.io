@@ -340,3 +340,6 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .courier-group{padding:10px;border:1px solid var(--border);border-radius:8px;margin:8px 0}
 .courier-group summary{cursor:pointer;font-weight:600}.courier-group-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:4px 0}
 .courier-breakdown .table-wrap,.sale-options{overflow-x:auto}.sale-options{margin:12px 0 8px}.sale-options table{width:100%;table-layout:auto}.sale-options td,.sale-options th{padding:7px 8px;text-align:right;white-space:nowrap}.sale-options td:first-child,.sale-options th:first-child{text-align:left}.sale-options td:last-child,.sale-options th:last-child{text-align:center}.sale-options button{min-width:64px;padding:5px 9px}.sale-options button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.sale-recommendation{display:block;color:var(--muted);white-space:normal}.sale-gain{color:var(--positive)}.sale-loss{color:var(--loss)}
+
+/* Courier disclosure occupies its own complete grid row, preserving the existing PI/Ice/Route panel geometry. */
+.requirements-pane>.courier-group{grid-column:1/-1;min-width:0;max-width:100%;margin:0}
