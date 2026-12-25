@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {prepareLegacyImport,importLegacyPlans} from './legacy-import.ts';
+import {defaults,savePlan} from './workspace.ts';
+import {helium} from '../helium.ts';
+const r={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing' as const,baseSeconds:900,legacyCopyRuns:null};
+const c={release:'fixture',recipes:new Map([['4315:m:4247',r]]),names:new Map([[4247,r.name]])};
+const raw=JSON.stringify({plans:[{id:'old',name:'Fuel',data:{item:4247,fields:{runs:'200',me:'10',te:'20'},over:{cost:123}}},{id:'unknown',name:'Other',data:{item:999,fields:{runs:'1',me:'0',te:'0'}}}]});
+const storage={getItem:(k:string)=>k==='industry.manager.v2'?raw:null};
+const prepared=prepareLegacyImport(storage,c,[],1);assert.equal(prepared.plans.length,1);assert.equal(prepared.plans[0].needsReview,true);assert.equal(prepared.plans[0].active,false);assert.deepEqual(prepared.plans[0].draft.manual,{});
+const w=importLegacyPlans(defaults(),prepared.plans);assert.equal(w.plans.length,1);assert.equal(importLegacyPlans(w,prepared.plans).plans.length,1);
+assert.equal(prepareLegacyImport(storage,c,w.plans,2).plans.length,0);assert.equal(storage.getItem('industry.manager.v2'),raw);
+const selected={...w,selectedId:w.plans[0].id,draft:w.plans[0].draft};
+assert.throws(()=>savePlan(selected,'Fuel','unused',2,true),/review/i);
+console.log('PASS read-only legacy plan import, idempotence and activation guard');
