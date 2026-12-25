@@ -47,6 +47,11 @@ export class JitaMarket{
   if(signal?.aborted||expires<=this.clock())throw Error('Market revision expired');
   const result=quoteOrders(id,orders,this.clock(),expires);this.cache.set(id,result);return result;
  }
+ async partialBatch(ids:readonly number[],signal?:AbortSignal,onQuote?:(q:MarketQuote)=>void){
+  const quotes=new Map<number,MarketQuote>(),missing:number[]=[];
+  for(const id of new Set(ids)){if(signal?.aborted)throw Error('Market cancelled');try{const q=await this.get(id,signal);if(signal?.aborted)throw Error('Market cancelled');quotes.set(id,q);onQuote?.(q);}catch{if(signal?.aborted)throw Error('Market cancelled');missing.push(id);}}
+  return {quotes,missing};
+ }
  async batch(ids:readonly number[],signal?:AbortSignal):Promise<Map<number,MarketQuote>>{
   const out=new Map<number,MarketQuote>();
   for(const id of new Set(ids)){if(signal?.aborted)throw Error('Market cancelled');out.set(id,await this.get(id,signal));}
