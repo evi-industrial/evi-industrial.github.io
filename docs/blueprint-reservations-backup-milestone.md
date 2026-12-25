@@ -1,0 +1,10 @@
+# Personal industry jobs, reservations and backups
+
+Development branch only. No published site change.
+
+- Optional industry job scope reads personal jobs with include_completed=false. Active, paused and ready jobs exclude their blueprint IDs; unknown and expired job data do not grant acquisition credit.
+- Shared priority reservation uses exact matching recipe, pilot, station, ME/TE and BPC runs. Whole physical records reserved once, including stacks conservatively. Manual provided declarations block credit for overlapping types. Planned job boundaries are unchanged. Matching reserved copies reduce the planned acquisition cost, not historical paid costs. Corporate jobs, mixed-copy efficiencies, partial copies and owned blueprint opportunity valuation are not modeled by this reservation method. Verify actual availability in the client.
+- Workspace backup exports plans, draft, local settings and review history, without reading the token vault. JSON inspection validates before restore; restoration is restricted to a fresh workspace, pauses all plans and preserves history while requiring a new inventory observation. Previous manual stock stays in the backup file, not as live stock in the restored workspace. No automatic migration of legacy OAuth sessions.
+- [51706892784](https://github.com/evi-industrial/evi-industrial.github.io/actions/runs/51706892784): typecheck, engines, build, all 18 Chromium cases passed, including mock industry scopes and an acquisition offset. Backup implementation [51707065520](https://github.com/evi-industrial/evi-industrial.github.io/actions/runs/51707065520) passed typecheck, engine tests and build; browser run pending at writing. Added download/restore scenario [51707152273](https://github.com/evi-industrial/evi-industrial.github.io/actions/runs/51707152273), pending. Private live OAuth and corporate jobs not verified.
+
+Next: finish backup browser checks, per-project industrial configurations, visual screenshots and client parity, verify release candidate packaging. Keep main unchanged until explicit deployment approval.
