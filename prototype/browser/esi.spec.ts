@@ -22,9 +22,9 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
   const requestURL=new URL(r.request().url()),path=requestURL.pathname;
   if(alternate&&path==='/'&&(requestURL.searchParams.has('code')||requestURL.searchParams.has('error'))){return r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="referrer" content="no-referrer"><script>'+readFileSync('public/oauth-bridge.js','utf8')+'</script><div>Legacy callback fallback</div>'});}
   const resolvedPath=alternate&&path.startsWith('/next/')?path.slice(5):path;
-  if(resolvedPath!=='/'&&resolvedPath!=='/catalog-current.json'&&!/^\/assets\/[A-Za-z0-9_.-]+\.(js|css)$/.test(resolvedPath)){await r.abort();return;}
+  if(resolvedPath!=='/'&&resolvedPath!=='/catalog-current.json'&&!/^\/assets\/[A-Za-z0-9_.-]+\.(js|css|woff2?|txt)$/.test(resolvedPath)){await r.abort();return;}
   const file=resolve('dist',resolvedPath==='/'?'app.html':resolvedPath.slice(1));
-  const types:Record<string,string>={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'};
+  const types:Record<string,string>={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.woff':'font/woff'};
   await r.fulfill({status:200,contentType:types[extname(file)]??'application/octet-stream',body:readFileSync(file)});
  });
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
