@@ -27,6 +27,19 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - run: node --experimental-strip-types package-preview.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eim-review-candidate
+          path: prototype/release-candidate/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eim-visual-review
+          path: prototype/visual-review/
+          retention-days: 14
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: eim-development-preview
