@@ -29,7 +29,7 @@ test('capture desktop and mobile review evidence',async({page})=>{
      return {left:r.left,right:r.right,clientWidth:block.clientWidth,scrollWidth:block.scrollWidth,cells};
     }));
     expect(tables.length).toBeGreaterThan(0);
-    for(const g of tables){expect(g.cells).toHaveLength(5);expect(g.cells.every((c,i)=>c.width>0&&(i===4||c.text?.trim()))).toBeTruthy();if(width===1440){expect(g.scrollWidth,JSON.stringify(g)).toBeLessThanOrEqual(g.clientWidth+2);expect(g.cells[4].right,JSON.stringify(g)).toBeLessThanOrEqual(g.right+1);}}
+    for(const g of tables){expect(g.cells).toHaveLength(6);expect(g.cells.every((c,i)=>c.width>0&&(i>=4||c.text?.trim()))).toBeTruthy();if(width===1440){expect(g.scrollWidth,JSON.stringify(g)).toBeLessThanOrEqual(g.clientWidth+2);expect(g.cells[5].right,JSON.stringify(g)).toBeLessThanOrEqual(g.right+1);}}
    }
    await page.screenshot({path:dir+'/'+key+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});
    if(key==='settings'){for(const [tab,file] of [['Inventario','stock'],['Finanzas','finance'],['Producción','production'],['PI / Hielo','pi-settings'],['Apariencia','appearance'],['Respaldo','backup']]){await page.locator('.settings-nav').getByRole('button',{name:tab,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth),file).toBeLessThanOrEqual(width+1);await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();}
