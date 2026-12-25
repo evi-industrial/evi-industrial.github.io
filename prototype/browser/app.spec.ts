@@ -141,7 +141,7 @@ test('Settings industrial profile changes shared material quantities, job time a
  await page.goto('/app.html');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
- await page.getByLabel('ID del sistema solar').fill('30000142');
+ await page.getByText('Ajustes avanzados',{exact:true}).click();await page.getByLabel('ID del sistema solar').fill('30000142');
  await page.getByLabel('Runs máximos por trabajo').fill('100');
  await page.getByLabel('Bonus materiales estructura (%)').fill('1');
  await page.getByLabel('Industry (0–5)',{exact:true}).fill('5');

@@ -44,6 +44,7 @@ export class CharacterData{
  async wallet(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/wallet/',signal,{id,scope:walletScope});if(typeof raw!=='number'||!Number.isFinite(raw))throw Error('Invalid wallet');return raw;}
  async implants(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/implants/',signal,{id,scope:implantScope});if(!Array.isArray(raw)||!raw.every(safe))throw Error('Invalid implants');return raw as number[];}
  async colony(id:string,planetId:number,signal?:AbortSignal,systemId?:number):Promise<ColonyObservation>{if(!safe(planetId))throw Error('Invalid planet');const r=await this.request('/characters/'+this.checkedId(id)+'/planets/'+planetId+'/',signal,{id,scope:'esi-planets.manage_planets.v1'});const pins=readColonyLayout(await r.json()),observedAt=Date.now(),expires=Date.parse(r.headers.get('expires')??'');const [name,systemName]=await Promise.all([this.named('/universe/planets/'+planetId+'/',signal),safe(systemId)?this.named('/universe/systems/'+systemId+'/',signal):Promise.resolve(null)]);return {name,systemName,pins,observedAt,expiresAt:Number.isFinite(expires)?expires:observedAt+300000};}
+ async systemInfo(id:number,signal?:AbortSignal){if(!safe(id))throw Error('Invalid system');const raw=await this.get('/universe/systems/'+id+'/',signal);if(typeof raw.name!=='string'||typeof raw.security_status!=='number'||!Number.isFinite(raw.security_status))throw Error('System data unavailable');return {name:raw.name,security:raw.security_status};}
  async station(s:StationCandidate,signal?:AbortSignal):Promise<StationCandidate>{
   if(!safe(Number(s.id))||!/^\d+$/.test(s.id))throw Error('Invalid station');
   const path='/universe/'+(s.kind==='station'?'stations':'structures')+'/'+s.id+'/';
@@ -52,7 +53,7 @@ export class CharacterData{
   else{for(const id of [...new Set(s.characterIds)]){if(signal?.aborted)throw Error('Cancelled');try{raw=await this.get(path,signal,{id,scope:structureScope});break;}catch(e){if(signal?.aborted||Date.now()<this.blockedUntil)throw e;}}if(!raw)throw Error('Station name unavailable');}
   const system=raw.system_id??raw.solar_system_id;
   if(typeof raw.name!=='string'||!raw.name||!safe(system))throw Error('Unknown station metadata');
-  return {...s,name:raw.name,systemId:system};
+  return {...s,name:raw.name,systemId:system,...(safe(raw.type_id)?{typeId:raw.type_id}:{})};
  }
  async skills(id:string,signal?:AbortSignal){if(!safe(Number(id))||!/^\d+$/.test(id))throw Error('Invalid character');return activeSkills(await this.get('/characters/'+id+'/skills/',signal,{id,scope:skillScope}));}
 }

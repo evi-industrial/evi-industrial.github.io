@@ -1,10 +1,11 @@
+import type {FacilityPreset} from './facility-preset.ts';
 import {blueprintRunChunks} from './blueprint-plan.ts';
 import {calculateJob,baseEfficiency,installationLedger} from '../industry.ts';
 import type {Efficiency,InstallationRates} from '../industry.ts';
 import type {IndustrialRecipe} from '../catalog.ts';
 import type {PublicIndustryData} from '../industry-data.ts';
 import type {Material} from '../engine.ts';
-export type Profile={systemId:string;maxRuns:number;efficiency:Efficiency;rates:InstallationRates};
+export type Profile={systemId:string;maxRuns:number;efficiency:Efficiency;rates:InstallationRates;preset?:FacilityPreset};
 export const emptyProfile:Profile={systemId:'',maxRuns:0,efficiency:baseEfficiency,rates:{systemIndex:null,facilityTax:null,scc:null,alphaTax:null,additionalTax:null,costReductions:[]}};
 const integer=(n:unknown,min:number,max:number):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=min&&n<=max;
 export function validateProfile(value:unknown):Profile{
@@ -13,6 +14,7 @@ export function validateProfile(value:unknown):Profile{
  const reductions=(a:unknown)=>Array.isArray(a)&&a.length<=20&&a.every(n=>integer(n,0,1000000));
  const e=p.efficiency,r=p.rates;
  if(!reductions(e.materialReductions)||!reductions(e.timeReductions)||!reductions(e.otherSkillTimeReductions)||![e.industry,e.advancedIndustry,e.reactions].every(n=>integer(n,0,5))||!reductions(r.costReductions)||![r.systemIndex,r.facilityTax,r.scc,r.alphaTax,r.additionalTax].every(n=>n===null||integer(n,0,1000000)))throw Error('Invalid profile rates');
+ if(p.preset){const q=p.preset;if(!['NPC','Raitaru','Azbel','Sotiyo','Athanor','Tatara','Astrahus','Fortizar','Keepstar'].includes(q.hull)||!['high','low','null'].includes(q.space)||![0,1,2].includes(q.materialRig)||![0,1,2].includes(q.timeRig)||!['omega','alpha','unknown'].includes(q.clone)||typeof q.taxEstimated!=='boolean'||q.stationId!==undefined&&!/^\\d+$/.test(q.stationId))throw Error('Invalid preset');}
  return structuredClone(p);
 }
 export function plannedJobs(recipe:IndustrialRecipe,runs:number,me:number,te:number,p?:Profile,copyRuns?:number){

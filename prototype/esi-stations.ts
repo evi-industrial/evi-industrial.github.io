@@ -2,7 +2,7 @@ import {buildAssetSnapshot} from './esi-inventory.ts';
 import type {CharacterAssets} from './esi-inventory.ts';
 import type {EsiAssets} from './esi-transport.ts';
 import type {Snapshot} from './reservations.ts';
-export type StationCandidate={id:string;kind:'station'|'structure';characterIds:string[];name:string|null;systemId:number|null};
+export type StationCandidate={id:string;kind:'station'|'structure';characterIds:string[];name:string|null;systemId:number|null;typeId?:number};
 export type StationBatch={characters:string[];responses:CharacterAssets[];expiresAt:number;stations:StationCandidate[]};
 export function discoverStations(ids:readonly string[],responses:readonly CharacterAssets[],blueprints:ReadonlySet<number>,now:number):StationBatch{
  const characters=[...new Set(ids)].sort();

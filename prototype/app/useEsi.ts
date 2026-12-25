@@ -40,7 +40,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const [batchAuth,setBatchAuth]=useState('');
  const [moduleAuth,setModuleAuth]=useState('');
  const [moduleErrors,setModuleErrors]=useState<Record<string,boolean>>({});
- const stationNames=useRef(new Map<string,{name:string;systemId:number}>());
+ const stationNames=useRef(new Map<string,{name:string;systemId:number;typeId?:number}>());
  const [clock,setClock]=useState(Date.now()),[observationAt,setObservationAt]=useState<number|null>(null);
  const bp=useMemo(()=>new Set([...catalog.recipes.values()].map(r=>r.blueprintId)),[catalog]);
  const enabled=canConnect();
@@ -70,7 +70,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
      const permitted=station.characterIds.filter(id=>characters.some(c=>c.id===id&&c.scopes.includes(structureScope)));
      const authIds=[...new Set([...permitted,...characters.filter(c=>c.scopes.includes(structureScope)).map(c=>c.id)])];
      if(station.kind==='structure'&&!authIds.length)continue;
-     try{const resolved=await characterData.station({...station,characterIds:station.kind==='structure'?authIds:station.characterIds},ctrl.signal);if(ctrl.signal.aborted)continue;if(resolved.name&&resolved.systemId){stationNames.current.set(resolved.id,{name:resolved.name,systemId:resolved.systemId});setBatch(b=>b?{...b,stations:b.stations.map(s=>s.id===resolved.id?{...s,name:resolved.name,systemId:resolved.systemId}:s)}:b);}}catch{}
+     try{const resolved=await characterData.station({...station,characterIds:station.kind==='structure'?authIds:station.characterIds},ctrl.signal);if(ctrl.signal.aborted)continue;if(resolved.name&&resolved.systemId){stationNames.current.set(resolved.id,{name:resolved.name,systemId:resolved.systemId,typeId:resolved.typeId});setBatch(b=>b?{...b,stations:b.stations.map(s=>s.id===resolved.id?{...s,name:resolved.name,systemId:resolved.systemId,typeId:resolved.typeId}:s)}:b);}}catch{}
    }};
    await Promise.all(Array.from({length:Math.min(4,stations.length)},resolveNames));
    if(!ctrl.signal.aborted)setStationNamesLoading(false);
