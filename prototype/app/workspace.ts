@@ -1,3 +1,5 @@
+import {validateHistory} from './project-history.ts';
+import type {ProjectHistory} from './project-history.ts';
 import type {EsiSelection} from './useEsi.ts';
 import {validateManualStations} from './manual-inventory.ts';
 import type {ManualStations} from './manual-inventory.ts';
@@ -18,9 +20,9 @@ import type {Profile} from './industry-profile.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string};
+export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string;productionPilot?:string;productionStation?:string;piCommitted?:Record<string,number>};
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number;legacySourceId?:string;needsReview?:boolean};
-export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[]};
+export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[];history?:ProjectHistory};
 export const workspaceKey='eim.development.workspace.v1';
 export function defaults(draft:Draft=initialDraft):Workspace{return {version:1,settings:{language:'es',channel:'private-contract',stationId:'demo',inventoryConfirmed:true,prices:{16274:'120.00'}},draft,selectedId:null,plans:[]};}
 const channels:SaleChannel[]=['private-contract','instant-market','market-order','direct'];
@@ -39,6 +41,9 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  if(w.settings.guestStationId!==undefined&&(typeof w.settings.guestStationId!=='string'||!isGuest(w.settings.guestStationId)))throw Error('Unknown guest station');
  if(w.settings.esiSelection!==undefined){const e=w.settings.esiSelection,validId=(id:unknown)=>typeof id==='string'&&/^[1-9]\d*$/.test(id)&&Number.isSafeInteger(Number(id));if(!e||!(e.stationId===null||validId(e.stationId))||!(e.characterIds===null||(Array.isArray(e.characterIds)&&e.characterIds.every(validId)&&new Set(e.characterIds).size===e.characterIds.length))||w.settings.stationId!==(e.stationId??'esi-pending'))throw Error('Invalid ESI selection');}
  else if(!isGuest(w.settings.stationId))throw Error('Unknown inventory station');
+ for(const id of [w.settings.productionPilot,w.settings.productionStation])if(id!==undefined&&(typeof id!=='string'||! /^[1-9]\d*$/.test(id)||!Number.isSafeInteger(Number(id))))throw Error('Invalid production selection');
+ if(w.settings.piCommitted!==undefined){if(!w.settings.piCommitted||typeof w.settings.piCommitted!=='object'||Array.isArray(w.settings.piCommitted))throw Error('Invalid PI commitments');for(const [id,n] of Object.entries(w.settings.piCommitted))if(!/^[1-9]\d*$/.test(id)||!Number.isSafeInteger(Number(id))||!Number.isInteger(n)||n<0||n>6)throw Error('Invalid PI commitment');}
+ const history=w.history===undefined?undefined:validateHistory(w.history);
  const allowed=['jita-buy','jita-sell','jita-split'];
  if(w.settings.marketMode!==undefined&&!['demo','live'].includes(w.settings.marketMode))throw Error('Invalid market mode');
  if([w.settings.buyReference,w.settings.sellReference].some(x=>x!==undefined&&!allowed.includes(x)))throw Error('Invalid market reference');
@@ -54,7 +59,7 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
   seen.add(p.id);return {...p,draft:validateDraft(p.draft,c)};
  });
  if(w.selectedId!==null&&!seen.has(w.selectedId))throw Error('Unknown selected plan');
- return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c),...(manualStations===undefined?{}:{manualStations}),...(w.settings.industryProfiles===undefined?{}:{industryProfiles:profiles}),...(w.settings.livePrices===undefined?{}:{livePrices:validatePrices(w.settings.livePrices,c)})},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans};
+ return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c),...(manualStations===undefined?{}:{manualStations}),...(w.settings.industryProfiles===undefined?{}:{industryProfiles:profiles}),...(w.settings.livePrices===undefined?{}:{livePrices:validatePrices(w.settings.livePrices,c)})},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans,...(history===undefined?{}:{history})};
 }
 export function savePlan(w:Workspace,name:string,id:string,now:number,start=false):Workspace{
  const clean=name.trim();if(!clean||clean.length>100||!id||!Number.isFinite(now))throw Error('Invalid plan name');
