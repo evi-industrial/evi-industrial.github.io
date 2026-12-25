@@ -1,0 +1,72 @@
+import {useEffect,useMemo,useState} from 'react';
+import {SsoClient} from '../sso.ts';
+import type {CharacterClaims} from '../sso.ts';
+import {Accounts,assetScope,scopes} from '../accounts.ts';
+import {EncryptedVault} from '../session-vault.ts';
+import {EsiAssets} from '../esi-transport.ts';
+import {loadStations,snapshotFor} from '../esi-stations.ts';
+import type {StationBatch} from '../esi-stations.ts';
+import {CharacterData,skillScope,structureScope} from '../esi-character.ts';
+import type {SkillSummary} from '../esi-character.ts';
+import type {CurrentCatalog} from '../current-catalog.ts';
+import type {Inventory} from '../engine.ts';
+export const callbackURL='https://evi-industrial.github.io/';
+const publicClient='8ff2506aaea3482e98728345619f56d2';
+export const sso=new SsoClient(publicClient,callbackURL);
+const accounts=new Accounts(new EncryptedVault(),s=>sso.renew(s));
+const assets=new EsiAssets((id,force)=>accounts.access(id,force));
+const characterData=new CharacterData((id,force,scope)=>accounts.access(id,force,scope));
+const canConnect=()=>location.origin+location.pathname===callbackURL;
+export function captureCallback():string|null{
+ if(!canConnect())return null;
+ const u=new URL(location.href);
+ if(!u.searchParams.has('code')&&!u.searchParams.has('error'))return null;
+ const callback=u.href;
+ history.replaceState(null,'',callbackURL);
+ return callback;
+}
+export type EsiSelection={characterIds:string[]|null;stationId:string|null};
+export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,callback:string|null){
+ const [characters,setCharacters]=useState<CharacterClaims[]>([]),[accountStatus,setAccountStatus]=useState<'loading'|'ready'|'error'>('loading'),[error,setError]=useState(false),[version,refresh]=useState(0);
+ const [batch,setBatch]=useState<StationBatch|null>(null),[status,setStatus]=useState<'idle'|'loading'|'ready'|'error'>('idle'),[skills,setSkills]=useState<Record<string,SkillSummary>>({});
+ const [clock,setClock]=useState(Date.now());
+ const bp=useMemo(()=>new Set([...catalog.recipes.values()].map(r=>r.blueprintId)),[catalog]);
+ const enabled=canConnect();
+ useEffect(()=>{let alive=true;if(!enabled){setAccountStatus('ready');return;}
+  void (async()=>{try{if(callback){try{await accounts.add(await sso.finish(callback,sessionStorage));}catch{if(alive)setError(true);}}const list=await accounts.list();if(alive){setCharacters(list);setAccountStatus('ready');}}catch{if(alive)setAccountStatus('error');}})();
+  return()=>{alive=false;};
+ },[enabled,callback]);
+ const ids=selection?(selection.characterIds??characters.filter(c=>c.scopes.includes(assetScope)).map(c=>c.id)):[],key=[...new Set(ids)].sort().join(',');
+ const authKey=characters.map(c=>c.id+':'+c.scopes.join(',')).sort().join('|');
+ const selected=selection!==undefined;
+ useEffect(()=>{
+  setBatch(null);setSkills({});setStatus('idle');
+  if(!enabled||!selected||!key||accountStatus!=='ready')return;
+  const scopeIds=key.split(',');
+  if(scopeIds.some(id=>!characters.some(c=>c.id===id&&c.scopes.includes(assetScope)))){setStatus('error');return;}
+  const ctrl=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;setStatus('loading');
+  void (async()=>{try{
+   const next=await loadStations(assets,scopeIds,bp,ctrl.signal);
+   if(ctrl.signal.aborted)return;
+   setBatch(next);setClock(Date.now());setStatus('ready');
+   timer=setTimeout(()=>refresh(x=>x+1),Math.max(1000,next.expiresAt-Date.now()+1000));
+   // Metadata and skills are optional; failure must not turn into zero skills or zero inventory.
+   for(const station of next.stations){
+    if(ctrl.signal.aborted)return;
+    const authIds=station.characterIds.filter(id=>characters.some(c=>c.id===id&&c.scopes.includes(structureScope)));
+    if(station.kind==='structure'&&!authIds.length)continue;
+    try{const resolved=await characterData.station({...station,characterIds:station.kind==='structure'?authIds:station.characterIds},ctrl.signal);if(!ctrl.signal.aborted)setBatch(b=>b?{...b,stations:b.stations.map(s=>s.id===resolved.id?{...s,name:resolved.name,systemId:resolved.systemId}:s)}:b);}catch{}
+   }
+   for(const id of scopeIds){if(ctrl.signal.aborted)return;if(!characters.some(c=>c.id===id&&c.scopes.includes(skillScope)))continue;try{const s=await characterData.skills(id,ctrl.signal);if(!ctrl.signal.aborted)setSkills(old=>({...old,[id]:s}));}catch{}}
+  }catch{if(!ctrl.signal.aborted){setBatch(null);setStatus('error');}}})();
+  return()=>{ctrl.abort();if(timer!==undefined)clearTimeout(timer);};
+ },[enabled,selected,key,authKey,accountStatus,bp,version]);
+ useEffect(()=>{if(!selected)return;const timer=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(timer);},[selected]);
+ const validBatch=batch&&batch.characters.join(',')===key&&batch.expiresAt>clock?batch:null;
+ const stationId=selection?.stationId??'';
+ const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Date.now()):{stationId,quantities:{},status:'unknown'},[validBatch,stationId,bp]);
+ const login=async()=>{if(!enabled)return;setError(false);try{location.assign(await sso.begin(location.href,scopes,sessionStorage));}catch{setError(true);}};
+ const reload=async()=>{setBatch(null);setSkills({});try{setCharacters(await accounts.list());refresh(x=>x+1);}catch{setError(true);setAccountStatus('error');}};
+ const remove=async(id:string)=>{try{await accounts.remove(id);await reload();}catch{setError(true);}};
+ return {enabled,characters,accountStatus,error,login,remove,reload,refresh:()=>refresh(x=>x+1),status,stations:validBatch?.stations??[],inventory,skills:validBatch?skills:{},observedAt:validBatch?Math.max(...validBatch.responses.map(r=>Date.parse(r.pages[0].lastModified))):null};
+}
