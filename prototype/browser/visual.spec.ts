@@ -6,7 +6,7 @@ test('capture desktop and mobile review evidence',async({page})=>{
  await page.goto('/app.html');
  await expect(page.locator('.production h2')).toHaveText('Helium Fuel Block');
  await page.evaluate(()=>document.fonts.ready);
- expect(await page.evaluate(()=>document.fonts.check('700 32px "Barlow Semi Condensed"'))).toBe(true);
+ expect(await page.evaluate(()=>document.fonts.check('700 32px "Barlow Semi Condensed"')&&[...document.fonts].some(f=>f.family.includes('Barlow Semi Condensed')&&f.status==='loaded'))).toBe(true);
  await expect(page.locator('.production .output')).toContainText('1D 16H 0M');
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:width===1440?960:844});
@@ -31,7 +31,7 @@ test('capture desktop and mobile review evidence',async({page})=>{
    }
    await page.screenshot({path:dir+'/'+key+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});
    if(key==='settings'){for(const [tab,file] of [['Inventario','stock'],['Finanzas','finance'],['Producción','production'],['PI / Hielo','pi-settings'],['Respaldo','backup']]){await page.locator('.settings-nav').getByRole('button',{name:tab,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth),file).toBeLessThanOrEqual(width+1);await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();}
-   if(key==='design'){await expect(page.locator('.production img[data-item-icon="4247"]')).toBeVisible();await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveCount(0);for(const [tab,file] of [['Blueprints y Fórmulas','blueprints'],['PI / Hielo','acquisition']]){await page.getByRole('button',{name:tab,exact:true}).click();await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.getByRole('button',{name:'Materiales',exact:true}).click();}
+   if(key==='design'){await expect(page.locator('.production img[data-item-icon="4247"]')).toBeVisible();await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveCount(0);for(const [tab,file] of [['Blueprints y Fórmulas','blueprints'],['PI / Hielo','acquisition']]){await page.getByRole('button',{name:tab,exact:true}).click();const panels=await page.locator('.requirements-pane:not([hidden])').evaluate(el=>({main:el.querySelector('.requirement-main')!.getBoundingClientRect().width,summary:el.querySelector('.requirement-summary')!.getBoundingClientRect().width}));if(width===1440)expect(panels.main/panels.summary).toBeGreaterThan(1.8);await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.getByRole('button',{name:'Materiales',exact:true}).click();}
   }
  }
  writeFileSync(dir+'/icon-status.json',JSON.stringify(stats,null,2));
