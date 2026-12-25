@@ -55,6 +55,31 @@ if(process.argv.includes('--candidate')){
  if(!typeResponse.ok||new URL(typeResponse.url).protocol!=='https:')throw Error('Invalid type table response');
  const types=(await typeResponse.text()).trim().split(/\r?\n/).map(line=>JSON.parse(line));
  const ids=new Set<number>();const variants=[...all.entries()].map(([key,r])=>{const productId=Number(key.split(':')[2]);ids.add(productId);ids.add(r.bp);for(const [id] of r.m)ids.add(id);return {productId,...r};});
+ const loadTable=async(name:string)=>{
+  const table=manifest.tables?.[name]??(Array.isArray(manifest.tables)?manifest.tables.find((x:Record<string,unknown>)=>x.name===name||x.table===name):undefined);
+  if(typeof table?.jsonl?.url!=='string')throw Error('Missing table '+name);
+  const u=new URL(table.jsonl.url,release);if(u.origin!==origin||!u.pathname.startsWith(release.pathname)||!u.pathname.endsWith('/'+name+'.jsonl'))throw Error('Unpinned table '+name);
+  const res=await fetch(u,{redirect:'follow',credentials:'omit',signal:AbortSignal.timeout(90000)});if(!res.ok||new URL(res.url).protocol!=='https:')throw Error('Table fetch failed '+name);
+  return {version:table.version??null,rows:(await res.text()).trim().split(/\r?\n/).map(line=>JSON.parse(line))};
+ };
+ const pi=await loadTable('planetSchematics');
+ const ice=await loadTable('typeMaterials');
+ const planetary=pi.rows.map(r=>{
+  const id=r.schematicID??r._key; if(!int(id)||!int(r.cycleTime)||!Array.isArray(r.types))throw Error('Unknown PI schematic schema: '+JSON.stringify(r).slice(0,500));
+  const entries=r.types.map((t:Record<string,unknown>)=>({id:t.typeID??t._key,quantity:t.quantity,input:t.isInput}));
+  if(entries.some((t:{id:unknown;quantity:unknown;input:unknown})=>!int(t.id)||!int(t.quantity)||typeof t.input!=='boolean'))throw Error('Invalid PI schematic types '+id);
+  const outputs=entries.filter((t:{input:boolean})=>!t.input),inputs=entries.filter((t:{input:boolean})=>t.input);if(outputs.length!==1||!inputs.length)throw Error('Unsupported PI schematic '+id);
+  for(const t of entries)ids.add(t.id);
+  return {id,seconds:r.cycleTime,output:{id:outputs[0].id,quantity:outputs[0].quantity},inputs:inputs.map((t:{id:number;quantity:number})=>({id:t.id,quantity:t.quantity}))};
+ });
+ const iceIds=[16262,16263,16264,16265,17975,17976,17977,17978,16266,16267,16268,16269];
+ const iceMaterials=ice.rows.filter(r=>iceIds.includes(r.typeID??r._key)).map(r=>{
+  const id=r.typeID??r._key;
+  if(!Array.isArray(r.materials)||r.materials.some((m:Record<string,unknown>)=>!int(m.materialTypeID)||!int(m.quantity)))throw Error('Invalid ice materials '+id);
+  ids.add(id);for(const m of r.materials)ids.add(m.materialTypeID);
+  return {id,materials:r.materials.map((m:{materialTypeID:number;quantity:number})=>({id:m.materialTypeID,quantity:m.quantity}))};
+ });
+ if(iceMaterials.length!==iceIds.length||planetary.length<68)throw Error('Incomplete acquisition data');
  const names:Record<number,{name:string;published:boolean|null}>={};
  for(const record of types){
   if(!ids.has(record.typeID))continue;
@@ -65,8 +90,9 @@ if(process.argv.includes('--candidate')){
  const quarantined=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].some(id=>!Object.hasOwn(names,id)));
  const usable=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].every(id=>Object.hasOwn(names,id)));
  if(!usable.length||!usable.some(r=>r.productId===4247))throw Error('Incomplete type table: baseline product unavailable');
- const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants:usable,names,quarantine:{missingTypeIds:missingNames,variants:quarantined},excluded:{multipleOutputs:skipped,zeroDuration}};
+ const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants:usable,names,planetary,iceMaterials,planetaryTableVersion:pi.version,iceTableVersion:ice.version,quarantine:{missingTypeIds:missingNames,variants:quarantined},excluded:{multipleOutputs:skipped,zeroDuration}};
+ if([...planetary.flatMap(r=>[r.output.id,...r.inputs.map((i:{id:number})=>i.id)]),...iceMaterials.flatMap(r=>[r.id,...r.materials.map((i:{id:number})=>i.id)])].some(id=>!names[id]))throw Error('Acquisition type names missing');
  const output=process.argv.find(x=>x.startsWith('--output='))?.slice(9)??'catalog-candidate.json';
  writeFileSync(output,JSON.stringify(candidate)+'\n',{flag:'wx'});
- console.log(JSON.stringify({candidateVariants:usable.length,quarantinedVariants:quarantined.length,missingTypeIds:missingNames.length,referencedTypes:ids.size,publishedProductVariants:usable.filter(r=>names[r.productId].published===true&&names[r.bp].published===true).length,unknownPublication:usable.filter(r=>names[r.productId].published===null||names[r.bp].published===null).length}));
+ console.log(JSON.stringify({planetarySchematics:planetary.length,iceTypes:iceMaterials.length,candidateVariants:usable.length,quarantinedVariants:quarantined.length,missingTypeIds:missingNames.length,referencedTypes:ids.size,publishedProductVariants:usable.filter(r=>names[r.productId].published===true&&names[r.bp].published===true).length,unknownPublication:usable.filter(r=>names[r.productId].published===null||names[r.bp].published===null).length}));
 }
