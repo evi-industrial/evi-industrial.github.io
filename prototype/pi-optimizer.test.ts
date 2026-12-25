@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import {optimizePI,assignPilots,deadlineWindows,shoppingCost} from './pi-optimizer.ts';
+import {defaultPISchedule} from './pi.ts';
+import type {PIRecipe} from './acquisition-data.ts';
+const recipes=new Map<number,PIRecipe>([
+ [1,{id:11,tier:1,seconds:1800,output:{id:1,quantity:20},inputs:[{id:10,quantity:3000}]}],
+ [2,{id:12,tier:1,seconds:1800,output:{id:2,quantity:20},inputs:[{id:20,quantity:3000}]}],
+ [3,{id:13,tier:2,seconds:3600,output:{id:3,quantity:5},inputs:[{id:1,quantity:40},{id:2,quantity:40}]}],
+ [4,{id:14,tier:1,seconds:1800,output:{id:4,quantity:20},inputs:[{id:40,quantity:3000}]}]
+]);
+const profile=[{id:'a',name:'A',maxPlanets:2,committed:0},{id:'b',name:'B',maxPlanets:2,committed:1}];
+const s={...defaultPISchedule,extractHours:4,p2Hours:4,p3Hours:4,rawPerHour:6000,basicFactories:1,p2Factories:1};
+const a=[{id:1,planets:1},{id:3,planets:1},{id:4,planets:1}];
+const windows=deadlineWindows(a,recipes,s,4);
+assert.equal(windows.get(1),2);assert.equal(windows.get(3),2);assert.equal(windows.get(4),4);
+const need=new Map([[3,10],[4,100]]);
+const prices=new Map([[1,100n],[2,100n],[3,2000n],[4,100n]]);
+const plan=optimizePI(need,recipes,profile,s,{deadlineHours:4},prices,{brokerBps:0,logistics:500n});
+assert.equal(plan.baseline,30000n);assert.ok(plan.best.savings!>0n);assert.equal(plan.best.total,plan.best.purchases!+500n);assert.equal(plan.best.savings,plan.baseline!-plan.best.total!);
+assert.ok(plan.best.planets<=3);assert.ok(plan.easy.planets<=plan.best.planets);
+assert.ok(plan.best.jobs.every(j=>j.hours<=plan.best.windows.get(j.id)!));
+const allocated=assignPilots(profile,plan.best.jobs);assert.ok(allocated.filter(x=>x.pilot==='A').reduce((n,x)=>n+x.planets,0)<=2);
+assert.ok(allocated.filter(x=>x.pilot==='B').reduce((n,x)=>n+x.planets,0)<=1);
+const unknown=optimizePI(need,recipes,profile,s,{deadlineHours:4},prices,{brokerBps:0,logistics:null});assert.equal(unknown.best.savings,null);assert.ok(unknown.best.estimatedAvoidance!>0n);
+const overpriced=optimizePI(need,recipes,profile,s,{deadlineHours:4},prices,{brokerBps:0,logistics:40000n});assert.equal(overpriced.best.planets,0);assert.equal(overpriced.best.savings,0n);
+assert.equal(shoppingCost(new Map([[1,100]]),prices,150),20000n);
+assert.equal(shoppingCost(new Map([[99,1]]),prices,0),null);
+assert.equal(optimizePI(need,recipes,profile,s,{deadlineHours:4},new Map([[4,100n]]),{brokerBps:0,logistics:0n}).baseline,null);
+console.log('PASS deadline-aware PI, conservative parallel capacity, procurement fees and net savings');
