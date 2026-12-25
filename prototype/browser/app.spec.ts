@@ -4,9 +4,9 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   // Validate the exact image requests without relying on an external CDN in regression tests.
   await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#444"/></svg>'}));
   await page.goto('/app.html');
-  await expect(page.locator('img[data-item-icon]')).toHaveCount(11);
+  await expect(page.locator('img[data-item-icon]')).toHaveCount(12);
   await expect(page.locator('img[data-item-icon="4247"]')).toHaveAttribute('src','https://images.evetech.net/types/4247/icon?size=64');
-  await expect(page.locator('img[data-item-icon="4315"]')).toHaveAttribute('src','https://images.evetech.net/types/4315/bp?size=32');
+  await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveAttribute('src','https://images.evetech.net/types/4315/bp?size=32');
   const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
   await expect(helium.locator('img')).toHaveAttribute('src','https://images.evetech.net/types/16274/icon?size=32');
   const amount=async()=>{const text=await helium.locator('td').nth(1).innerText();return Number(text.replace(/[^0-9]/g,''));};
