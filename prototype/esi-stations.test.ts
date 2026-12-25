@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {discoverStations,snapshotFor} from './esi-stations.ts';
+import type {CharacterAssets,Asset} from './esi-inventory.ts';
+const now=Date.parse('2026-12-24T10:00:00Z');
+const asset=(item_id:number,location_id:number,location_type:string,quantity:number,extra:Partial<Asset>={}):Asset=>({item_id,location_id,location_type,location_flag:'Hangar',quantity,type_id:34,is_singleton:false,...extra});
+const response=(characterId:string,assets:Asset[]):CharacterAssets=>({characterId,pages:[{page:1,pages:1,lastModified:new Date(now-1000).toUTCString(),expiresAt:now+10000,assets}]});
+const a=response('1',[asset(10,60003760,'station',100),asset(11,10,'item',20),asset(12,1000000000001,'other',50),asset(13,500,'other',10)]);
+const b=response('2',[asset(20,60003760,'station',80),asset(21,60003760,'station',1,{is_singleton:true}),asset(22,60003760,'station',1,{type_id:4315})]);
+const batch=discoverStations(['1','2'],[a,b],new Set([4315]),now);
+assert.deepEqual(batch.stations.map(s=>s.id),['1000000000001','60003760']);
+assert.deepEqual(batch.stations[1].characterIds,['1','2']);
+assert.equal(snapshotFor(batch,'60003760',new Set([4315]),now).quantities[34],180);
+assert.equal(snapshotFor(batch,'1000000000001',new Set([4315]),now).quantities[34],50);
+assert.equal(snapshotFor(batch,'60003761',new Set(),now).status,'unknown');
+assert.equal(snapshotFor(batch,'60003760',new Set(),now+10000).status,'unknown');
+assert.throws(()=>discoverStations(['1','2'],[a],new Set(),now));
+console.log('PASS station discovery, shared stock and expired revision isolation');
