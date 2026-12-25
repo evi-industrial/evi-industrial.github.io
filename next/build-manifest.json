@@ -1,0 +1,72 @@
+{
+  "format": "eim-development-candidate",
+  "commit": "be84e765ca8bb3ba6b75db769253b2987a464401",
+  "sde": "/tranquility/20261217T111834Z/",
+  "files": [
+    {
+      "path": "site/assets/app-Buzj7zkl.css",
+      "bytes": 10248,
+      "sha256": "3fee309a660c877e3cd1fa4fbba69789e6481cece4a58cdfc7c085934edab5a9"
+    },
+    {
+      "path": "site/assets/app-Cqlz5VPW.js",
+      "bytes": 162136,
+      "sha256": "9f56796403e4cc0de4212c2bd02e083380b5d3e42c845b071fb63db83d489b44"
+    },
+    {
+      "path": "site/assets/client-CV7x7gqQ.js",
+      "bytes": 209426,
+      "sha256": "a63d1285597eb4b66a538ec88886810986c8664f2681a013cade8157edcc14ba"
+    },
+    {
+      "path": "site/assets/compare-Bzyo-UZf.js",
+      "bytes": 4588,
+      "sha256": "ea9ff66eda11b3167c97a26e14c58a7211bac344cc17862888555cba64bbcd18"
+    },
+    {
+      "path": "site/assets/helium-BRXXKbnE.js",
+      "bytes": 2895,
+      "sha256": "e2fb327f7d8e8058fc4cbd1555a0461dfa6ac1cb6668e07cffed6142c3555521"
+    },
+    {
+      "path": "site/assets/index-BQrK0G40.js",
+      "bytes": 471,
+      "sha256": "4988ff9bf9cd64a9300eed6a5b7826c6a88e75f5e5ed4aa06f697a59ef9c4055"
+    },
+    {
+      "path": "site/assets/index-CstGYLK3.js",
+      "bytes": 8054,
+      "sha256": "c419e5a47545576bf71f64e7780561d59e81e53bbadf526b28793913e9186bc5"
+    },
+    {
+      "path": "site/assets/index-CueKWi6O.js",
+      "bytes": 3971,
+      "sha256": "190dfdd9c077857a86783993d25c2714bebca674dea031f4e045ecd3668b4e4b"
+    },
+    {
+      "path": "site/assets/index-Df2B8mVZ.js",
+      "bytes": 497,
+      "sha256": "59e741992589a5c8b425084c69bc7f7523098807d474cb8cf398a7001a5bd7fe"
+    },
+    {
+      "path": "site/assets/modern-BEbOnDH7.js",
+      "bytes": 4427,
+      "sha256": "8b9ee86ad62fdce6fde88880139e69a0c71381fbf469e3adb5ad73e77be625d5"
+    },
+    {
+      "path": "site/assets/modulepreload-polyfill-B5Qt9EMX.js",
+      "bytes": 711,
+      "sha256": "d2a32840421496e872ade591618d2fa5c33797605d1aec04301717e5a90757d0"
+    },
+    {
+      "path": "site/catalog-current.json",
+      "bytes": 1362683,
+      "sha256": "27e1667511e114666baebc200895463600c2b1dd39365b9db823fec08f66fc69"
+    },
+    {
+      "path": "site/index.html",
+      "bytes": 889,
+      "sha256": "04c6c0244d6b7430717105554c62f517eaa8d5903189db83b3165a1724974b01"
+    }
+  ]
+}
