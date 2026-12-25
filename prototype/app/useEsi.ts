@@ -19,9 +19,11 @@ const accounts=new Accounts(new EncryptedVault(),s=>sso.renew(s));
 const assets=new EsiAssets((id,force)=>accounts.access(id,force));
 const productionAssets=new ProductionAssets((id,force,scope)=>accounts.access(id,force,scope));
 const characterData=new CharacterData((id,force,scope)=>accounts.access(id,force,scope));
-const canConnect=()=>location.origin+location.pathname===callbackURL;
+const isNext=()=>location.origin==='https://evi-industrial.github.io'&&['/next/','/next/index.html'].includes(location.pathname);
+const canConnect=()=>location.origin+location.pathname===callbackURL||isNext();
 export function captureCallback():string|null{
  if(!canConnect())return null;
+ if(isNext()){const relayed=sessionStorage.getItem('eim.next.callback.v1');sessionStorage.removeItem('eim.next.callback.v1');return relayed;}
  const u=new URL(location.href);
  if(!u.searchParams.has('code')&&!u.searchParams.has('error'))return null;
  const callback=u.href;
@@ -75,7 +77,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const validBatch=batch&&batch.characters.join(',')===key&&batch.expiresAt>clock?batch:null;
  const stationId=selection?.stationId??'';
  const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Date.now()):{stationId,quantities:{},status:'unknown'},[validBatch,stationId,bp]);
- const login=async(extended=false)=>{if(!enabled||loginPending)return;setLoginPending(true);setError(false);try{location.assign(await sso.begin(location.href,extended?[...scopes,blueprintScope,planetScope,jobScope]:scopes,sessionStorage));}catch{setError(true);setLoginPending(false);}};
+ const login=async(extended=false)=>{if(!enabled||loginPending)return;setLoginPending(true);setError(false);try{const destination=await sso.begin(isNext()?callbackURL:location.href,extended?[...scopes,blueprintScope,planetScope,jobScope]:scopes,sessionStorage);if(isNext()){sessionStorage.setItem('eim.next.flow.v1',new URL(destination).searchParams.get('state')!);}else sessionStorage.removeItem('eim.next.flow.v1');location.assign(destination);}catch{setError(true);setLoginPending(false);}};
  const reload=async()=>{setBatch(null);setSkills({});setBlueprints({});setColonies({});setJobs({});try{setCharacters(await accounts.list());refresh(x=>x+1);}catch{setError(true);setAccountStatus('error');}};
  const remove=async(id:string)=>{try{await accounts.remove(id);await reload();}catch{setError(true);}};
  return {enabled,characters,accountStatus,error,loginPending,login,remove,reload,refresh:()=>refresh(x=>x+1),status,stations:validBatch?.stations??[],inventory,skills:validBatch?skills:{},blueprints:validBatch?Object.fromEntries(Object.entries(blueprints).filter(([id,r])=>validBatch.characters.includes(id)&&r.expiresAt>clock)): {},jobs:validBatch?Object.fromEntries(Object.entries(jobs).filter(([id,r])=>validBatch.characters.includes(id)&&r.expiresAt>clock)): {},colonies:validBatch?Object.fromEntries(Object.entries(colonies).filter(([id,r])=>validBatch.characters.includes(id)&&r.expiresAt>clock)): {},scope:validBatch?'esi:'+key+':'+stationId:null,observedAt:validBatch?observationAt:null};
