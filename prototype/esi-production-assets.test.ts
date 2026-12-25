@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {ProductionAssets,readBlueprints,readColonies,stationBlueprints,blueprintScope,planetScope} from './esi-production-assets.ts';
+import {ProductionAssets,readBlueprints,readColonies,readJobs,stationBlueprints,blueprintScope,planetScope} from './esi-production-assets.ts';
 const now=Date.parse('2026-12-24T10:00:00Z'),expires=new Date(now+60000).toUTCString();
 const b={item_id:1,type_id:4315,location_id:60003760,location_flag:'Hangar',quantity:-2,runs:200,material_efficiency:10,time_efficiency:20};
 const records=readBlueprints([b,{...b,item_id:2,quantity:3,runs:-1},{...b,item_id:3,location_flag:'Cargo'}]);
@@ -13,3 +13,8 @@ assert.equal((await api.blueprints('123')).data.length,2);assert.equal((await ap
 const mixed=new ProductionAssets(async()=> 'fixture',async(input)=>Response.json([b],{headers:{expires,'x-pages':'2','last-modified':new Date(now-Number(new URL(String(input)).searchParams.get('page'))*1000).toUTCString()}}),()=>now);
 await assert.rejects(mixed.blueprints('123'),/Mixed revisions/);
 console.log('PASS blueprint ownership revisions, colony counts and scoped authorization');
+
+assert.deepEqual(readJobs([{job_id:100,blueprint_id:1,status:'active'}]),[{id:100,blueprintId:1,status:'active'}]);
+assert.throws(()=>readJobs([{job_id:100,blueprint_id:1,status:'invalid'}]));
+const jobApi=new ProductionAssets(async(id,force,scope)=>{assert.equal(scope,'esi-industry.read_character_jobs.v1');return 'fixture';},async(input)=>{const u=new URL(String(input));assert.equal(u.pathname,'/characters/123/industry/jobs/');assert.equal(u.searchParams.get('include_completed'),'false');return Response.json([],{headers:{expires}});},()=>now);
+assert.deepEqual((await jobApi.jobs('123')).data,[]);
