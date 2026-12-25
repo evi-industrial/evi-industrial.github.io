@@ -19,3 +19,5 @@ Seventh pass: corrected invention output-run interpretation (SDE quantity is bas
 Portfolio/dashboard pass: aggregate independent metrics across saved plans, preserve valid sales when stock is unknown, neutral unknown profit, shared profitability layout and project cards, and explicit incomplete material-column totals. Visual acceptance and real account validation remain pending.
 
 - Finance reference table uses current material requirements (including selected component ingredients), actual reference quotes and global overrides; per-plan overrides take precedence. Restoring a global reference does not modify plan prices or other material groups. Use shared table headers and row actions; no empty guest preferences panel in connected inventory. Do not remount an edited industrial profile while asynchronous skills/structure data arrive. Refresh unedited forms when their applied settings change.
+
+Dashboard disclosure pass: shared financial tables and compact purchase history with explicit unit prices and fees; no formula changes. Installation breakdown remains a detail of the already-accounted expense.

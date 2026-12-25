@@ -261,7 +261,7 @@ test('actual purchases replace reference cost only after receipt and do not crea
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
  await page.reload();await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(panel.getByRole('button',{name:'Recibido',exact:true})).toBeVisible();
- await expect(panel.getByRole('button',{name:'20,010.00 ISK',exact:true}).first()).toBeVisible();
+ await expect(panel.getByRole('button',{name:'20,010.00 ISK',exact:true}).first()).toBeVisible();await expect(panel.locator('.purchase-records th')).toHaveText(['Material','Cantidad','Precio U','Comisiones','Pagado','Conciliado','Recepción','']);
 });
 
 test('manual station observations update missing stock and keep purchase evidence separate',async({page})=>{
