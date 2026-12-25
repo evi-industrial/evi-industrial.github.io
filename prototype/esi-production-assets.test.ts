@@ -18,3 +18,5 @@ assert.deepEqual(readJobs([{job_id:100,blueprint_id:1,status:'active'}]),[{id:10
 assert.throws(()=>readJobs([{job_id:100,blueprint_id:1,status:'invalid'}]));
 const jobApi=new ProductionAssets(async(id,force,scope)=>{assert.equal(scope,'esi-industry.read_character_jobs.v1');return 'fixture';},async(input)=>{const u=new URL(String(input));assert.equal(u.pathname,'/characters/123/industry/jobs/');assert.equal(u.searchParams.get('include_completed'),'false');return Response.json([],{headers:{expires}});},()=>now);
 assert.deepEqual((await jobApi.jobs('123')).data,[]);
+
+await api.blueprints('123');await api.colonies('123');assert.equal(calls,3);

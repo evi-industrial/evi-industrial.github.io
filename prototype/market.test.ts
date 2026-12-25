@@ -25,7 +25,7 @@ assert.equal(partial.refreshDelay(result.quotes,result.missing.length),60000);as
 assert.equal(reference(q,'fiko-split',now),'5.16');assert.equal(reference({...q,sell:null},'fiko-split',now),undefined);
 
 let t=now,network=0;let release:()=>void=()=>{};const slow=new JitaMarket(async()=>{network++;await new Promise<void>(r=>release=r);return Response.json(rows,{headers:{'x-pages':'1','last-modified':new Date(t-1000).toUTCString(),expires:new Date(t+120000).toUTCString()}});},()=>t);
-const a=slow.get(34),b=slow.get(34);await Promise.resolve();await Promise.resolve();assert.equal(network,1);release();await Promise.all([a,b]);assert.equal(network,1);await slow.get(34);assert.equal(network,1);
+const a=slow.get(34),b=slow.get(34);await new Promise<void>(r=>setImmediate(r));assert.equal(network,1);release();await Promise.all([a,b]);assert.equal(network,1);await slow.get(34);assert.equal(network,1);
 t+=120001;assert.equal(reference(slow.retained([34]).get(34),'jita-buy',t),undefined);assert.equal(reference(slow.retained([34]).get(34),'jita-buy',t,true),'5.05');
 let attempts=0;const bad=new JitaMarket(async()=>{attempts++;return new Response(null,{status:503});},()=>t);
 await assert.rejects(bad.get(34));await assert.rejects(bad.get(34));assert.equal(attempts,1);t+=60001;await assert.rejects(bad.get(34));assert.equal(attempts,2);t+=60001;await assert.rejects(bad.get(34));assert.equal(attempts,2);

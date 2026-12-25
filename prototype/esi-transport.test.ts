@@ -28,3 +28,5 @@ const previous=latest.load(()=>new Promise<string>(r=>finish=r),v=>published.pus
 await latest.load(async()=> 'new station',v=>published.push(v),e=>errors.push(e));finish('old station');await previous;
 assert.deepEqual(published,['new station']);assert.deepEqual(errors,[]);
 console.log('PASS ESI transport and latest-selection checks');
+
+await transport.character('1');assert.equal(calls.length,2);

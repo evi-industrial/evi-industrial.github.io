@@ -59,7 +59,7 @@ function App({catalog,callback}:{catalog:CurrentCatalog;callback:string|null}){
   const matches=useMemo(()=>findVariants(catalog,query),[catalog,query]);
   const {language:lang,channel,inventoryConfirmed:synced}=settings;
   const marketMode=settings.esiSelection?'live':settings.marketMode??'demo',buyReference=settings.buyReference??'jita-buy',sellReference=settings.sellReference??'jita-buy';
-  const effectiveSettingsPrices=marketMode==='live'?settings.livePrices??{}:settings.prices;
+  const effectiveSettingsPrices=useMemo(()=>marketMode==='live'?settings.livePrices??{}:settings.prices,[marketMode,settings.livePrices,settings.prices]);
 
   const [page,setPage]=useState<Page>('design');
   const [settingsTab,setSettingsTab]=useState('account');

@@ -3,6 +3,7 @@ import type {JitaMarket,MarketQuote} from '../market.ts';
 type Status='idle'|'loading'|'ready'|'partial'|'error'|'stale';
 // Shared transport, atomic publication, no clearing during refresh. All consumers use cache before network.
 export function useMarketQuotes(market:JitaMarket,key:string,enabled:boolean){
+ const empty=useMemo(()=>new Map<number,MarketQuote>(),[]);
  const [state,setState]=useState<{key:string;quotes:ReadonlyMap<number,MarketQuote>;status:Status}>({key:'',quotes:new Map(),status:'idle'}),[version,refresh]=useState(0);
  const running=useRef(false),nextAllowed=useRef(0);
  const ids=useMemo(()=>key.split(',').filter(Boolean).map(Number),[key]);
@@ -20,7 +21,7 @@ export function useMarketQuotes(market:JitaMarket,key:string,enabled:boolean){
  running.current=false;nextAllowed.current=0;document.addEventListener('visibilitychange',visible);if(!document.hidden)void load();
  return()=>{ctrl.abort();running.current=false;if(timer!==undefined)clearTimeout(timer);document.removeEventListener('visibilitychange',visible);};
  },[market,key,enabled,version,ids]);
- const quotes=enabled?(state.key===key?state.quotes:fallback):new Map<number,MarketQuote>();
+ const quotes=enabled?(state.key===key?state.quotes:fallback):empty;
  const stale=[...quotes.values()].some(q=>q.expiresAt<=Date.now());
  const status:Status=!enabled||!key?'idle':stale?'stale':state.key===key?state.status:quotes.size?'partial':'loading';
  return {quotes,status,stale,refresh:()=>{if(!running.current&&Date.now()>=nextAllowed.current)refresh(x=>x+1);}};
