@@ -155,8 +155,8 @@ test('Settings industrial profile changes shared material quantities, job time a
  const helium=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(20190);
  await expect(page.locator('.output')).toContainText('Trabajos');
- await page.getByText('Precios y Costes',{exact:true}).click();await expect(page.getByRole('button',{name:'20,600.00',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await expect(page.locator('.design-workspace .hero > *')).toHaveCount(2);
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();await page.getByText('Editar precios',{exact:true}).click();await expect(page.getByRole('button',{name:'20,600.00',exact:true})).toBeVisible();
  await expect(page.getByText('SCC',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
@@ -170,7 +170,7 @@ test('BPC acquisition and job split update the shared draft',async({page})=>{
  await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('450');
  await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();
  const bp=page.locator('.blueprint-plan');await bp.getByRole('button',{name:'BPC',exact:true}).click();
- await expect(bp.getByRole('button',{name:'3',exact:true})).toBeVisible();
+ await expect(bp.locator('tbody td').nth(1).getByRole('button',{name:'3',exact:true})).toBeVisible();
  await bp.getByRole('button',{name:'—',exact:true}).dblclick();await bp.getByRole('textbox',{name:'Precio manual'}).fill('1000');await bp.getByRole('textbox',{name:'Precio manual'}).press('Enter');
  await expect(bp.getByRole('button',{name:'3,000.00',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.getByRole('button',{name:'3,000.00 ISK',exact:true})).toBeVisible();
@@ -454,4 +454,21 @@ test('material summary uses the same shortages and canonical list as the tables'
  await expect(summary.locator('.summary-progress strong')).toHaveText('— / 9');
  await expect(summary.getByRole('button',{name:'Copiar Lista',exact:true})).toBeDisabled();
  await expect(page.locator('.material-state.unknown')).toHaveCount(9);
+});
+
+
+test('Obsidian controls stay upright, clamp bounds, and support product keyboard navigation',async({page})=>{
+ await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+ await page.goto('/app.html');
+ const search=page.getByRole('textbox',{name:'Buscar Producto'});await search.fill('Rifter');
+ await expect(page.locator('.product-results')).toBeVisible();await expect(page.locator('.product-results button').filter({hasText:'Cerrar'})).toHaveCount(0);
+ await page.locator('.production-heading').click();await expect(page.locator('.product-results')).toHaveCount(0);
+ await search.fill('Rifter');await search.press('ArrowDown');await search.press('ArrowUp');await search.press('Enter');await expect(page.locator('.product-results')).toHaveCount(0);await expect(page.locator('.production-heading h2')).toContainText('Rifter');
+ const me=page.getByLabel('ME',{exact:true});await me.fill('99');await expect(me).toHaveValue('10');
+ const te=page.getByLabel('TE',{exact:true});await te.fill('99');await expect(te).toHaveValue('20');
+ const runs=page.getByLabel('Runs',{exact:true});await runs.fill('9999999');await expect(runs).toHaveValue('1,000,000');await runs.fill('200');await runs.blur();
+ await expect(page.locator('.design-workspace .hero > *')).toHaveCount(2);
+ await expect(page.locator('.production')).toHaveCSS('background-color','rgb(13, 13, 13)');
+ const copyable=page.locator('.production .value').first();await copyable.hover();await expect(copyable).toHaveCSS('text-decoration-line','none');
+ const italic=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&getComputedStyle(e).fontStyle!=='normal').length);expect(italic).toBe(0);
 });
