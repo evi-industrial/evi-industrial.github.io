@@ -69,11 +69,9 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
  await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();
  await expect(page.locator('.owned-blueprints')).toContainText('BPC');
  await expect(page.locator('.owned-blueprints').getByRole('button',{name:'200',exact:true})).toBeVisible();
- const bp=page.locator('.blueprint-plan');await bp.getByRole('button',{name:'BPC',exact:true}).click();
- await expect(bp.getByText('Reservados',{exact:true})).toBeVisible();
- await expect(bp.locator('[data-field="reserved"]').getByRole('button',{name:'1',exact:true})).toBeVisible();
- await expect(bp.locator('[data-field="remaining"]').getByRole('button',{name:'0',exact:true})).toBeVisible();
- await expect(bp.locator('[data-field="investment"]').getByRole('button',{name:'0.00',exact:true})).toBeVisible();
+ const bp=page.locator('.blueprint-plan');await expect(bp.getByRole('button',{name:'BPC',exact:true})).toHaveCount(0);
+ // A physical copy does not satisfy the original blueprint shopping list.
+ await expect(bp.locator('[data-field="remaining"]').getByRole('button',{name:'1',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Materiales',exact:true}).click();
  const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);

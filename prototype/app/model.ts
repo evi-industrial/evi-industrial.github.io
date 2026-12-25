@@ -5,6 +5,8 @@ import type {Purchase} from './purchases.ts';
 import {componentInputs,validateComponents} from './component-plan.ts';
 import type {ProductionPlan} from '../production.ts';
 import {blueprintPlan,validateBlueprint} from './blueprint-plan.ts';
+import type {BlueprintReservation,BlueprintRequest} from './blueprint-reservations.ts';
+import {exactISK} from '../interactions.ts';
 import type {BlueprintIntent} from './blueprint-plan.ts';
 import {allocate,requirements,saleLedger,shoppingCopy} from '../engine.ts';
 import {accountProject} from '../accounting.ts';
@@ -20,11 +22,11 @@ import type {MarketQuote,Reference} from '../market.ts';
 import {resolvePrice,parseISK} from '../interactions.ts';
 import type {Overrides} from '../interactions.ts';
 import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
-export type Draft={runs:number;me:number;te:number;manual:Overrides;recipeKey?:string;salePrice?:string;installation?:string;blueprint?:BlueprintIntent;components?:string[];componentBlueprintCost?:string;purchases?:Purchase[];piStrategy?:'best'|'easy'};
+export type Draft={runs:number;me:number;te:number;manual:Overrides;recipeKey?:string;salePrice?:string;installation?:string;blueprintRemoved?:number[];blueprintPrices?:Overrides;additionalBlueprintCost?:string|null;legacyCopyRuns?:number;components?:string[];purchases?:Purchase[];piStrategy?:'best'|'easy'};
 const fallback:IndustrialRecipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
 export function recipeFor(d:Draft,c?:CurrentCatalog):IndustrialRecipe{const key=d.recipeKey??defaultRecipeKey;const r=c?.recipes.get(key)??(!c&&key===defaultRecipeKey?fallback:undefined);if(!r)throw Error('Recipe unavailable: '+key);return r;}
-export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},salePrice:undefined,installation:undefined,blueprint:undefined,components:undefined,componentBlueprintCost:undefined,purchases:undefined,piStrategy:undefined};}
-export function demandFor(d:Draft,c?:CurrentCatalog,p?:Profile){const r=recipeFor(d,c);return p||d.blueprint?.kind==='bpc'?plannedJobs(r,d.runs,d.me,d.te,p,d.blueprint?.copyRuns).materials:requirements(r,d.runs,r.activity==='reaction'?0:d.me);}
+export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},salePrice:undefined,installation:undefined,blueprintRemoved:undefined,blueprintPrices:undefined,additionalBlueprintCost:undefined,legacyCopyRuns:undefined,components:undefined,purchases:undefined,piStrategy:undefined};}
+export function demandFor(d:Draft,c?:CurrentCatalog,p?:Profile){const r=recipeFor(d,c);return p||d.legacyCopyRuns!==undefined?plannedJobs(r,d.runs,d.me,d.te,p,d.legacyCopyRuns).materials:requirements(r,d.runs,r.activity==='reaction'?0:d.me);}
 export const initialDraft:Draft={runs:200,me:10,te:20,manual:{}};
 export const initialStock:Inventory={status:'confirmed',stationId:'demo',quantities:{16274:60000,16273:63000}};
 export const automatic:Overrides=Object.fromEntries(helium.materials.map(m=>[m.id,'100.00']));
@@ -32,22 +34,39 @@ export const settingsPrices:Overrides={16274:'120.00'};
 export const storageKey='eim.development.slice.v1';
 export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalog):Draft {
   const raw=storage.getItem(storageKey);if(raw===null)return initialDraft;
-  const d=JSON.parse(raw) as Draft;
+  const d=JSON.parse(raw) as Draft&{blueprint?:BlueprintIntent;componentBlueprintCost?:string};
   if(!Number.isSafeInteger(d.runs)||d.runs<1||d.runs>1000000||!Number.isInteger(d.me)||d.me<0||d.me>10||!Number.isInteger(d.te)||d.te<0||d.te>20||d.te%2!==0||!d.manual||typeof d.manual!=='object'||Array.isArray(d.manual))throw Error('Invalid draft');
   if(d.recipeKey!==undefined&&(typeof d.recipeKey!=='string'||!/^\d+:[mr]:\d+$/.test(d.recipeKey)))throw Error('Invalid recipe key');
   const recipe=recipeFor(d,catalog);if(recipe.activity==='reaction'&&(d.me!==0||d.te!==0))throw Error('Invalid reaction efficiencies');
   if(d.salePrice!==undefined)parseISK(d.salePrice);
   if(d.installation!==undefined)parseISK(d.installation);
-  const blueprint=d.blueprint===undefined?undefined:validateBlueprint(d.blueprint,recipe);
+  const legacy=d.blueprint===undefined?undefined:validateBlueprint(d.blueprint,recipe);
   const components=d.components===undefined?undefined:catalog?validateComponents(catalog,recipe,d.components):d.components.length===0?[]:(()=>{throw Error('Component catalog missing');})();
-  if(d.componentBlueprintCost!==undefined)parseISK(d.componentBlueprintCost);
+  const allowedBlueprintIds=new Set([recipe.blueprintId,...(components??[]).map(k=>catalog?.recipes.get(k)?.blueprintId).filter((id):id is number=>id!==undefined)]);
+  const blueprintRemoved=d.blueprintRemoved??[];
+  if(!Array.isArray(blueprintRemoved)||blueprintRemoved.some(id=>!Number.isSafeInteger(id)||!allowedBlueprintIds.has(id))||new Set(blueprintRemoved).size!==blueprintRemoved.length)throw Error('Invalid removed blueprints');
+  if(d.blueprintPrices!==undefined&&(!d.blueprintPrices||typeof d.blueprintPrices!=='object'||Array.isArray(d.blueprintPrices)))throw Error('Invalid blueprint prices');
+  const blueprintPrices:Overrides={};for(const id of allowedBlueprintIds)if(Object.hasOwn(d.blueprintPrices??{},id)){parseISK(d.blueprintPrices![id]);blueprintPrices[id]=d.blueprintPrices![id];}
+  let additionalBlueprintCost=d.additionalBlueprintCost;
+  if(additionalBlueprintCost!==undefined&&additionalBlueprintCost!==null)parseISK(additionalBlueprintCost);
+  let legacyCopyRuns=d.legacyCopyRuns;
+  if(legacyCopyRuns!==undefined&&(!Number.isSafeInteger(legacyCopyRuns)||legacyCopyRuns<1||legacyCopyRuns>100000))throw Error('Invalid legacy copy size');
+  if(d.componentBlueprintCost!==undefined){const previous=parseISK(d.componentBlueprintCost);if(additionalBlueprintCost===undefined)additionalBlueprintCost=exactISK(previous);}
+  const removed=[...blueprintRemoved];
+  if(legacy){if(legacy.kind==='bpc'){const old=blueprintPlan(recipe,d.runs,legacy);if(!removed.includes(recipe.blueprintId))removed.push(recipe.blueprintId);legacyCopyRuns=legacy.copyRuns;additionalBlueprintCost=old?.expense==null?null:exactISK(old.expense+(additionalBlueprintCost==null?0n:parseISK(additionalBlueprintCost)));}else if(legacy.source==='provided'){if(!removed.includes(recipe.blueprintId))removed.push(recipe.blueprintId);}else if(legacy.unitPrice!==undefined)blueprintPrices[recipe.blueprintId]=legacy.unitPrice;}
+
   if(d.piStrategy!==undefined&&d.piStrategy!=='best'&&d.piStrategy!=='easy')throw Error('Invalid PI strategy');
   const purchases=d.purchases===undefined?undefined:validatePurchases(d.purchases);
   const allowed=components?.length&&catalog?componentInputs(catalog,recipe,components):recipe.materials.map(m=>m.id);
   const manual:Overrides={};for(const id of allowed)if(Object.hasOwn(d.manual,id)){parseISK(d.manual[id]);manual[id]=d.manual[id];}
-  return {runs:d.runs,me:d.me,te:d.te,manual,...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(blueprint===undefined?{}:{blueprint}),...(components===undefined?{}:{components}),...(d.componentBlueprintCost===undefined?{}:{componentBlueprintCost:d.componentBlueprintCost}),...(purchases===undefined?{}:{purchases}),...(d.piStrategy===undefined?{}:{piStrategy:d.piStrategy})};
+  return {runs:d.runs,me:d.me,te:d.te,manual,...(d.recipeKey===undefined?{}:{recipeKey:d.recipeKey}),...(d.salePrice===undefined?{}:{salePrice:d.salePrice}),...(d.installation===undefined?{}:{installation:d.installation}),...(removed.length?{blueprintRemoved:removed}:{}),...(Object.keys(blueprintPrices).length?{blueprintPrices}:{}),...(additionalBlueprintCost===undefined?{}:{additionalBlueprintCost}),...(legacyCopyRuns===undefined?{}:{legacyCopyRuns}),...(components===undefined?{}:{components}),...(purchases===undefined?{}:{purchases}),...(d.piStrategy===undefined?{}:{piStrategy:d.piStrategy})};
 }
-export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;reservedBlueprints?:number;componentPlan?:ProductionPlan;finance?:FinanceSettings;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number}}){
+export function requiredBlueprints(d:Draft,root:IndustrialRecipe,c?:CurrentCatalog,graph?:ProductionPlan){
+ const components=(d.components??[]).flatMap(k=>{const r=c?.recipes.get(k);return r&&(graph?.status!=='confirmed'||graph.jobs.some(j=>j.blueprintId===r.blueprintId))?[r]:[];});
+ return [...new Map([root,...components].map(r=>[r.blueprintId,r])).values()];
+}
+export function blueprintRequests(project:string,d:Draft,root:IndustrialRecipe,c?:CurrentCatalog,graph?:ProductionPlan):BlueprintRequest[]{return requiredBlueprints(d,root,c,graph).map(r=>({id:project+':'+r.blueprintId,recipe:r,runs:d.runs,me:r.blueprintId===root.blueprintId?d.me:0,te:r.blueprintId===root.blueprintId?d.te:0,intent:{kind:r.activity==='reaction'?'formula':'bpo',source:d.blueprintRemoved?.includes(r.blueprintId)?'provided':'purchase'}}));}
+export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,context?:{rows:Requirement[];settingsPrices:Overrides;catalog?:CurrentCatalog;profile?:Profile;reservedBlueprints?:ReadonlyMap<number,BlueprintReservation>;componentPlan?:ProductionPlan;finance?:FinanceSettings;industryData?:PublicIndustryData|null;market?:{mode:'demo'|'live';quotes:ReadonlyMap<number,MarketQuote>;buy:Reference;sell:Reference;now:number}}){
   if(!Number.isInteger(d.te)||d.te<0||d.te>20)throw RangeError('Invalid TE');
   const recipe=recipeFor(d,context?.catalog);const fixture=recipe.id===4247&&recipe.blueprintId===4315&&context?.market?.mode!=='live';
   const market=context?.market;
@@ -61,22 +80,28 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const finance=context?.finance??financeDefaults;
   const sale=salePrice===null?null:saleLedger(BigInt(units)*salePrice,channel,finance.salesTaxBps,finance.salesBrokerBps,parseISK(finance.privateContractFee));
   const hasComponents=Boolean(d.components?.length);
-  const calculatedInstallation=hasComponents?null:estimatedInstallation(recipe,d.runs,context?.profile,context?.industryData??null,market?.now??Date.now(),d.blueprint?.copyRuns);
+  const calculatedInstallation=hasComponents?null:estimatedInstallation(recipe,d.runs,context?.profile,context?.industryData??null,market?.now??Date.now(),d.legacyCopyRuns);
   const installation=d.installation!==undefined?parseISK(d.installation):calculatedInstallation?.total??(fixture&&!context?.profile&&!hasComponents?500000n:null);
-  const blueprint=blueprintPlan(recipe,d.runs,d.blueprint,context?.reservedBlueprints??0);
+  const blueprintRows=requiredBlueprints(d,recipe,context?.catalog,context?.componentPlan).filter(r=>!d.blueprintRemoved?.includes(r.blueprintId)).map(r=>{
+    const id=r.blueprintId,marketPrice=market?.mode==='live'?reference(market.quotes.get(id),'jita-buy',market.now):fixture&&id===4315?'100.00':undefined;
+    const price=resolvePrice(id,d.blueprintPrices??{},context?.settingsPrices??{},marketPrice===undefined?{}:{[id]:marketPrice});
+    const reservation=context?.reservedBlueprints?.get(id),reserved=reservation?.status==='known'?reservation.reserved:0,remaining=1-reserved;
+    return {id,name:r.blueprintName,activity:r.activity,price,reserved,remaining,expense:remaining===0?0n:price.value};
+  });
+  const blueprint={count:blueprintRows.length,remaining:blueprintRows.reduce((n,r)=>n+r.remaining,0),reserved:blueprintRows.reduce((n,r)=>n+r.reserved,0),expense:blueprintRows.some(r=>r.expense===null)?null:blueprintRows.reduce((n,r)=>n+r.expense!,0n)};
   const expenses=installation===null?[]:[{id:'installation',label:'Installation',amount:installation,paid:false}];
-  if(blueprint?.expense!=null&&blueprint.expense>0n)expenses.push({id:'blueprint',label:recipe.blueprintName,amount:blueprint.expense,paid:false});
-  const componentCost=hasComponents?(d.componentBlueprintCost===undefined?null:parseISK(d.componentBlueprintCost)):0n;
-  if(componentCost!==null&&componentCost>0n)expenses.push({id:'component-blueprints',label:'Component blueprints',amount:componentCost,paid:false});
+  for(const r of blueprintRows)if(r.expense!=null&&r.expense>0n)expenses.push({id:'blueprint:'+r.id,label:r.name,amount:r.expense,paid:false});
+  const componentCost=d.additionalBlueprintCost===null?null:d.additionalBlueprintCost===undefined?0n:parseISK(d.additionalBlueprintCost);
+  if(componentCost!==null&&componentCost>0n)expenses.push({id:'additional-blueprints',label:'Additional blueprint costs',amount:componentCost,paid:false});
   const graph=context?.componentPlan;
   const purchases=reconcilePurchases(rows,d.purchases??[],inventory.stationId);
   const procurement=procurementExpenses(rows,prices,finance);
   expenses.push(...purchases.expenses,...procurement.expenses);
-  const missing=[...(installation===null?['Installation estimate']:[]),...(blueprint!==null&&blueprint.expense===null?['Blueprint acquisition']:[]),...(componentCost===null?['Component blueprints']:[]),...(!purchases.complete?['Purchase reconciliation']:[]),...(!procurement.complete?['Procurement fees']:[]),...(hasComponents&&graph?.status!=='confirmed'?['Component production']:[])];
+  const missing=[...(installation===null?['Installation estimate']:[]),...(blueprint.expense===null?['Blueprint acquisition']:[]),...(componentCost===null?['Additional blueprint costs']:[]),...(!purchases.complete?['Purchase reconciliation']:[]),...(!procurement.complete?['Procurement fees']:[]),...(hasComponents&&graph?.status!=='confirmed'?['Component production']:[])];
   const ledger=accountProject(rows,purchases.lots,prices,expenses,sale?.net??null,missing);
   // Base blueprint duration from the pinned legacy recipe: 900 seconds per run.
   // TE only; excludes skills, facility bonuses and queue delays.
-  const jobPlan=context?.profile||d.blueprint?.kind==='bpc'?plannedJobs(recipe,d.runs,d.me,d.te,context?.profile,d.blueprint?.copyRuns):null;
+  const jobPlan=context?.profile||d.legacyCopyRuns!==undefined?plannedJobs(recipe,d.runs,d.me,d.te,context?.profile,d.legacyCopyRuns):null;
   const durationSeconds=graph?.status==='confirmed'?graph.jobs.reduce((n,j)=>n+j.baseSeconds,0):jobPlan?.seconds??Number((BigInt(recipe.baseSeconds)*BigInt(d.runs)*BigInt(100-(recipe.activity==='reaction'?0:d.te))+99n)/100n);
-  return {recipe,blueprint,graph,componentCost,purchases,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
+  return {recipe,blueprint,blueprintRows,graph,componentCost,purchases,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
 }

@@ -18,13 +18,13 @@ export function validateComponents(c:CurrentCatalog,root:IndustrialRecipe,keys:u
  visit(root.id);return [...keys];
 }
 export function componentInputs(c:CurrentCatalog,root:IndustrialRecipe,keys:readonly string[]){
- return [...new Set([root.id,...root.materials.map(m=>m.id),...keys.flatMap(k=>c.recipes.get(k)?.materials.map(m=>m.id)??[])])];
+ return [...new Set([root.id,root.blueprintId,...root.materials.map(m=>m.id),...keys.flatMap(k=>{const r=c.recipes.get(k);return r?[r.blueprintId,...r.materials.map(m=>m.id)]:[];})])];
 }
 export function componentPlan(c:CurrentCatalog,root:IndustrialRecipe,d:Draft,profiles:Readonly<Record<string,Profile>>,inventory:Inventory,stationId:string){
  const keys=validateComponents(c,root,d.components??[]);
  const recipes=new Map<number,IndustrialRecipe>([[root.id,root]]),configs=new Map<number,JobConfig>();
  const profile=profiles[d.recipeKey??'4315:m:4247'];
- configs.set(root.id,{me:d.me,te:d.te,maxRunsPerJob:profile?.maxRuns||d.runs,efficiency:profile?.efficiency,copyRuns:d.blueprint?.copyRuns});
+ configs.set(root.id,{me:d.me,te:d.te,maxRunsPerJob:profile?.maxRuns||d.runs,efficiency:profile?.efficiency,copyRuns:d.legacyCopyRuns});
  for(const key of keys){const r=c.recipes.get(key)!;recipes.set(r.id,r);const p=profiles[key];configs.set(r.id,{me:0,te:0,maxRunsPerJob:p?.maxRuns||100000,efficiency:p?.efficiency});}
  const catalog:Catalog={version:c.release,names:c.names,recipes};
  return planProduction(catalog,root.id,d.runs,new Set([...recipes.keys()].filter(id=>id!==root.id)),configs,inventory,stationId);

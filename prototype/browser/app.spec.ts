@@ -165,16 +165,18 @@ test('Settings industrial profile changes shared material quantities, job time a
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
 });
 
-test('BPC acquisition and job split update the shared draft',async({page})=>{
- await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
+test('original blueprint list price, removal and restoration share the ledger',async({page})=>{
  await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('450');
  await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();
- const bp=page.locator('.blueprint-plan');await bp.getByRole('button',{name:'BPC',exact:true}).click();
- await expect(bp.locator('tbody td').nth(1).getByRole('button',{name:'3',exact:true})).toBeVisible();
- await bp.getByRole('button',{name:'—',exact:true}).dblclick();await bp.getByRole('textbox',{name:'Precio manual'}).fill('1000');await bp.getByRole('textbox',{name:'Precio manual'}).press('Enter');
- await expect(bp.getByRole('button',{name:'3,000.00',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.getByRole('button',{name:'3,000.00 ISK',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.reload();await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();await expect(bp.getByRole('button',{name:'BPC',exact:true})).toHaveAttribute('aria-pressed','true');
+ const bp=page.locator('.blueprint-plan');
+ await expect(bp.getByRole('button',{name:'BPC',exact:true})).toHaveCount(0);
+ await expect(bp.locator('[data-field="remaining"]')).toHaveText('1');
+ await bp.getByRole('button',{name:'100.00',exact:true}).dblclick();await bp.getByRole('textbox',{name:'Precio manual'}).fill('1234');await bp.getByRole('textbox',{name:'Precio manual'}).press('Enter');
+ await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.locator('.expense-ledger').getByRole('button',{name:'1,234.00 ISK',exact:true})).toBeVisible();
+ await page.getByText('Editar precios',{exact:true}).click();await expect(page.getByText('Costo adicional de planos',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();await bp.getByRole('button',{name:'Quitar Helium Fuel Block Blueprint',exact:true}).click();await expect(bp.locator('tbody tr')).toHaveCount(0);
+ await page.reload();await page.getByRole('button',{name:'Blueprints y Fórmulas',exact:true}).click();await expect(bp.locator('tbody tr')).toHaveCount(0);
+ await bp.getByRole('button',{name:'Restablecer Lista',exact:true}).click();await expect(bp.locator('[data-field="remaining"]')).toHaveText('1');await expect(bp.getByRole('button',{name:'1,234.00',exact:true})).toBeVisible();
 });
 
 test('component manufacturing recalculates materials and persists selected variant',async({page})=>{

@@ -18,3 +18,5 @@ assert.equal(baseline.ledger.totals!.pending-manual.ledger.totals!.pending,25200
 assert.equal(readDraft({getItem:k=>k===storageKey?JSON.stringify(initialDraft):null}).te,20);
 assert.throws(()=>readDraft({getItem:()=>'{'}));
 console.log('PASS 14 integrated model assertions');
+
+const bp=buildModel({...initialDraft,blueprintPrices:{4315:'1234'}},initialStock,'private-contract');assert.equal(bp.blueprintRows.length,1);assert.equal(bp.blueprint.expense,123400n);assert.equal(bp.blueprint.remaining,1);const removed=buildModel({...initialDraft,blueprintRemoved:[4315],additionalBlueprintCost:'50'},initialStock,'private-contract');assert.equal(removed.blueprint.expense,0n);assert.equal(removed.componentCost,5000n);assert.equal(bp.ledger.totals!.pending-removed.ledger.totals!.pending,118400n);const migrated=readDraft({getItem:()=>JSON.stringify({...initialDraft,blueprint:{kind:'bpc',source:'purchase',copyRuns:100,unitPrice:'500'}})});assert.deepEqual(migrated.blueprintRemoved,[4315]);assert.equal(migrated.additionalBlueprintCost,'1000.00');assert.equal(migrated.legacyCopyRuns,100);assert.equal(Object.hasOwn(migrated,'blueprint'),false);

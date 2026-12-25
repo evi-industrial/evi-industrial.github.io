@@ -57,3 +57,5 @@ For PI, only the result and context header uses 2:1; the explanatory plan and it
 
 ## Semantic type and spacing contract
 Use shared support text 14px/500/1.35 desktop and 13px/500/1.35 mobile for labels, clocks, explanations, metadata and financial captions. Section titles 20/18px; card titles 16/15px. Do not invent per-screen sizes or use italic. Actual financial values may use distinct approved display hierarchy. Measure computed styles across pages. Keep editorial title at top, tight rhythm, small meaningful chart and content-width mini tables, no decorative legend dots or redundant diagnostics in the flow. Apply changes to shared components rather than screen-specific copies.
+
+Blueprints use the same material-category table primitives, title and copy actions. Only Planos and Fórmulas groups. One original per required distinct type, manual/Jita Buy price, remove X, restore list above/right. No separate type/acquisition control strip. Additional copy cost belongs in Dashboard.
