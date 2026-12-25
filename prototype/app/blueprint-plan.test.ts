@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {blueprintPlan,blueprintRunChunks,validateBlueprint} from './blueprint-plan.ts';
+import {helium} from '../helium.ts';
+const recipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing' as const,baseSeconds:900,legacyCopyRuns:null};
+const b={kind:'bpc' as const,source:'purchase' as const,copyRuns:200,unitPrice:'1000'};
+assert.equal(blueprintPlan(recipe,450,b)?.count,3);
+assert.equal(blueprintPlan(recipe,450,b)?.expense,300000n);
+assert.deepEqual(blueprintRunChunks(450,150,200),[150,50,150,50,50]);
+assert.deepEqual(blueprintRunChunks(450,150),[150,150,150]);
+assert.equal(blueprintPlan(recipe,450,{...b,unitPrice:undefined})?.expense,null);
+assert.equal(blueprintPlan(recipe,450,{kind:'bpo',source:'provided'})?.expense,0n);
+assert.equal(blueprintPlan(recipe,450,{kind:'bpo',source:'purchase',unitPrice:'10000'})?.expense,1000000n);
+assert.throws(()=>validateBlueprint({...b,source:'provided'},recipe));
+assert.throws(()=>validateBlueprint({...b,copyRuns:0},recipe));
+assert.throws(()=>validateBlueprint({kind:'formula',source:'provided'},recipe));
+console.log('PASS blueprint acquisition estimates and copy-boundary job splits');
