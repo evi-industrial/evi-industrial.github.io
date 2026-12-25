@@ -43,7 +43,6 @@ export function planProduction(catalog:Catalog,rootId:number,runs:number,buildId
   const totalRuns=Math.ceil(remaining/r.output),output=multiply(totalRuns,r.output);
   if(output>remaining)surplus.push({id,name,quantity:output-remaining});
   // Explicit job split respects copy boundaries and effective modifiers.
-  if(totalRuns>100000)throw Error('Too many runs for component preview');
   const chunks=blueprintRunChunks(totalRuns,config.maxRunsPerJob,config.copyRuns);if(jobs.length+chunks.length>100000)throw Error('Too many jobs');
   for(const n of chunks){
    const calculated=calculateJob(r,n,config.me,config.te,config.efficiency??baseEfficiency);
