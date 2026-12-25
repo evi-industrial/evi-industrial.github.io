@@ -38,7 +38,7 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
   await page.getByLabel('Idioma').selectOption('en');
   await page.getByRole('button',{name:'Design',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Materials',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Materials',exact:true})).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('TE',{exact:true})).toHaveValue('0');
   await expect(helium.getByRole('button',{name:'0.00',exact:true})).toBeVisible();
@@ -354,7 +354,7 @@ test('compact account header and mobile layouts remain usable',async({page})=>{
  await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
  for(const name of ['Diseño','Planes','Dashboard','Ajustes']){
   await page.getByRole('button',{name,exact:true}).click();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.table-wrap');}).slice(0,10).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right}))}));expect(geometry.width,JSON.stringify({name,...geometry})).toBeLessThanOrEqual(391);
  }
 });
 
