@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {defaults,savePlan,openPlan,activeAllocations,draftAllocation,readWorkspace,workspaceKey} from './workspace.ts';
+import {defaults,savePlan,openPlan,activeAllocations,draftAllocation,draftScenario,movePriority,setProjectActive,readWorkspace,workspaceKey} from './workspace.ts';
 import {initialStock,storageKey} from './model.ts';
 let w=defaults();
 w=savePlan(w,'Fuel A','a',1,true);
@@ -25,3 +25,17 @@ assert.equal(draftAllocation({...w,settings:{...w.settings,stationId:'demo-empty
 console.log('PASS 16 workspace and active plan assertions');
 
 const legacyIce={...w,settings:{...w.settings,iceYieldPpm:906666}};assert.equal(readWorkspace({getItem:k=>k===workspaceKey?JSON.stringify(legacyIce):null}).settings.iceYieldPpm,906000);
+
+// An unsaved draft edit changes the whole hypothetical allocation, not the saved portfolio.
+let shared=savePlan(defaults(),'First','first',1,true);
+shared=savePlan({...shared,selectedId:null},'Second','second',2,true);
+shared=openPlan(shared,'first');
+shared={...shared,draft:{...shared.draft,runs:100}};
+const scenario=draftScenario(shared,initialStock);
+assert.equal(scenario.selected.rows.find(r=>r.id===16274)?.available,40500);
+assert.equal(scenario.results[1].rows.find(r=>r.id===16274)?.available,19500);
+assert.equal(activeAllocations(shared,initialStock)[1].rows.find(r=>r.id===16274)?.available,0);
+const swapped=movePriority(shared,'second',-1);
+assert.equal(draftScenario(swapped,initialStock).selected.rows.find(r=>r.id===16274)?.available,0);
+assert.equal(draftScenario(setProjectActive(shared,'second',false),initialStock).selected.rows.find(r=>r.id===16274)?.available,40500);
+assert.equal(draftScenario(shared,{...initialStock,stationId:'wrong'}).selected.rows.find(r=>r.id===16274)?.available,null);

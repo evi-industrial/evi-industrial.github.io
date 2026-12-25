@@ -21,3 +21,5 @@ const conflict={...w,plans:w.plans.map(p=>({...p,draft:{...p.draft,purchases:[lo
 assert.equal(portfolio(conflict,initialStock,catalog,inputs).duplicatePurchases,1);
 assert.equal(portfolio(conflict,initialStock,catalog,inputs).total,null);
 console.log('PASS aggregate project ledger, reserved stock, incomplete totals and duplicate purchase guard');
+
+const savedCost=portfolio(w,initialStock,catalog,inputs).total?.economicCost;const edited={...w,selectedId:'a',draft:{...w.draft,runs:1}};assert.equal(portfolio(edited,initialStock,catalog,inputs).total?.economicCost,savedCost);

@@ -96,11 +96,16 @@ function allocations(w:Workspace,inventory:Inventory,entries:readonly {id:string
  }
  return results;
 }
-export function draftDetails(w:Workspace,inventory:Inventory,c?:CurrentCatalog):Allocation{
+// A single hypothetical scenario drives material and blueprint reservations in Design.
+export function draftScenario(w:Workspace,inventory:Inventory,c?:CurrentCatalog){
  const draftId=w.selectedId??'__draft__';
  const entries=w.plans.filter(p=>p.active).map(p=>({id:p.id,draft:p.id===w.selectedId?w.draft:p.draft}));
  if(!entries.some(p=>p.id===draftId))entries.push({id:draftId,draft:w.draft});
- return allocations(w,inventory,entries,c).find(p=>p.id===draftId)!;
+ const results=allocations(w,inventory,entries,c);
+ return {draftId,entries,results,selected:results.find(p=>p.id===draftId)!};
+}
+export function draftDetails(w:Workspace,inventory:Inventory,c?:CurrentCatalog):Allocation{
+ return draftScenario(w,inventory,c).selected;
 }
 export function draftAllocation(w:Workspace,inventory:Inventory,c?:CurrentCatalog):Requirement[]{return draftDetails(w,inventory,c).rows;}
 export function activeAllocations(w:Workspace,inventory:Inventory,c?:CurrentCatalog){
