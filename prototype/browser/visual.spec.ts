@@ -38,3 +38,25 @@ test('capture desktop and mobile review evidence',async({page})=>{
  }
  writeFileSync(dir+'/icon-status.json',JSON.stringify(stats,null,2));
 });
+
+test('capture optimized PI with configured demonstration characters and prices',async({page})=>{
+ const dir='visual-review';mkdirSync(dir,{recursive:true});
+ await page.addInitScript(()=>{
+  localStorage.setItem('eim.development.workspace.v1',JSON.stringify({version:1,settings:{language:'es',channel:'private-contract',stationId:'demo',inventoryConfirmed:true,prices:{16274:'120',3683:'1200',9848:'80000',44:'15000',3689:'10000',9832:'9000'},piProfiles:Array.from({length:4},(_,i)=>({id:'fixture-'+i,name:'Personaje '+(i+1),maxPlanets:6,committed:0})),piOptions:{deadlineHours:120,logistics:'1000000'},piSchedule:{extractHours:120,p2Hours:120,p3Hours:120,rawPerHour:48000,basicFactories:8,p2Factories:12,p3Factories:25}},draft:{runs:2000,me:10,te:20,manual:{}},selectedId:null,plans:[]}));
+ });
+ await page.goto('/app.html');await page.setViewportSize({width:1440,height:960});
+ await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
+ await page.getByRole('button',{name:'Optimizar Producción',exact:true}).click();
+ await expect(page.locator('.pi-metrics .pi-savings')).not.toHaveText('—');
+ await expect(page.locator('.pi-optimizer')).toContainText('Plan por Personaje');
+ await expect(page.locator('.pi-optimizer')).toContainText('Oxygen');
+ await expect(page.locator('.pi-impact strong').last()).not.toHaveText('—');
+ await page.evaluate(()=>document.fonts.ready);
+ await page.locator('.pi-optimizer').scrollIntoViewIfNeeded();
+ await page.screenshot({path:dir+'/pi-optimized-1440.png',fullPage:true,animations:'disabled'});
+ await page.getByRole('button',{name:'Menor Esfuerzo',exact:true}).click();
+ await expect(page.locator('.pi-strategies button[aria-pressed=true]')).toHaveText('Menor Esfuerzo');
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:dir+'/pi-optimized-390.png',fullPage:true,animations:'disabled'});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+});
