@@ -22,7 +22,7 @@ import type {Profile} from './industry-profile.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;piOptions?:PIOptions;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string;productionPilot?:string;productionStation?:string;piCommitted?:Record<string,number>};
+export type DemoSettings={accentColor?:string;language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;piProfiles?:PIProfile[];piSchedule?:PISchedule;piOptions?:PIOptions;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string;productionPilot?:string;productionStation?:string;piCommitted?:Record<string,number>};
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number;legacySourceId?:string;needsReview?:boolean};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[];history?:ProjectHistory};
 export const workspaceKey='eim.development.workspace.v1';
@@ -38,6 +38,7 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  if(raw===null)return defaults(readDraft(storage,c));
  const w=JSON.parse(raw) as Workspace;
  if(w.version!==1||!w.settings||!['es','en'].includes(w.settings.language)||!channels.includes(w.settings.channel)||typeof w.settings.stationId!=='string'||typeof w.settings.inventoryConfirmed!=='boolean'||!Array.isArray(w.plans))throw Error('Invalid workspace');
+ if(w.settings.accentColor!==undefined&&(typeof w.settings.accentColor!=='string'||!/^#[0-9a-f]{6}$/i.test(w.settings.accentColor)))throw Error('Invalid accent color');
  const manualStations=w.settings.manualStations===undefined?undefined:validateManualStations(w.settings.manualStations);
  const isGuest=(id:string)=>['demo','demo-empty'].includes(id)||Boolean(manualStations?.[id]);
  if(w.settings.guestStationId!==undefined&&(typeof w.settings.guestStationId!=='string'||!isGuest(w.settings.guestStationId)))throw Error('Unknown guest station');

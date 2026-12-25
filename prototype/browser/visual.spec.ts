@@ -32,7 +32,7 @@ test('capture desktop and mobile review evidence',async({page})=>{
     for(const g of tables){expect(g.cells).toHaveLength(4);expect(g.cells.every(c=>c.width>0&&c.text?.trim())).toBeTruthy();if(width===1440){expect(g.scrollWidth,JSON.stringify(g)).toBeLessThanOrEqual(g.clientWidth+2);expect(g.cells[3].right,JSON.stringify(g)).toBeLessThanOrEqual(g.right+1);}}
    }
    await page.screenshot({path:dir+'/'+key+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});
-   if(key==='settings'){for(const [tab,file] of [['Inventario','stock'],['Finanzas','finance'],['Producción','production'],['PI / Hielo','pi-settings'],['Respaldo','backup']]){await page.locator('.settings-nav').getByRole('button',{name:tab,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth),file).toBeLessThanOrEqual(width+1);await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();}
+   if(key==='settings'){for(const [tab,file] of [['Inventario','stock'],['Finanzas','finance'],['Producción','production'],['PI / Hielo','pi-settings'],['Apariencia','appearance'],['Respaldo','backup']]){await page.locator('.settings-nav').getByRole('button',{name:tab,exact:true}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth),file).toBeLessThanOrEqual(width+1);await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();}
    if(key==='design'){await expect(page.locator('.production img[data-item-icon="4247"]')).toBeVisible();await expect(page.locator('.production img[data-item-icon="4315"]')).toHaveCount(0);for(const [tab,file] of [['Blueprints y Fórmulas','blueprints'],['Planetary Industry','pi'],['Hielo','ice']]){await page.getByRole('button',{name:tab,exact:true}).click();if(tab==='Blueprints y Fórmulas'){const labels=await page.locator('.blueprint-controls .choice-group button').evaluateAll(nodes=>nodes.map(n=>({text:n.textContent,width:n.clientWidth,content:n.scrollWidth})));for(const label of labels)expect(label.content,JSON.stringify(label)).toBeLessThanOrEqual(label.width+1);}if(tab==='Planetary Industry'){const geometry=await page.locator('.pi-metrics').evaluate(el=>{const rows=[...el.querySelectorAll('.pi-metric-row')];return {background:getComputedStyle(el).backgroundColor,divider:getComputedStyle(rows[1]).borderTopWidth,rows:rows.map(row=>[...row.children].map(c=>{const r=c.getBoundingClientRect(),label=c.querySelector('span')!,value=c.querySelector('strong')!;return {width:r.width,top:r.top,leftBorder:getComputedStyle(c).borderLeftWidth,rightBorder:getComputedStyle(c).borderRightWidth,gap:value.getBoundingClientRect().top-label.getBoundingClientRect().bottom};}))};});expect(geometry.background).toBe('rgb(13, 13, 13)');expect(geometry.divider).toBe('1px');expect(geometry.rows).toHaveLength(2);for(const row of geometry.rows){expect(row).toHaveLength(3);expect(Math.max(...row.map(c=>c.width))-Math.min(...row.map(c=>c.width))).toBeLessThan(2);expect(Math.max(...row.map(c=>c.top))-Math.min(...row.map(c=>c.top))).toBeLessThan(2);for(const pair of row){expect(pair.leftBorder).toBe('0px');expect(pair.rightBorder).toBe('0px');expect(pair.gap).toBeGreaterThanOrEqual(-1);expect(pair.gap).toBeLessThanOrEqual(7);}}}const panels=await page.locator('.requirements-pane:not([hidden])').evaluate(el=>({main:el.querySelector('.requirement-main')!.getBoundingClientRect().width,summary:el.querySelector('.requirement-summary')!.getBoundingClientRect().width}));if(width===1440)expect(panels.main/panels.summary).toBeGreaterThan(1.8);await page.screenshot({path:dir+'/'+file+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:15000});}await page.getByRole('button',{name:'Materiales',exact:true}).click();}
   }
  }
@@ -48,15 +48,19 @@ test('capture optimized PI with configured demonstration characters and prices',
  await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
  await page.getByRole('button',{name:'Optimizar Producción',exact:true}).click();
  await expect(page.locator('.pi-metrics .pi-savings')).not.toHaveText('—');
- await expect(page.locator('.pi-optimizer')).toContainText('Plan por Personaje');
- await expect(page.locator('.pi-optimizer')).toContainText('Oxygen');
+ await expect(page.locator('.pi-plan-details')).toContainText('Plan por Personaje');
+ await expect(page.locator('.pi-plan-details')).toContainText('Oxygen');
  await expect(page.locator('.pi-metrics .pi-metric-row').nth(1).locator('.pi-metric strong').first()).not.toHaveText('—');
  const expected=await page.locator('.pi-metrics .pi-metric-row').nth(1).locator('.pi-metric strong').first().innerText();
  await page.getByRole('button',{name:'Aplicar Previsión',exact:true}).click();
- await expect(page.locator('.pi-forecast-strip strong').first()).toHaveText(expected);
+ await expect(page.locator('.pi-forecast-context strong').first()).toHaveText(expected);
+ await expect(page.locator('.pi-forecast-context')).toContainText('Previsión aplicada');
+ await expect(page.locator('.pi-forecast-strip')).toHaveCount(0);
+ const detailsWidth=await page.locator('.pi-plan-details').evaluate(el=>({details:el.getBoundingClientRect().width,parent:el.parentElement!.clientWidth,main:el.parentElement!.querySelector('.requirement-main')!.getBoundingClientRect().width}));expect(detailsWidth.details).toBeGreaterThan(detailsWidth.main*1.3);
  await page.getByRole('button',{name:'Materiales',exact:true}).click();
- await expect(page.locator('.pi-forecast-strip')).toBeVisible();
+ await expect(page.locator('.pi-forecast-context')).not.toBeVisible();
  await page.getByRole('button',{name:'Planetary Industry',exact:true}).click();
+ await expect(page.locator('.pi-forecast-context')).toContainText('Previsión aplicada');
  await page.evaluate(()=>document.fonts.ready);
  await page.evaluate(()=>window.scrollTo(0,0));
  expect(await page.locator('.design-workspace .hero').evaluate(el=>getComputedStyle(el).position)).toBe('static');
@@ -76,3 +80,6 @@ test('capture optimized PI with configured demonstration characters and prices',
  await expect(page.locator('.pi-metrics .pi-savings')).not.toHaveText('—');
  await expect(page.locator('.pi-forecast-strip')).toHaveCount(0);
 });
+
+
+test('accent choice persists and drives shared item hover without changing numeric copy style',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByRole('button',{name:'Apariencia',exact:true}).click();await page.getByLabel('Color de Acento').fill('#2478bd');await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#2478bd');await page.reload();await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#2478bd');const row=page.locator('.material-block tbody tr').first();const before=await row.locator('td').first().evaluate(el=>getComputedStyle(el).backgroundColor);await row.locator('.item').hover();expect(await row.locator('td').first().evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(before);await expect(row.locator('.value').first()).toHaveCSS('text-decoration-line','none');});

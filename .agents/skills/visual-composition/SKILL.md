@@ -52,3 +52,5 @@ Before declaring any visual change complete:
 - [ ] Distinguish automated geometry checks from human aesthetic acceptance. Never claim a visual pass without inspecting the rendered result.
 
 If any check fails, revise the composition before advancing. Do not require routine user approvals for reversible adjustments. Publication remains a separate approval.
+
+For PI, only the result and context header uses 2:1; the explanatory plan and its tables span both columns. Use meaningful charts derived from plan data and group actions to the right. The product header and editable controls have a shared horizontal divider. Use the user's selected accent for item hover and active states, without decorating numeric hover.
