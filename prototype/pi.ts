@@ -19,7 +19,7 @@ export function piDemand(rows:readonly Requirement[],recipes:ReadonlyMap<number,
 export function reachablePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>){
  const seen=new Set<number>();const visit=(id:number)=>{if(seen.has(id))return;seen.add(id);const r=recipes.get(id);if(r&&r.tier>=2&&r.tier<=3)for(const m of r.inputs)visit(m.id);};for(const id of need.keys())visit(id);return [...seen];
 }
-export function evaluatePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,assignments:readonly PIAssignment[],schedule:PISchedule,capacity:number,prices:ReadonlyMap<number,bigint>){
+export function evaluatePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,assignments:readonly PIAssignment[],schedule:PISchedule,capacity:number,prices:ReadonlyMap<number,bigint>,windows?:ReadonlyMap<number,number>){
  validateSchedule(schedule);if(!int(capacity,0,120))throw Error('Invalid PI capacity');
  const assigned=new Map<number,number>();let planets=0;
  for(const a of assignments){const r=recipes.get(a.id);if(!r||r.tier<1||r.tier>3||!int(a.planets,1,120)||assigned.has(a.id))throw Error('Invalid PI assignment');assigned.set(a.id,a.planets);planets+=a.planets;}
@@ -30,7 +30,7 @@ export function evaluatePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<n
    const r=recipes.get(id);if((r?.tier??0)!==tier)continue;demand.delete(id);
    const n=assigned.get(id)??0;
    if(!r||!n||tier===4){add(buy,id,q);continue;}
-   const hours=tier===1?schedule.extractHours:tier===2?schedule.p2Hours:schedule.p3Hours;
+   const hours=windows?.get(id)??(tier===1?schedule.extractHours:tier===2?schedule.p2Hours:schedule.p3Hours);if(!int(hours,0,720))throw Error('Invalid PI hours');
    const factories=tier===1?schedule.basicFactories:tier===2?schedule.p2Factories:schedule.p3Factories;
    let limit=safe(n*factories*Math.floor(hours*3600/r.seconds));
    if(tier===1){if(r.inputs.length!==1)throw Error('Unexpected P1 schematic');limit=Math.min(limit,safe(n*Math.floor(schedule.rawPerHour*hours/r.inputs[0].quantity)));}
