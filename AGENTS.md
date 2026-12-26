@@ -184,3 +184,5 @@ ESI is optional. Bind injected default browser fetch to globalThis; a Node-only 
 - Before changes to planning, ESI, pricing, profiles, Characters or preview releases, read `.agents/skills/industry-workflow/SKILL.md` along with `.agents/skills/visual-composition/SKILL.md`. This skill consolidates user corrections and binary regression gates; update it when feedback changes behavior.
 
 - Blueprints & Formulas must visibly contain the complete Auto-Integrity reaction formula chain before any Build action. Regression covers the four specific SDE formulas in that pane. No sticky profitability overlay over requirements. Never treat passing Reactions tab tests alone as satisfying this requirement.
+
+- Desktop requirement navigation must remain a single horizontal row, including dynamic tabs and right-aligned copy controls. Do not turn it into a grid or alter unrelated buttons. At 1024/1440 assert equal top, width and height and action-group alignment; wrap only on narrow screens. Record screenshot of the navigation itself.
