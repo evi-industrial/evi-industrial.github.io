@@ -42,7 +42,14 @@ export function optimizePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<n
  const easy=byCapacity.find(p=>baseline!==null&&p.ranking!==null&&(baseline-p.ranking)*10n>=gain*9n)??best;
  return {baseline,best,easy,capacity,missing,evaluated,truncated,deadline:options.deadlineHours,feesKnown:cost.logistics!==null};
 }
-export function assignPilots(profiles:readonly PIProfile[],jobs:readonly {id:number;planets:number}[]){availablePlanets(profiles);const free=profiles.map(p=>({...p,left:p.maxPlanets-p.committed})),out:{pilot:string;id:number;planets:number}[]=[];for(const j of jobs){let remaining=j.planets;for(const p of free){const n=Math.min(p.left,remaining);if(n>0){out.push({pilot:p.name,id:j.id,planets:n});p.left-=n;remaining-=n;}}if(remaining)throw Error('PI assignment exceeds capacity');}return out;}
+export function assignPilots(profiles:readonly PIProfile[],jobs:readonly {id:number;planets:number}[],recipes?:ReadonlyMap<number,PIRecipe>){
+ availablePlanets(profiles);const free=profiles.map(p=>({...p,left:p.maxPlanets-p.committed})),out:{pilot:string;id:number;planets:number}[]=[];
+ // Scan proficiency helps locate resources; it is not a production-rate multiplier.
+ // Prefer verified scan skills, then maximum colony capacity. For factories consume the reverse order.
+ const extractionRank=(a:typeof free[number],b:typeof free[number])=>(b.scanSkill??-1)-(a.scanSkill??-1)||b.maxPlanets-a.maxPlanets||a.name.localeCompare(b.name);
+ const extraction=recipes?[...jobs.filter(j=>recipes.get(j.id)?.tier===1),...jobs.filter(j=>recipes.get(j.id)?.tier!==1)]:jobs;
+ for(const j of extraction){let remaining=j.planets;const extracting=recipes?.get(j.id)?.tier===1;const ranked=recipes?[...free].sort((a,b)=>extracting?extractionRank(a,b):extractionRank(b,a)):free;for(const p of ranked){const n=Math.min(p.left,remaining);if(n>0){out.push({pilot:p.name,id:j.id,planets:n});p.left-=n;remaining-=n;}}if(remaining)throw Error('PI assignment exceeds capacity');}return out;
+}
 
 // Split a reconciled plan into project coverage, internal ingredients and actual purchases.
 // Allocate produced output to direct project demand first; purchased remainder supplies both uses.

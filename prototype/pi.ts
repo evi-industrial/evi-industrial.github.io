@@ -1,6 +1,6 @@
 import type {PIRecipe} from './acquisition-data.ts';
 import type {Requirement} from './engine.ts';
-export type PIProfile={id:string;name:string;maxPlanets:number;committed:number};
+export type PIProfile={id:string;name:string;maxPlanets:number;committed:number;scanSkill?:number};
 export type PIAssignment={id:number;planets:number};
 export type PISchedule={extractHours:number;p2Hours:number;p3Hours:number;rawPerHour:number;basicFactories:number;p2Factories:number;p3Factories:number};
 export const defaultPISchedule:PISchedule={extractHours:96,p2Hours:72,p3Hours:48,rawPerHour:48000,basicFactories:8,p2Factories:12,p3Factories:25};

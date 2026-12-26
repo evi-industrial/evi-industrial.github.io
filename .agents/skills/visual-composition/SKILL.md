@@ -112,3 +112,5 @@ Settings navigation stays in one compact row; use local horizontal scrolling on 
 Compact settings navigation acceptance: 34–40px button height, same top axis, complete single borders, no page-wide overflow and local scrolling on phones. Replace the older 40px minimum gate with this explicit user-approved size range.
 
 Planet allocation UX: one compact table with Character, Colonies (observed/max) and To Use columns, no repeated explanatory sentence per row. Use count is intuitive: 0 excludes and max uses all; a single column heading names the control. Keep values aligned and compact on narrow screens.
+
+Planetary operations supersedes the prior donut/legend and duplicate production tables: one What to Produce table (material, planets, total yield) and one adjacent What to Buy table (material, consolidated quantity, unit reference, copy), roughly 40/60 desktop, stacked only on narrow screens. Inventory inputs appear only if used. Character Plan comes last, with explicit extraction/production role. No speculative sales valuations or ingredient-by-product dropdown in this workflow. Preserve complete copyable purchases, actual costs and local overflow only.

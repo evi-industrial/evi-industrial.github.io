@@ -24,7 +24,7 @@ export function effectivePIProfiles(manual:readonly PIProfile[],characters:reado
   // Forecast can reassign existing colonies; only explicit reservations for other projects reduce planning capacity.
   if(used===undefined||!Number.isSafeInteger(used)||used<0||used>maxPlanets)continue;
   const actual=colonyCounts[c.id];if(actual!==undefined&&(!Number.isSafeInteger(actual)||actual<0||actual>maxPlanets))continue;
-  automatic.push({id:'esi:'+c.id,name:c.name,maxPlanets,committed:used});
+  automatic.push({id:'esi:'+c.id,name:c.name,maxPlanets,committed:used,...(skill.planetology!==undefined&&skill.advancedPlanetology!==undefined?{scanSkill:skill.planetology+skill.advancedPlanetology}:{})});
  }
  const names=new Set(characters.map(c=>c.name.trim().toLowerCase()));
  return [...manual.filter(p=>!names.has(p.name.trim().toLowerCase())),...automatic];
