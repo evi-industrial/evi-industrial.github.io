@@ -2,8 +2,8 @@ import {cacheExpiry} from './esi-cache.ts';
 import {guardedEsiFetch,sharedEsiBudget} from './esi-budget.ts';
 export const blueprintScope='esi-characters.read_blueprints.v1',planetScope='esi-planets.manage_planets.v1';
 export const jobScope='esi-industry.read_character_jobs.v1';
-export type IndustryJob={id:number;blueprintId:number;status:'active'|'paused'|'ready'|'cancelled'|'delivered'|'reverted'};
-export function readJobs(raw:unknown):IndustryJob[]{if(!Array.isArray(raw))throw Error('Invalid jobs');const seen=new Set<number>();return raw.map(j=>{if(!j||!int(j.job_id,1)||seen.has(j.job_id)||!int(j.blueprint_id,1)||!['active','paused','ready','cancelled','delivered','reverted'].includes(j.status))throw Error('Invalid job');seen.add(j.job_id);return {id:j.job_id,blueprintId:j.blueprint_id,status:j.status};});}
+export type IndustryJob={id:number;blueprintId:number;activityId?:number;status:'active'|'paused'|'ready'|'cancelled'|'delivered'|'reverted'};
+export function readJobs(raw:unknown):IndustryJob[]{if(!Array.isArray(raw))throw Error('Invalid jobs');const seen=new Set<number>();return raw.map(j=>{if(!j||!int(j.job_id,1)||seen.has(j.job_id)||!int(j.blueprint_id,1)||!['active','paused','ready','cancelled','delivered','reverted'].includes(j.status))throw Error('Invalid job');seen.add(j.job_id);return {id:j.job_id,blueprintId:j.blueprint_id,...(int(j.activity_id,1)?{activityId:j.activity_id}:{}),status:j.status};});}
 export type BlueprintRecord={id:number;typeId:number;locationId:number;flag:string;quantity:number;runs:number;me:number;te:number};
 export type Colony={planetId:number;systemId:number;pins:number;level:number;type:string};
 export type Revision<T>={data:T;expiresAt:number};

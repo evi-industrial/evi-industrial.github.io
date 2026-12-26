@@ -1,3 +1,4 @@
+import type {ColonyObservation} from '../colony-monitor.ts';
 import {useEffect,useRef,useState} from 'react';
 import type {useEsi,EsiSelection} from './useEsi.ts';
 import {blueprintScope,planetScope,jobScope} from '../esi-production-assets.ts';
@@ -11,6 +12,9 @@ import {locationScope,shipScope,walletScope,implantScope} from '../esi-character
 type T=(es:string,en:string)=>string;
 export function AccountPanel({esi,selection,productionPilot,productionStation,piCommitted,update,choosePilot,save,copy,t,names,recipes,volumes,capacities,visible}:{esi:ReturnType<typeof useEsi>;selection?:EsiSelection;productionPilot?:string;productionStation?:string;piCommitted:Record<string,number>;update:(s:Partial<DemoSettings>)=>void;choosePilot:(id:string)=>void;save:(s:EsiSelection)=>void;copy:(s:string)=>void;t:T;names:ReadonlyMap<number,string>;recipes?:ReadonlyMap<number,PIRecipe>;volumes?:ReadonlyMap<number,number>;capacities?:ReadonlyMap<number,number>;visible:boolean}){
  const [removing,setRemoving]=useState<string|null>(null),[monitor,setMonitor]=useState<string|null>(null),[expanded,setExpanded]=useState<string[]>([]);
+ const colonySnapshots=useRef(new Map<string,ColonyObservation|null>());
+ const authFingerprint=esi.characters.map(c=>c.id+':'+c.scopes.join(',')).sort().join('|');
+ useEffect(()=>{colonySnapshots.current.clear();},[authFingerprint]);
  const returnPlanet=useRef<string|null>(null),returnScroll=useRef(0),planetButtons=useRef(new Map<string,HTMLButtonElement>());
  useEffect(()=>{if(!monitor&&returnPlanet.current){planetButtons.current.get(returnPlanet.current)?.focus({preventScroll:true});window.scrollTo(0,returnScroll.current);returnPlanet.current=null;}},[monitor]);
  const overview=useCharacterOverview(esi.characters,visible&&!monitor&&esi.enabled&&esi.accountStatus==='ready',names);
@@ -19,7 +23,7 @@ export function AccountPanel({esi,selection,productionPilot,productionStation,pi
  const stationOptions=(chosen?:string|null)=>{const known=esi.stations.filter(s=>s.name).sort((a,b)=>a.name!.localeCompare(b.name!));return <>{chosen&&!known.some(s=>s.id===chosen)&&<option value={chosen} disabled>{t('Nombre de estación pendiente','Station name pending')}</option>}{known.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</>;};
  const unresolved=esi.stations.filter(s=>!s.name).length;
  const stationName=(id?:string|null)=>esi.stations.find(s=>s.id===id)?.name??undefined;
- if(monitor&&visible)return <PIMonitor esi={esi} names={names} recipes={recipes} volumes={volumes} capacities={capacities} copy={copy} t={t} initialPlanet={monitor==='matrix'?undefined:monitor} back={()=>setMonitor(null)}/>;
+ if(monitor&&visible)return <PIMonitor esi={esi} names={names} recipes={recipes} volumes={volumes} capacities={capacities} copy={copy} t={t} snapshots={colonySnapshots.current} initialPlanet={monitor==='matrix'?undefined:monitor} back={()=>setMonitor(null)}/>;
  return <section className="account-panel"><div className="heading"><h2>{t('Personajes','Characters')}</h2><button disabled={!esi.enabled||esi.accountStatus==='loading'||esi.loginPending} onClick={()=>void esi.login()}>{esi.loginPending?t('Conectando…','Connecting…'):esi.characters.length?t('Añadir Personaje','Add Character'):t('Entrar con EVE','Sign in with EVE')}</button></div>
  {esi.accountStatus==='error'||esi.error?<p role="alert">{t('No se pudo recuperar o autorizar la sesión. No se modificaron las sesiones anteriores.','Session could not be restored or authorized. Previous sessions were not modified.')}</p>:null}
  <div className="character-workspace"><div className="character-grid">

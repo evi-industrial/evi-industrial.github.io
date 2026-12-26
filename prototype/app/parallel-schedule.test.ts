@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {industryCapacity,automaticJobLimit,parallelDuration} from './parallel-schedule.ts';
+import {helium} from '../helium.ts';
+import type {IndustrialRecipe} from '../catalog.ts';
+const r:IndustrialRecipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
+const ids=['1','2','3','4'];const skills=Object.fromEntries(ids.map(id=>[id,{industry:5,advancedIndustry:5,reactions:5,interplanetaryConsolidation:5,manufacturingSlots:10,reactionSlots:11}]));const revisions=Object.fromEntries(ids.map(id=>[id,{data:[],expiresAt:1}]));
+const capacity=industryCapacity(ids,skills,revisions);assert.equal(capacity.manufacturing,40);assert.equal(capacity.reaction,44);assert.equal(automaticJobLimit(6000,40,Array(30).fill(200)),200);assert.equal(automaticJobLimit(6000,40,[Infinity]),undefined);
+const jobs=Array.from({length:30},()=>({productId:r.id,blueprintId:r.blueprintId,activity:r.activity,runs:200,output:8000,baseSeconds:86400}));
+assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),capacity,new Map([[r.blueprintId,Array(30).fill(200)]]))?.seconds,86400);
+assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),capacity,new Map([[r.blueprintId,[Infinity]]]))?.seconds,30*86400);
+assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),{...capacity,manufacturing:10},new Map([[r.blueprintId,Array(30).fill(200)]]))?.seconds,3*86400);
+assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),{...capacity,known:false},new Map()),null);

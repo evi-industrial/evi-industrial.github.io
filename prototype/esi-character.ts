@@ -11,13 +11,13 @@ export const overviewScopes=[locationScope,shipScope,walletScope,implantScope] a
 export type Affiliation={corporationId:number;corporationName:string|null;allianceId:number|null;allianceName:string|null};
 export type CharacterLocation={systemId:number;systemName:string|null;docked:boolean;stationName:string|null;stationTypeId:number|null;stationId?:string};
 export type CharacterOverview={identity?:Affiliation;location?:CharacterLocation;ship?:number;shipName?:string;wallet?:number;implants?:number[]};
-export type SkillSummary={industry:number;advancedIndustry:number;reactions:number;interplanetaryConsolidation:number};
+export type SkillSummary={industry:number;advancedIndustry:number;reactions:number;interplanetaryConsolidation:number;manufacturingSlots?:number;reactionSlots?:number};
 const safe=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0;
 export function activeSkills(raw:unknown):SkillSummary{
  const skills=(raw as {skills?:unknown})?.skills;if(!Array.isArray(skills))throw Error('Invalid skills');
  const map=new Map<number,number>();
  for(const s of skills){if(!s||!safe(s.skill_id)||map.has(s.skill_id)||!Number.isInteger(s.active_skill_level)||s.active_skill_level<0||s.active_skill_level>5)throw Error('Invalid skill record');map.set(s.skill_id,s.active_skill_level);}
- return {industry:map.get(3380)??0,advancedIndustry:map.get(3388)??0,reactions:map.get(45746)??0,interplanetaryConsolidation:map.get(2495)??0};
+ return {industry:map.get(3380)??0,advancedIndustry:map.get(3388)??0,reactions:map.get(45746)??0,interplanetaryConsolidation:map.get(2495)??0,manufacturingSlots:1+(map.get(3387)??0)+(map.get(24625)??0),reactionSlots:(map.get(45746)??0)>0?1+(map.get(45748)??0)+(map.get(45749)??0):0};
 }
 export class CharacterData{
  private readonly access:ScopedAccess;private readonly fetcher:typeof fetch;private blockedUntil=0;private readonly publicNames=new Map<string,{name:string;expiresAt:number}>();private readonly responses=new Map<string,{response:Response;expiresAt:number;observedAt:number}>();private readonly observations=new WeakMap<Response,{expiresAt:number;observedAt:number}>();private generation=0;

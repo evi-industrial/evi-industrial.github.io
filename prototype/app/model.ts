@@ -1,3 +1,5 @@
+import {calculateJob,baseEfficiency} from '../industry.ts';
+import {blueprintRunChunks} from './blueprint-plan.ts';
 import {financeDefaults,procurementExpenses,materialCouriers,cargoBreakdown,breakEvenPrice} from './finance.ts';
 import type {FinanceSettings} from './finance.ts';
 import {validatePurchases,reconcilePurchases} from './purchases.ts';
@@ -5,7 +7,7 @@ import type {Purchase} from './purchases.ts';
 import {componentInputs,validateComponents,fullSupplyChain} from './component-plan.ts';
 import {validateInventionAssumptions} from './route-planner.ts';
 import type {InventionAssumptions} from './route-planner.ts';
-import type {ProductionPlan} from '../production.ts';
+import type {ProductionPlan,ProductionJob} from '../production.ts';
 import {blueprintPlan,validateBlueprint} from './blueprint-plan.ts';
 import type {BlueprintReservation,BlueprintRequest} from './blueprint-reservations.ts';
 import {exactISK} from '../interactions.ts';
@@ -130,5 +132,6 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   // TE only; excludes skills, facility bonuses and queue delays.
   const jobPlan=context?.profile||d.legacyCopyRuns!==undefined?plannedJobs(recipe,d.runs,d.me,d.te,context?.profile,d.legacyCopyRuns):null;
   const durationSeconds=graph?.status==='confirmed'?graph.jobs.reduce((n,j)=>n+j.baseSeconds,0):jobPlan?.seconds??Number((BigInt(recipe.baseSeconds)*BigInt(d.runs)*BigInt(100-(recipe.activity==='reaction'?0:d.te))+99n)/100n);
-  return {recipe,blueprint,blueprintRows,graph,componentCost,purchases,courier,cargo,breakEven,saleOptions,recommendedSale,selectedSale,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
+  const scheduledJobs:ProductionJob[]=graph?.status==='confirmed'?graph.jobs:hasComponents?[]:blueprintRunChunks(d.runs,context?.profile?.maxRuns||d.runs,d.legacyCopyRuns).map(runs=>({productId:recipe.id,blueprintId:recipe.blueprintId,activity:recipe.activity,runs,output:runs*recipe.output,baseSeconds:calculateJob(recipe,runs,recipe.activity==='reaction'?0:d.me,recipe.activity==='reaction'?0:d.te,context?.profile?.efficiency??baseEfficiency).seconds}));
+  return {recipe,blueprint,blueprintRows,graph,scheduledJobs,componentCost,purchases,courier,cargo,breakEven,saleOptions,recommendedSale,selectedSale,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
 }

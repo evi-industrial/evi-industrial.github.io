@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {activeSkills,CharacterData} from './esi-character.ts';
 const skills=[{skill_id:3380,active_skill_level:5,trained_skill_level:5},{skill_id:2495,active_skill_level:4,trained_skill_level:5}];
-assert.deepEqual(activeSkills({skills}),{industry:5,advancedIndustry:0,reactions:0,interplanetaryConsolidation:4});
+assert.deepEqual(activeSkills({skills}),{industry:5,advancedIndustry:0,reactions:0,interplanetaryConsolidation:4,manufacturingSlots:1,reactionSlots:0});
 assert.throws(()=>activeSkills({skills:[...skills,skills[0]]}));
 let calls=0;const api=new CharacterData(async(id,force,scope)=>{assert.equal(id,'123');assert.equal(scope,'esi-skills.read_skills.v1');assert.equal(force,false);return 'fixture';},async(u,init)=>{calls++;assert.equal(new URL(String(u)).origin,'https://esi.evetech.net');if(String(u).includes('/skills/')){assert.equal(new Headers(init?.headers).get('authorization'),'Bearer fixture');return Response.json({skills});}assert.equal(new Headers(init?.headers).has('authorization'),false);return Response.json({name:'Jita 4-4',system_id:30000142});});
 assert.equal((await api.skills('123')).interplanetaryConsolidation,4);
@@ -51,3 +51,5 @@ assert.equal(extractionForecast({...forecastPin,extractor:{...forecastPin.extrac
 
 // Developer documentation example: 171000 seconds, 1800-second cycles, 6965 base units.
 const docProjection=extractionForecast({...forecastPin,expiry:dayStart+171000000,extractor:{...forecastPin.extractor,cycle:1800}},dayStart)!;assert.equal(docProjection.values.length,95);assert.equal(docProjection.values[0],24261);assert.equal(docProjection.values[94],5389);assert.equal(docProjection.total,789314);
+
+assert.equal(activeSkills({skills:[{skill_id:3387,active_skill_level:5},{skill_id:24625,active_skill_level:4},{skill_id:45746,active_skill_level:5},{skill_id:45748,active_skill_level:5},{skill_id:45749,active_skill_level:5}]}).manufacturingSlots,10);assert.equal(activeSkills({skills:[{skill_id:45746,active_skill_level:5},{skill_id:45748,active_skill_level:5},{skill_id:45749,active_skill_level:5}]}).reactionSlots,11);
