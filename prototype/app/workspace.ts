@@ -63,12 +63,13 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  const seen=new Set<string>();const plans=w.plans.map(p=>{
   if(typeof p.id!=='string'||!p.id||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||typeof p.active!=='boolean'||!Number.isFinite(p.updatedAt))throw Error('Invalid saved plan');
   if(p.legacySourceId!==undefined&&(typeof p.legacySourceId!=='string'||!p.legacySourceId)||p.needsReview!==undefined&&typeof p.needsReview!=='boolean'||p.active&&p.needsReview)throw Error('Invalid legacy plan review state');
-  seen.add(p.id);return {...p,draft:validateDraft(p.draft,c)};
+  seen.add(p.id);const draft=validateDraft(p.draft,c);if(draft.blank)throw Error('Blank saved plan');return {...p,draft};
  });
  if(w.selectedId!==null&&!seen.has(w.selectedId))throw Error('Unknown selected plan');
  return {version:1,settings:{...w.settings,prices:validatePrices(w.settings.prices,c),...(manualStations===undefined?{}:{manualStations}),...(w.settings.industryProfiles===undefined?{}:{industryProfiles:profiles}),...(w.settings.livePrices===undefined?{}:{livePrices:validatePrices(w.settings.livePrices,c)})},draft:validateDraft(w.draft,c),selectedId:w.selectedId,plans,...(history===undefined?{}:{history})};
 }
 export function savePlan(w:Workspace,name:string,id:string,now:number,start=false):Workspace{
+ if(w.draft.blank)throw Error('Choose product first');
  const clean=name.trim();if(!clean||clean.length>100||!id||!Number.isFinite(now))throw Error('Invalid plan name');
  const index=w.plans.findIndex(p=>p.id===w.selectedId);
  if(index<0&&w.plans.some(p=>p.id===id))throw Error('Duplicate plan');
@@ -102,9 +103,9 @@ function allocations(w:Workspace,inventory:Inventory,entries:readonly {id:string
 export function draftScenario(w:Workspace,inventory:Inventory,c?:CurrentCatalog){
  const draftId=w.selectedId??'__draft__';
  const entries=w.plans.filter(p=>p.active).map(p=>({id:p.id,draft:p.id===w.selectedId?w.draft:p.draft}));
- if(!entries.some(p=>p.id===draftId))entries.push({id:draftId,draft:w.draft});
+ if(!w.draft.blank&&!entries.some(p=>p.id===draftId))entries.push({id:draftId,draft:w.draft});
  const results=allocations(w,inventory,entries,c);
- return {draftId,entries,results,selected:results.find(p=>p.id===draftId)!};
+ return {draftId,entries,results,selected:results.find(p=>p.id===draftId)??{id:draftId,rows:[]}};
 }
 export function draftDetails(w:Workspace,inventory:Inventory,c?:CurrentCatalog):Allocation{
  return draftScenario(w,inventory,c).selected;
