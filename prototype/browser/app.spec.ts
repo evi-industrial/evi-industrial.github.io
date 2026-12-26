@@ -350,23 +350,24 @@ test('active projects share stock in chosen priority and record comparable obser
  await page.getByLabel('Nombre del Plan').fill('First project');
  await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();
  await stock(70000);
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();
- const project=page.locator('.plan-entry').filter({hasText:'First project'});
+ await page.getByRole('button',{name:'Planes',exact:true}).click();
+ const project=page.locator('.active-projects .plan-entry').filter({hasText:'First project'});
  await expect(project.locator('.project-review')).toContainText('Última revisión');
  await expect(project.locator('.project-review')).toContainText('+10,000');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await page.getByRole('button',{name:'Nuevo Plan',exact:true}).click();await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Helium Fuel Block');await page.locator('.product-option').filter({hasText:'Helium Fuel Block'}).first().click();
  await page.getByLabel('Nombre del Plan').fill('Second project');
  await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();
- await page.getByRole('button',{name:'Subir prioridad Second project',exact:true}).click();
- await expect(page.locator('.plan-entry').first()).toContainText('Second project');
- await page.locator('.plan-entry').first().getByRole('button',{name:'Pausar',exact:true}).click();
- await expect(page.locator('.plan-entry')).toHaveCount(1);
- await expect(page.locator('.plan-entry').first()).toContainText('First project');
  await page.getByRole('button',{name:'Planes',exact:true}).click();
- await page.locator('.plan-entry').filter({hasText:'Second project'}).getByRole('button',{name:'Activar',exact:true}).click();
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();
- await expect(page.locator('.plan-entry')).toHaveCount(2);
+ await page.getByRole('button',{name:'Subir prioridad Second project',exact:true}).click();
+ await expect(page.locator('.active-projects .plan-entry').first()).toContainText('Second project');
+ await page.locator('.active-projects .plan-entry').first().getByRole('button',{name:'Pausar',exact:true}).click();
+ await expect(page.locator('.active-projects .plan-entry')).toHaveCount(1);
+ await expect(page.locator('.active-projects .plan-entry').first()).toContainText('First project');
+ await page.getByRole('button',{name:'Planes',exact:true}).click();
+ await page.locator('.saved-plans .plan-entry').filter({hasText:'Second project'}).getByRole('button',{name:'Activar',exact:true}).click();
+ await page.getByRole('button',{name:'Planes',exact:true}).click();
+ await expect(page.locator('.active-projects .plan-entry')).toHaveCount(2);
 });
 
 test('compact account header and mobile layouts remain usable',async({page})=>{
@@ -411,14 +412,14 @@ test('workspace backup downloads, refuses overwrite, and restores paused plans i
 
 test('portfolio totals reflect saved projects and one shared inventory',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
- await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('First balance');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();
+ await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('First balance');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();await page.getByRole('button',{name:'Planes',exact:true}).click();
  const balance=page.locator('.portfolio-summary');await expect(balance).toBeVisible();
  const first=await balance.locator('.portfolio-profit').innerText();expect(first).not.toBe('—');
- await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Nuevo Plan',exact:true}).click();await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Helium Fuel Block');await page.locator('.product-option').filter({hasText:'Helium Fuel Block'}).first().click();await page.getByLabel('Nombre del Plan').fill('Second balance');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();
+ await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Nuevo Plan',exact:true}).click();await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Helium Fuel Block');await page.locator('.product-option').filter({hasText:'Helium Fuel Block'}).first().click();await page.getByLabel('Nombre del Plan').fill('Second balance');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();await page.getByRole('button',{name:'Planes',exact:true}).click();
  await expect(balance.locator('.heading>small')).toContainText('2 / 2');await expect(balance.locator('.portfolio-profit')).not.toHaveText(first);
  await page.locator('.plan-entry').filter({hasText:'Second balance'}).getByRole('button',{name:'Pausar',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText(first);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
- await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText('—');await expect(balance.locator('.portfolio-kpis>div').nth(0)).toContainText('—');await expect(balance.locator('.portfolio-kpis>div').nth(1).locator('.value')).toBeVisible();
+ await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Planes',exact:true}).click();await expect(balance.locator('.portfolio-profit')).toHaveText('—');await expect(balance.locator('.portfolio-kpis>div').nth(0)).toContainText('—');await expect(balance.locator('.portfolio-kpis>div').nth(1).locator('.value')).toBeVisible();
 });
 
 test('financial disclosure uses one material row and exact copyable cost columns',async({page})=>{
@@ -514,7 +515,7 @@ test('live market recovers after backoff without demo prices or premature retry'
 test('stock settings shows physical and reserved stock from active saved plans',async({page})=>{await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('Stock test');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();const stock=page.locator('.stock-panel');await stock.getByLabel('Buscar material',{exact:true}).fill('Helium Isotopes');const row=stock.locator('tbody tr');await expect(row).toHaveCount(1);await expect(row.locator('td').nth(1)).toHaveText('60,000');await expect(row.locator('td').nth(2)).toHaveText('60,000');await expect(row.locator('td').nth(3)).toHaveText('0');});
 
 
-test('dashboard uses shared profit and material table headers, including narrow project cards',async({page})=>{await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('Compact project');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();await expect(page.locator('.dashboard-profit .profit-kpis').first().locator('h3')).toHaveText(['Te Falta Invertir','Recibes al Vender','Costo del Proyecto']);await expect(page.locator('.project-card-metrics progress')).toBeVisible();await expect(page.locator('.ledger-materials .material-block-head')).toHaveText('Costos de Materiales');for(const width of [1440,390]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);}});
+test('dashboard uses shared profit and material table headers, including narrow project cards',async({page})=>{await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('Compact project');await page.getByRole('button',{name:'Empezar Proyecto',exact:true}).click();await expect(page.locator('.dashboard-profit .profit-kpis').first().locator('h3')).toHaveText(['Te Falta Invertir','Recibes al Vender','Costo del Proyecto']);await expect(page.locator('main > .dashboard-profit')).toBeVisible();await expect(page.locator('.active-projects')).toHaveCount(0);await expect(page.locator('.ledger-materials .material-block-head')).toHaveText('Costos de Materiales');await page.getByRole('button',{name:'Planes',exact:true}).click();await expect(page.locator('.project-card-metrics progress')).toBeVisible();for(const width of [1440,390]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);}});
 
 
 test('global reference price uses the same requirements and respects per-plan override',async({page})=>{await page.goto('/app.html');const material=page.locator('.materials-pane tbody tr').filter({hasText:'Helium Isotopes'});await expect(material.getByRole('button',{name:'120.00',exact:true})).toBeVisible();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();const row=page.locator('.settings-prices tbody tr').filter({hasText:'Helium Isotopes'});await row.getByRole('button',{name:'120.00',exact:true}).dblclick();await row.getByRole('textbox',{name:'Precio manual'}).fill('160.00');await row.getByRole('textbox',{name:'Precio manual'}).press('Enter');await page.getByRole('button',{name:'Diseño',exact:true}).click();await expect(material.getByRole('button',{name:'160.00',exact:true})).toBeVisible();await material.getByRole('button',{name:'160.00',exact:true}).dblclick();await material.getByRole('textbox',{name:'Precio manual'}).fill('190.00');await material.getByRole('textbox',{name:'Precio manual'}).press('Enter');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await row.getByRole('button',{name:'Restaurar Helium Isotopes',exact:true}).click();await page.getByRole('button',{name:'Diseño',exact:true}).click();await expect(material.getByRole('button',{name:'190.00',exact:true})).toBeVisible();await material.getByRole('button',{name:'Restaurar',exact:true}).click();await expect(material.getByRole('button',{name:'100.00',exact:true})).toBeVisible();});
