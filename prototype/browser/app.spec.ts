@@ -24,13 +24,13 @@ test('Design ME/TE, icons, Dashboard and Settings share the same model',async({p
   await page.getByRole('textbox',{name:'Precio manual'}).press('Enter');
   await expect(page.locator('.big')).not.toHaveText(profit);
   const edited=await page.locator('.big').innerText();
-  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+  await page.getByRole('button',{name:'Panel',exact:true}).click();
   await expect(page.locator('.big')).toHaveText(edited);
   await expect(page.getByText('Impuesto de venta',{exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
   await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();
  await page.getByLabel('Método de venta').selectOption('market-order');
-  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+  await page.getByRole('button',{name:'Panel',exact:true}).click();
   await expect(page.getByText('Impuesto de venta',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
   await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
@@ -140,7 +140,7 @@ test('Settings industrial profile changes shared material quantities, job time a
  await page.route('https://esi.evetech.net/industry/systems/**',r=>r.fulfill({json:[{solar_system_id:30000142,cost_indices:[{activity:'manufacturing',cost_index:0.05}]}],headers:{expires:new Date(Date.now()+120000).toUTCString(),'access-control-allow-origin':'*'}}));
  await page.goto('/app.html');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Estaciones',exact:true}).click();
  await page.getByText('Ajustes avanzados',{exact:true}).click();await page.getByLabel('ID del sistema solar').fill('30000142');
  await page.getByLabel('Runs máximos por trabajo').fill('100');
  await page.getByLabel('Bonus materiales estructura (%)').fill('1');
@@ -156,10 +156,10 @@ test('Settings industrial profile changes shared material quantities, job time a
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(20190);
  await expect(page.locator('.output')).toContainText('Trabajos');
  await expect(page.locator('.design-workspace .hero > *')).toHaveCount(2);
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();await page.getByText('Editar precios',{exact:true}).click();await expect(page.getByRole('button',{name:'20,600.00',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Panel',exact:true}).click();await page.getByText('Editar precios',{exact:true}).click();await expect(page.getByRole('button',{name:'20,600.00',exact:true})).toBeVisible();
  await expect(page.getByText('SCC',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Estaciones',exact:true}).click();
  await page.getByRole('button',{name:'Quitar perfil'}).click();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
@@ -172,7 +172,7 @@ test('original blueprint list price, removal and restoration share the ledger',a
  await expect(bp.getByRole('button',{name:'BPC',exact:true})).toHaveCount(0);
  await expect(bp.locator('[data-field="remaining"]')).toHaveText('1');
  await bp.getByRole('button',{name:'100.00',exact:true}).dblclick();await bp.getByRole('textbox',{name:'Precio manual'}).fill('1234');await bp.getByRole('textbox',{name:'Precio manual'}).press('Enter');
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(page.locator('.expense-ledger').getByRole('button',{name:'1,234.00 ISK',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Panel',exact:true}).click();await expect(page.locator('.expense-ledger').getByRole('button',{name:'1,234.00 ISK',exact:true})).toBeVisible();
  await page.getByText('Editar precios',{exact:true}).click();await expect(page.getByText('Costo adicional de planos',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Planos y Fórmulas',exact:true}).click();await bp.locator('tbody tr').hover();await bp.getByRole('button',{name:'Quitar Helium Fuel Block Blueprint',exact:true}).click();await expect(bp.locator('tbody tr')).toHaveCount(0);
  await page.reload();await page.getByRole('button',{name:'Planos y Fórmulas',exact:true}).click();await expect(bp.locator('tbody tr')).toHaveCount(0);
@@ -205,7 +205,7 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
  await page.goto('/app.html');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
- await page.locator('.settings-nav').getByRole('button',{name:'PI / Hielo',exact:true}).click();
+ await page.locator('.settings-nav').getByRole('button',{name:'Planetaria y Hielo',exact:true}).click();
  await page.getByText('Añadir capacidad manual',{exact:true}).click();await page.getByLabel('Personaje PI',{exact:true}).fill('Manual pilot');
  await page.getByRole('button',{name:'Añadir personaje'}).click();
  await expect(page.getByText('Total disponible: 6',{exact:true})).toBeVisible();
@@ -239,7 +239,7 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
 
 test('actual purchases replace reference cost only after receipt and do not create physical stock',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
- await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.goto('/app.html');await page.getByRole('button',{name:'Panel',exact:true}).click();
  const panel=page.locator('.purchase-panel');await panel.getByRole('button',{name:'Registrar compra'}).click();
  await panel.getByLabel('Material comprado',{exact:true}).selectOption('16274');
  await panel.getByLabel('Cantidad comprada',{exact:true}).fill('100');
@@ -255,7 +255,7 @@ test('actual purchases replace reference cost only after receipt and do not crea
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  const row=page.getByRole('row').filter({hasText:'Helium Isotopes'});
  expect(Number((await row.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(21000);
- await page.reload();await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.reload();await page.getByRole('button',{name:'Panel',exact:true}).click();
  await expect(panel.getByRole('button',{name:'Recibido',exact:true})).toBeVisible();
  await expect(panel.getByRole('button',{name:'20,010.00 ISK',exact:true}).first()).toBeVisible();await expect(panel.locator('.purchase-records th')).toHaveText(['Material','Cantidad','Precio U','Comisiones','Pagado','Conciliado','Recepción','']);
 });
@@ -280,7 +280,7 @@ test('manual station observations update missing stock and keep purchase evidenc
  await form('Helium Isotopes 70000\nLiquid Ozone 63000');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
  expect(Number((await helium.locator('td').nth(1).innerText()).replace(/[^0-9]/g,''))).toBe(11000);
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.getByRole('button',{name:'Panel',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Última revisión de inventario'})).toBeVisible();
  await expect(page.getByRole('button',{name:'+10,000',exact:true})).toBeVisible();
  await expect(page.locator('.purchase-panel')).not.toContainText('Compra registrada ·');
@@ -300,7 +300,7 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await f.getByRole('button',{name:'Aplicar finanzas',exact:true}).click();
  await expect(feeInput).toHaveValue('1,234.00');
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('eim.development.workspace.v1')??'{}').settings?.finance?.privateContractFee)).toBe('1234');
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.getByRole('button',{name:'Panel',exact:true}).click();
  await expect(page.locator('.ledger')).toContainText('Comisión orden de compra');
  const expenses=page.locator('.expense-ledger'),brokerRows=expenses.locator('.expense-broker-group tr');
  await expect(expenses.locator('thead th')).toHaveCount(3);
@@ -324,7 +324,7 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
 
 test('Dashboard manual reference override updates Design without altering recorded purchase costs',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
- await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.goto('/app.html');await page.getByRole('button',{name:'Panel',exact:true}).click();
  await page.getByText('Editar precios',{exact:true}).click();
  const row=page.locator('details .ledger-row').filter({hasText:'Helium Isotopes'});
  await row.getByRole('button',{name:'120.00',exact:true}).dblclick();
@@ -378,7 +378,7 @@ test('compact account header and mobile layouts remain usable',async({page})=>{
  await expect(page.locator('.clocks')).toContainText('EVE');
  await page.getByRole('button',{name:'Abrir personajes',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
- for(const name of ['Diseño','Planes','Dashboard','Ajustes']){
+ for(const name of ['Diseño','Planes','Panel','Ajustes']){
   await page.getByRole('button',{name,exact:true}).click();
   const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.table-wrap');}).slice(0,10).map(e=>({tag:e.tagName,cls:e.className,right:e.getBoundingClientRect().right}))}));expect(geometry.width,JSON.stringify({name,...geometry})).toBeLessThanOrEqual(391);
  }
@@ -424,7 +424,7 @@ test('portfolio totals reflect saved projects and one shared inventory',async({p
 
 test('financial disclosure uses one material row and exact copyable cost columns',async({page})=>{
  await page.route('https://images.evetech.net/**',r=>r.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>'}));
- await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.goto('/app.html');await page.getByRole('button',{name:'Panel',exact:true}).click();
  const row=page.locator('.ledger-materials tbody tr').filter({hasText:'Helium Isotopes'});await expect(row).toHaveCount(1);await expect(row.locator('img[data-item-icon="16274"]')).toHaveCount(1);
  await expect(row.getByRole('button',{name:'7,200,000.00',exact:true})).toBeVisible();await expect(row.getByRole('button',{name:'2,520,000.00',exact:true})).toBeVisible();
  await row.getByRole('button',{name:'7,200,000.00',exact:true}).click();await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe('7200000.00');
@@ -495,7 +495,7 @@ test('copy confirmation stays next to click and material reset stays in category
 test('PI purchase exclusions persist and reset without changing forecast cost',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Industria Planetaria',exact:true}).click();await page.getByRole('button',{name:'Optimizar Producción',exact:true}).click();const purchases=page.locator('.pi-purchases');await expect(purchases.locator('tbody tr').first()).toBeVisible();const count=await purchases.locator('tbody tr').count();const cost=await page.locator('.pi-metrics .pi-metric strong').allTextContents();const row=purchases.locator('tbody tr').first();await row.hover();await row.locator('.action-remove').click();await expect(purchases.locator('tbody tr')).toHaveCount(count-1);await expect(page.locator('.pi-metrics .pi-metric strong')).toHaveText(cost);await page.reload();await page.getByRole('button',{name:'Industria Planetaria',exact:true}).click();await expect(purchases.locator('tbody tr')).toHaveCount(count-1);await purchases.getByRole('button',{name:'Restablecer compras PI'}).click();await expect(purchases.locator('tbody tr')).toHaveCount(count);});
 
 
-test('ice yield is a separate card and capped at 90.6 with one decimal across both entry points',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Hielo',exact:true}).click();const field=page.getByLabel('Eficiencia de reprocesado',{exact:true});await expect(page.locator('.acquisition-sidebar > .ice-efficiency')).toBeVisible();await expect(page.locator('.requirement-summary .ice-efficiency')).toHaveCount(0);await field.fill('99.9');await expect(field).toHaveValue('90.6');await field.press('ArrowUp');await expect(field).toHaveValue('90.6');await field.press('End');await field.press('7');await expect(field).toHaveValue('90.6');await field.press('ArrowDown');await expect(field).toHaveValue('90.5');await field.press('ArrowUp');await field.press('Enter');await page.reload();await page.getByRole('button',{name:'Hielo',exact:true}).click();await expect(field).toHaveValue('90.6');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByRole('button',{name:'PI / Hielo',exact:true}).click();const setting=page.getByLabel('Eficiencia de hielo (%)',{exact:true});await expect(setting).toHaveValue('90.6');await setting.fill('100');await expect(setting).toHaveValue('90.6');await setting.press('ArrowUp');await expect(setting).toHaveValue('90.6');});
+test('ice yield is a separate card and capped at 90.6 with one decimal across both entry points',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Hielo',exact:true}).click();const field=page.getByLabel('Eficiencia de reprocesado',{exact:true});await expect(page.locator('.acquisition-sidebar > .ice-efficiency')).toBeVisible();await expect(page.locator('.requirement-summary .ice-efficiency')).toHaveCount(0);await field.fill('99.9');await expect(field).toHaveValue('90.6');await field.press('ArrowUp');await expect(field).toHaveValue('90.6');await field.press('End');await field.press('7');await expect(field).toHaveValue('90.6');await field.press('ArrowDown');await expect(field).toHaveValue('90.5');await field.press('ArrowUp');await field.press('Enter');await page.reload();await page.getByRole('button',{name:'Hielo',exact:true}).click();await expect(field).toHaveValue('90.6');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByRole('button',{name:'Planetaria y Hielo',exact:true}).click();const setting=page.getByLabel('Eficiencia de hielo (%)',{exact:true});await expect(setting).toHaveValue('90.6');await setting.fill('100');await expect(setting).toHaveValue('90.6');await setting.press('ArrowUp');await expect(setting).toHaveValue('90.6');});
 
 
 test('ice summary uses shared table layers and contains every recommended ice and forecast output',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Hielo',exact:true}).click();const field=page.getByLabel('Eficiencia de reprocesado',{exact:true});await field.fill('90.6');await field.press('Enter');const summary=page.locator('.ice-summary');await expect(summary.locator('.ice-recommendations tbody tr').first()).toBeVisible();await expect(summary.locator('.ice-forecast tbody tr').first()).toBeVisible();await expect(summary.locator('th')).toHaveText(['Hielo','Cantidad','Material','Previsto']);await expect(page.locator('.ice-pane .acquisition-content table')).toHaveCount(1);await expect(summary.getByRole('button',{name:'Copiar hielo'})).toBeEnabled();const geometry=await summary.evaluate(el=>({header:getComputedStyle(el.querySelector('.material-block-head')!).backgroundColor,column:getComputedStyle(el.querySelector('th')!).backgroundColor,forecast:getComputedStyle(el.querySelector('.ice-forecast-heading')!).backgroundColor}));expect(geometry.header).toBe(geometry.forecast);expect(geometry.column).not.toBe(geometry.header);await page.locator('.language-toggle').getByRole('button',{name:'EN',exact:true}).click();await expect(summary.locator('th')).toHaveText(['Ice','Amount','Material','Forecast']);await expect(summary.getByText('Forecast Yield',{exact:true})).toBeVisible();for(const width of [1440,1024,390]){await page.setViewportSize({width,height:960});const overflow=await page.locator('.ice-pane').evaluate(el=>el.scrollWidth-el.clientWidth);expect(overflow).toBeLessThanOrEqual(1);}});
@@ -522,7 +522,7 @@ test('global reference price uses the same requirements and respects per-plan ov
 
 test('home and profile navigation preserve draft, cash and economic values are distinguished',async({page})=>{
  await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('123');
- await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.getByRole('button',{name:'Panel',exact:true}).click();
  await expect(page.locator('.dashboard-profit .cash-profit')).toContainText('Dinero que te Queda');
  await expect(page.locator('.dashboard-profit .profit-context')).toContainText('Ganancia Económica');
  await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
@@ -530,25 +530,25 @@ test('home and profile navigation preserve draft, cash and economic values are d
 });
 
 test('dashboard exposes physical cargo and break-even without silently charging freight',async({page})=>{
- await page.goto('/app.html');await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+ await page.goto('/app.html');await page.getByRole('button',{name:'Panel',exact:true}).click();
  await expect(page.locator('.margin-review')).toContainText('Precio Mínimo de Venta');
  const profit=await page.locator('.dashboard-profit .big').innerText();
  await expect(page.locator('.courier-panel .courier-metrics')).toContainText('Volumen de Carga');await page.locator('.courier-breakdown summary').click();await expect(page.locator('.courier-breakdown tbody tr').first()).toBeVisible();const checks=page.locator('.courier-breakdown').getByRole('checkbox');await checks.first().check();await checks.nth(1).check();await checks.first().uncheck();await expect(checks.nth(1)).toBeChecked();await checks.nth(1).uncheck();await expect(page.locator('.dashboard-profit .big')).toHaveText(profit);
 });
 
 test('sale choice and individual courier selection persist',async({page})=>{
- await page.goto('/app.html');const item=page.locator('.materials-pane').getByRole('checkbox',{name:'Enviar Helium Isotopes',exact:true});await item.check();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await page.locator('.courier-breakdown summary').click();const ship=page.locator('.courier-breakdown').getByRole('checkbox',{name:'Enviar Helium Isotopes',exact:true});await expect(ship).toBeChecked();await ship.uncheck();const b=page.getByRole('button',{name:'Usar Break-even',exact:true});await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await page.reload();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await expect(b).toHaveAttribute('aria-pressed','true');
+ await page.goto('/app.html');const item=page.locator('.materials-pane').getByRole('checkbox',{name:'Enviar Helium Isotopes',exact:true});await item.check();await page.getByRole('button',{name:'Panel',exact:true}).click();await page.locator('.courier-breakdown summary').click();const ship=page.locator('.courier-breakdown').getByRole('checkbox',{name:'Enviar Helium Isotopes',exact:true});await expect(ship).toBeChecked();await ship.uncheck();const b=page.getByRole('button',{name:'Usar Break-even',exact:true});await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await page.reload();await page.getByRole('button',{name:'Panel',exact:true}).click();await expect(b).toHaveAttribute('aria-pressed','true');
 });
 
 test('market prices stay cached through navigation and repeated manual refresh',async({page})=>{
  const counts=new Map<number,number>();await page.route('https://esi.evetech.net/markets/**/orders/**',async r=>{const id=Number(new URL(r.request().url()).searchParams.get('type_id'));counts.set(id,(counts.get(id)??0)+1);return r.fulfill({headers:{'x-pages':'1','last-modified':new Date(Date.now()-1000).toUTCString(),expires:new Date(Date.now()+300000).toUTCString(),'access-control-allow-origin':'*','access-control-expose-headers':'x-pages,last-modified,expires'},json:[{order_id:id,type_id:id,location_id:60003760,price:100,is_buy_order:true,volume_remain:100000},{order_id:id+1000000,type_id:id,location_id:60003760,price:175,is_buy_order:false,volume_remain:100000}]});});
- await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();await page.getByLabel('Fuente de precios').selectOption('live');await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});const before=[...counts.entries()];await page.getByRole('button',{name:'Diseño',exact:true}).click();const materials=page.locator('.materials-pane');const helium=materials.getByRole('row').filter({hasText:'Helium Isotopes'});await expect(helium.getByRole('button',{name:'100.00',exact:true})).toBeVisible();await materials.getByRole('button',{name:'Jita Buy — Cambiar a Jita Sell',exact:true}).first().click();await expect(helium.getByRole('button',{name:'175.00',exact:true})).toBeVisible();await page.getByRole('button',{name:'Planos y Fórmulas',exact:true}).click();const plans=page.locator('.blueprint-pane');await expect(plans.getByRole('button',{name:'Jita Sell — Cambiar a Jita Buy',exact:true}).first()).toBeVisible();await plans.getByRole('button',{name:'Jita Sell — Cambiar a Jita Buy',exact:true}).first().click();await expect(plans.locator('.blueprint-plan tbody tr').first().getByRole('button',{name:'100.00',exact:true})).toBeVisible();expect([...counts.entries()]).toEqual(before);await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();await page.getByRole('button',{name:'Actualizar',exact:true}).click();await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Dashboard',exact:true}).click();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible();await page.waitForTimeout(2200);expect([...counts.entries()]).toEqual(before);
+ await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();await page.getByLabel('Fuente de precios').selectOption('live');await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});const before=[...counts.entries()];await page.getByRole('button',{name:'Diseño',exact:true}).click();const materials=page.locator('.materials-pane');const helium=materials.getByRole('row').filter({hasText:'Helium Isotopes'});await expect(helium.getByRole('button',{name:'100.00',exact:true})).toBeVisible();await materials.getByRole('button',{name:'Jita Buy — Cambiar a Jita Sell',exact:true}).first().click();await expect(helium.getByRole('button',{name:'175.00',exact:true})).toBeVisible();await page.getByRole('button',{name:'Planos y Fórmulas',exact:true}).click();const plans=page.locator('.blueprint-pane');await expect(plans.getByRole('button',{name:'Jita Sell — Cambiar a Jita Buy',exact:true}).first()).toBeVisible();await plans.getByRole('button',{name:'Jita Sell — Cambiar a Jita Buy',exact:true}).first().click();await expect(plans.locator('.blueprint-plan tbody tr').first().getByRole('button',{name:'100.00',exact:true})).toBeVisible();expect([...counts.entries()]).toEqual(before);await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();await page.getByRole('button',{name:'Actualizar',exact:true}).click();await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Panel',exact:true}).click();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible();await page.waitForTimeout(2200);expect([...counts.entries()]).toEqual(before);
  await page.reload();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible();expect([...counts.entries()]).toEqual(before);
 });
 
 test('shipping has its own column and never appears in inventory status',async({page})=>{await page.goto('/app.html');const row=page.locator('.materials-pane tbody tr').filter({hasText:'Helium Isotopes'});await expect(row.locator('td').nth(2).getByRole('checkbox')).toHaveCount(0);await expect(row.locator('.shipping-cell').getByRole('checkbox',{name:'Enviar Helium Isotopes'})).toBeVisible();await expect(page.locator('.materials-pane th.shipping-cell').first()).toHaveText('¿Envío?');await row.getByRole('checkbox').check();await expect(row.getByRole('checkbox')).toBeChecked();for(const width of [1440,1024,390]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);}});
 
-test('activity settings persist independent of product changes and keep apply actions right aligned',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();await page.getByText('Ajustes avanzados',{exact:true}).click();await page.getByLabel('ID del sistema solar').fill('30000142');await page.getByLabel('Impuesto estructura (%)').fill('1');await page.getByRole('button',{name:'Aplicar perfil'}).click();await page.locator('.facility-tabs').getByRole('button',{name:'Reacciones',exact:true}).click();await page.getByText('Ajustes avanzados',{exact:true}).click();await page.getByLabel('ID del sistema solar').fill('30000144');await page.getByLabel('Impuesto estructura (%)').fill('2');await page.getByRole('button',{name:'Aplicar perfil'}).click();await page.locator('.facility-tabs').getByRole('button',{name:'Reprocesado',exact:true}).click();await page.getByLabel('Eficiencia de Hielo (%)',{exact:true}).fill('85');await page.getByLabel('Eficiencia de Hielo (%)',{exact:true}).press('Enter');await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Rifter');await page.locator('.product-option').filter({hasText:'Rifter'}).first().click();await page.reload();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Producción',exact:true}).click();await page.getByText('Ajustes avanzados',{exact:true}).click();await expect(page.getByLabel('ID del sistema solar')).toHaveValue('30000142');const alignment=await page.locator('.industry-profile details .facility-actions').evaluate(el=>{const b=el.querySelector('button')!;return Math.abs(el.getBoundingClientRect().right-b.getBoundingClientRect().right);});expect(alignment).toBeLessThanOrEqual(1);await page.locator('.facility-tabs').getByRole('button',{name:'Reacciones',exact:true}).click();await page.getByText('Ajustes avanzados',{exact:true}).click();await expect(page.getByLabel('ID del sistema solar')).toHaveValue('30000144');await page.locator('.facility-tabs').getByRole('button',{name:'Reprocesado',exact:true}).click();await expect(page.getByLabel('Eficiencia de Hielo (%)',{exact:true})).toHaveValue('85.0');});
+test('activity settings persist independent of product changes and keep apply actions right aligned',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Estaciones',exact:true}).click();await page.getByText('Ajustes avanzados',{exact:true}).click();await page.getByLabel('ID del sistema solar').fill('30000142');await page.getByLabel('Impuesto estructura (%)').fill('1');await page.getByRole('button',{name:'Aplicar perfil'}).click();await page.locator('.facility-tabs').getByRole('button',{name:'Reacciones',exact:true}).click();await page.getByText('Ajustes avanzados',{exact:true}).click();await page.getByLabel('ID del sistema solar').fill('30000144');await page.getByLabel('Impuesto estructura (%)').fill('2');await page.getByRole('button',{name:'Aplicar perfil'}).click();await page.locator('.facility-tabs').getByRole('button',{name:'Reprocesado',exact:true}).click();await page.getByLabel('Eficiencia de Hielo (%)',{exact:true}).fill('85');await page.getByLabel('Eficiencia de Hielo (%)',{exact:true}).press('Enter');await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Rifter');await page.locator('.product-option').filter({hasText:'Rifter'}).first().click();await page.reload();await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Estaciones',exact:true}).click();await page.getByText('Ajustes avanzados',{exact:true}).click();await expect(page.getByLabel('ID del sistema solar')).toHaveValue('30000142');const alignment=await page.locator('.industry-profile details .facility-actions').evaluate(el=>{const b=el.querySelector('button')!;return Math.abs(el.getBoundingClientRect().right-b.getBoundingClientRect().right);});expect(alignment).toBeLessThanOrEqual(1);await page.locator('.facility-tabs').getByRole('button',{name:'Reacciones',exact:true}).click();await page.getByText('Ajustes avanzados',{exact:true}).click();await expect(page.getByLabel('ID del sistema solar')).toHaveValue('30000144');await page.locator('.facility-tabs').getByRole('button',{name:'Reprocesado',exact:true}).click();await expect(page.getByLabel('Eficiencia de Hielo (%)',{exact:true})).toHaveValue('85.0');});
 
 test('new plan clears the current product and persists blank state without deleting saved projects',async({page})=>{await page.goto('/app.html');await page.getByLabel('Nombre del Plan').fill('Keep this plan');await page.getByRole('button',{name:'Guardar Plan',exact:true}).click();await page.getByRole('button',{name:'Nuevo Plan',exact:true}).click();await expect(page.locator('.empty-plan')).toBeVisible();await expect(page.locator('.hero')).toHaveCount(0);await expect(page.getByRole('textbox',{name:'Buscar Producto'})).toHaveValue('');await page.reload();await expect(page.locator('.empty-plan')).toBeVisible();await page.getByRole('button',{name:'Planes',exact:true}).click();await expect(page.getByText('Keep this plan',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Helium Fuel Block');await page.locator('.product-option').filter({hasText:'Helium Fuel Block'}).first().click();await expect(page.locator('.hero')).toBeVisible();await expect(page.getByLabel('Nombre del Plan')).toHaveValue('');});
 
@@ -568,3 +568,5 @@ test('notifications close outside and Escape, clear active occurrences and keep 
  await summary.click();await summary.click();await expect(panel.locator('.data-status-entry')).toHaveCount(0);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await expect(page.getByLabel('Simular inventario confirmado')).not.toBeChecked();
 });
+
+test('FAQ is bilingual and links to the correct settings and design',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Preguntas',exact:true}).click();await expect(page.locator('.faq-entry')).toHaveCount(15);await page.locator('.faq-entry').first().getByRole('button',{name:'Personajes',exact:true}).click();await expect(page.locator('#settings-account')).toBeVisible();await page.getByRole('button',{name:'Preguntas',exact:true}).click();await page.locator('.language-toggle').getByRole('button',{name:'EN',exact:true}).click();await expect(page.getByRole('heading',{name:'Frequently Asked Questions',exact:true})).toBeVisible();await page.locator('.faq-entry').first().getByRole('button',{name:'Characters',exact:true}).click();await expect(page.locator('#settings-account')).toBeVisible();});
