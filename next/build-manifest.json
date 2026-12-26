@@ -1,6 +1,6 @@
 {
   "format": "eim-development-candidate",
-  "commit": "0ce51c5b4becb8a114921834c340c89872cfc9d7",
+  "commit": "5a1fc5d3599fd25bbef1ede7c5775098d2f550a7",
   "sde": "/tranquility/20261217T111834Z/",
   "files": [
     {
@@ -9,14 +9,14 @@
       "sha256": "56027070a748db90a33c074bf7b9b7f0df66dd38a8a0d3e3a951f79035f9c4a0"
     },
     {
-      "path": "site/assets/app-BMAK19rf.js",
-      "bytes": 322483,
-      "sha256": "5809669d0e89294f2e68d4d4c7a08937183cb0c0c5be9658b72a598549203c46"
+      "path": "site/assets/app-D7GGEhkh.js",
+      "bytes": 336349,
+      "sha256": "185bdc2fcf18d21a07476d7776fe8b650863d74beca7bad7f37f864410e53314"
     },
     {
-      "path": "site/assets/app-mnH0YSOs.css",
-      "bytes": 92556,
-      "sha256": "757fda4881ae2a7b331c98d5fffcc119c657405f2dc18f515cf38a9e7c0f74c3"
+      "path": "site/assets/app-MARphuLf.css",
+      "bytes": 97613,
+      "sha256": "f1f3d887886fa658e1c889aa322bfe67948f3e225f092902cee503f5e66fbbdb"
     },
     {
       "path": "site/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
@@ -44,14 +44,14 @@
       "sha256": "a63d1285597eb4b66a538ec88886810986c8664f2681a013cade8157edcc14ba"
     },
     {
-      "path": "site/assets/compare-Do2R7Nm6.js",
+      "path": "site/assets/compare-WcaqNNsd.js",
       "bytes": 4588,
-      "sha256": "aa5fb5276c01247b77d71fa325d83031794b3ba449a36d791d40335177f9b272"
+      "sha256": "c25d9c99816cb5183cc30d3b5aca523da0ced33db896e80c5822be04c8d721b5"
     },
     {
-      "path": "site/assets/helium-DQFkIt-3.js",
+      "path": "site/assets/helium-DZElWC4m.js",
       "bytes": 2900,
-      "sha256": "fa746be266cb08f7086d011e7cd11413f21c8a9dab521aba1a58b4633f1b68d9"
+      "sha256": "bf826196c0f48405ab0f65641af6162a23a8c88602c98689f2645618dbe97b4a"
     },
     {
       "path": "site/assets/index-BQrK0G40.js",
@@ -74,9 +74,9 @@
       "sha256": "59e741992589a5c8b425084c69bc7f7523098807d474cb8cf398a7001a5bd7fe"
     },
     {
-      "path": "site/assets/modern-DIkNkcIZ.js",
+      "path": "site/assets/modern-CZxKgLVB.js",
       "bytes": 4427,
-      "sha256": "2687bc5b62d029fc7221bcc9506868bb5ac46c57affb720231d094c62e66d38a"
+      "sha256": "c7ac1eaabff4af7a3928f34a55e55ef5ad57e8c121434c735f4f11b789d045d2"
     },
     {
       "path": "site/assets/modulepreload-polyfill-B5Qt9EMX.js",
@@ -91,7 +91,7 @@
     {
       "path": "site/index.html",
       "bytes": 889,
-      "sha256": "37cecb3cba1aaa0561a4b478da7b6e2ef5930906c77542be89f26d187916f385"
+      "sha256": "fe68cc790a589ad0f75b74102a3e36b48bc3e301a5fc98c91964529660e04e57"
     }
   ]
 }
