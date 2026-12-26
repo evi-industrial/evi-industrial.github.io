@@ -22,8 +22,8 @@ export function NumberField({value,onRawChange,decimals=0,minFraction=0,onFocus,
  caret.current=caretAfterGrouping(formatNumber(raw),significant);setDraft(raw);onRawChange(raw);}}/>;
 }
 export function ItemIcon({id,size=26,blueprint=false}:{id:number;size?:number;blueprint?:boolean}){
-  const [failed,setFailed]=useState(false);useEffect(()=>setFailed(false),[id,blueprint]);
-  return failed?<span className="item-fallback" role="img" aria-label="Icon unavailable" style={{width:size,height:size}}/>:<img alt="" data-item-icon={id} width={size} height={size} src={`https://images.evetech.net/types/${id}/${blueprint?'bp':'icon'}?size=${size>32?64:32}`} onError={()=>setFailed(true)}/>;
+  const [attempt,setAttempt]=useState(0);useEffect(()=>setAttempt(0),[id,blueprint]);
+  return attempt>=(blueprint?2:1)?<span className="item-fallback" role="img" aria-label="Icon unavailable" style={{width:size,height:size}}>{blueprint?'▤':'◇'}</span>:<img alt="" data-item-icon={id} width={size} height={size} src={`https://images.evetech.net/types/${id}/${blueprint&&attempt===0?'bp':'icon'}?size=${size>32?64:32}`} onError={()=>setAttempt(n=>n+1)}/>;
 }
 export function Item({id,name,size=26,blueprint=false,copy}:{id:number;name:string;size?:number;blueprint?:boolean;copy:(s:string,point?:CopyPoint)=>void}){
   return <Value raw={name} copy={copy}><span className="item" data-type-id={id}><ItemIcon id={id} size={size} blueprint={blueprint}/><span>{name}</span></span></Value>;

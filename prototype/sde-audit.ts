@@ -20,7 +20,7 @@ const data=await fetch(url,{redirect:'follow',credentials:'omit',signal:AbortSig
 if(new URL(data.url).protocol!=='https:')throw Error('Insecure table response');
 if(!data.ok)throw Error('Blueprint table HTTP '+data.status);
 const rows=(await data.text()).trim().split(/\r?\n/).map(line=>JSON.parse(line));
-type Recipe={bp:number;a:string;out:number;m:number[][];t:number};
+type Recipe={bp:number;a:string;out:number;m:number[][];t:number;bpc?:number};
 const int=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>0;
 const all=new Map<string,Recipe>(),products=new Set<number>();let skipped=0,zeroDuration=0;
 for(const r of rows){
@@ -35,7 +35,7 @@ for(const r of rows){
   const materials=x.materials??[];
   if(!Array.isArray(materials)||materials.some((m:Record<string,unknown>)=>!int(m.typeID)||!int(m.quantity)))throw Error('Unexpected activity materials schema: '+JSON.stringify({bp,key,example:materials.find((m:Record<string,unknown>)=>!int(m.typeID)||!int(m.quantity))}));
   const id=[bp,a,p.typeID].join(':');if(all.has(id))throw Error('Duplicate activity key');
-  all.set(id,{bp,a,out:p.quantity,m:materials.map((m:{typeID:number;quantity:number})=>[m.typeID,m.quantity]),t:x.time});products.add(p.typeID);
+  all.set(id,{bp,a,out:p.quantity,m:materials.map((m:{typeID:number;quantity:number})=>[m.typeID,m.quantity]),t:x.time,...(a==='m'&&int(r.maxProductionLimit)?{bpc:r.maxProductionLimit}:{})});products.add(p.typeID);
  }
 }
 if(all.size<3000)throw Error('Unexpectedly small blueprint table');

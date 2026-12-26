@@ -12,3 +12,5 @@ assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),{...capacity,manufacturin
 assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),{...capacity,known:false},new Map()),null);
 
 assert.equal(automaticJobLimit(6000,10,Array(30).fill(200)),200);assert.equal(automaticJobLimit(10000,38,Array(30).fill(200)),undefined);assert.equal(automaticJobLimit(10000,38,[Infinity,...Array(30).fill(200)]),200);assert.equal(automaticJobLimit(10000,38,Array(50).fill(200)),200);
+
+assert.equal(automaticJobLimit(1000,30,Array(30).fill(200)),200);assert.equal(automaticJobLimit(1000,1,Array(5).fill(200)),200);assert.equal(automaticJobLimit(1000,30,Array(4).fill(200)),undefined);

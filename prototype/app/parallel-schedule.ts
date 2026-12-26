@@ -18,7 +18,10 @@ export function usableBlueprints(ids:readonly string[],records:Readonly<Record<s
 /** Auto-split only when known matching physical plans can support every proposed batch. */
 export function automaticJobLimit(runs:number,slots:number,licenses:readonly number[]):number|undefined{
 
- if(slots<2||licenses.length<2||runs<2)return undefined;
+ if(slots<1||!licenses.length||runs<2)return undefined;
+ const finite=licenses.filter(n=>Number.isSafeInteger(n)&&n>0);
+ if(finite.length===licenses.length&&finite.every(n=>n===finite[0])&&finite.reduce((a,b)=>a+b,0)>=runs&&finite[0]<runs)return finite[0];
+ if(slots<2||licenses.length<2)return undefined;
  const target=Math.min(slots,licenses.length,runs);
  const options=new Set<number>([Math.ceil(runs/target),...licenses.filter(n=>Number.isSafeInteger(n)&&n>0&&n<runs)]);
  for(let n=target;n<=Math.min(licenses.length,runs);n++)options.add(Math.ceil(runs/n));
