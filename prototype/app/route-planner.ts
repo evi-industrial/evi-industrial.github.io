@@ -1,3 +1,5 @@
+import {calculateJob,baseEfficiency} from '../industry.ts';
+import type {Profile} from './industry-profile.ts';
 import type {CurrentCatalog,InventionRoute} from '../current-catalog.ts';
 import type {IndustrialRecipe} from '../catalog.ts';
 import type {Requirement} from '../engine.ts';
@@ -47,4 +49,35 @@ export function inventionBudget(forecast:ReturnType<typeof inventionForecast>|nu
  const materials=shoppingCost(new Map(forecast.materials.map(m=>[m.id,m.quantity])),prices,brokerBps),s=parse(sourceCost),a=parse(attemptCost);
  const source=s===null?null:s*BigInt(forecast.attempts),additional=a===null?null:a*BigInt(forecast.attempts);
  return {materials,source,additional,total:materials===null||source===null||additional===null?null:materials+source+additional};
+}
+
+/** Activity discovery is independent of stock and the selected buy/build path.
+ * Traverse every reachable variant for availability, but do not choose an ambiguous variant for quantities. */
+export function chainActivities(c:CurrentCatalog,root:IndustrialRecipe){
+ const index=new Map<number,IndustrialRecipe[]>();for(const r of c.recipes.values()){const list=index.get(r.id)??[];list.push(r);index.set(r.id,list);}
+ const seen=new Set<string>();let reactions=false,invention=false;
+ const visit=(r:IndustrialRecipe)=>{const key=r.id+':'+r.blueprintId+':'+r.activity;if(seen.has(key))return;seen.add(key);reactions||=r.activity==='reaction';invention||=!!c.inventions?.has(r.blueprintId);for(const m of r.materials)for(const next of index.get(m.id)??[])visit(next);};
+ visit(root);return {reactions,invention};
+}
+/** Keep the necessary manufacturing ancestors of each reaction, not unrelated build paths. */
+export function reactionChainSelection(c:CurrentCatalog,root:IndustrialRecipe,keys:readonly string[],existing:readonly string[]){
+ const byId=new Map(keys.map(k=>[c.recipes.get(k)!.id,k])),chosen=new Set(existing),memo=new Map<string,boolean>();
+ const visit=(k:string):boolean=>{const cached=memo.get(k);if(cached!==undefined)return cached;const r=c.recipes.get(k)!;let needed=r.activity==='reaction';for(const m of r.materials){const child=byId.get(m.id);if(child&&visit(child))needed=true;}if(needed)chosen.add(k);memo.set(k,needed);return needed;};
+ for(const m of root.materials){const k=byId.get(m.id);if(k)visit(k);}
+ if(chosen.size===existing.length)return null;
+ try{return validateComponents(c,root,[...chosen]);}catch{return null;}
+}
+export function completeReactionPreview(c:CurrentCatalog,graph:ProductionPlan|undefined,profiles:Readonly<Record<string,Profile>>){
+ if(graph?.status!=='confirmed')return null;
+ const jobs=graph.jobs.filter(j=>j.activity==='reaction'),consumed=new Map<number,number>(),produced=new Map<number,number>(),totals=new Map<number,{id:number;blueprintId:number;runs:number;output:number}>();
+ const byBlueprint=new Map([...c.recipes].filter(([,r])=>r.activity==='reaction').map(([k,r])=>[r.blueprintId,{k,r}]));
+ for(const j of jobs){const match=byBlueprint.get(j.blueprintId);if(!match||match.r.id!==j.productId)return null;const {r,k}=match;for(const m of calculateJob(r,j.runs,0,0,profiles[k]?.efficiency??baseEfficiency).materials)consumed.set(m.id,safe((consumed.get(m.id)??0)+m.quantity));produced.set(j.productId,safe((produced.get(j.productId)??0)+j.output));const old=totals.get(j.productId);totals.set(j.productId,{id:j.productId,blueprintId:j.blueprintId,runs:safe((old?.runs??0)+j.runs),output:safe((old?.output??0)+j.output)});}
+ const index=reactionIndex(c),inputs=new Map<number,number>();for(const [id,q] of consumed){const external=Math.max(0,q-(produced.get(id)??0));if(external)inputs.set(id,external);}
+ return {jobs:[...totals.values()].map(j=>({...j,tier:reactionTier(index,j.id)})),inputs};
+}
+export function completeInventionTargets(c:CurrentCatalog,root:IndustrialRecipe,runs:number,actual:ProductionPlan|undefined,full:ProductionPlan|undefined){
+ const active=inventionTargets(c,root,runs,actual),gross=inventionTargets(c,root,runs,full);
+ const result=new Map(gross.map(r=>[r.id,{...r,inPlan:false}]));
+ for(const r of active)result.set(r.id,{...r,inPlan:true});
+ return [...result.values()];
 }

@@ -2,7 +2,7 @@ import {financeDefaults,procurementExpenses,materialCouriers,cargoBreakdown,brea
 import type {FinanceSettings} from './finance.ts';
 import {validatePurchases,reconcilePurchases} from './purchases.ts';
 import type {Purchase} from './purchases.ts';
-import {componentInputs,validateComponents} from './component-plan.ts';
+import {componentInputs,validateComponents,fullSupplyChain} from './component-plan.ts';
 import {validateInventionAssumptions} from './route-planner.ts';
 import type {InventionAssumptions} from './route-planner.ts';
 import type {ProductionPlan} from '../production.ts';
@@ -49,7 +49,8 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   const legacy=d.blueprint===undefined?undefined:validateBlueprint(d.blueprint,recipe);
   const components=d.components===undefined?undefined:catalog?validateComponents(catalog,recipe,d.components):d.components.length===0?[]:(()=>{throw Error('Component catalog missing');})();
   const allowedBlueprintIds=new Set([recipe.blueprintId,...(components??[]).map(k=>catalog?.recipes.get(k)?.blueprintId).filter((id):id is number=>id!==undefined)]);
-  const inventionAssumptions=validateInventionAssumptions(d.inventionAssumptions,catalog,allowedBlueprintIds);
+  const inventionAllowed=new Set(allowedBlueprintIds);if(catalog){try{for(const k of fullSupplyChain(catalog,recipe,components??[]).keys)inventionAllowed.add(catalog.recipes.get(k)!.blueprintId);}catch{}}
+  const inventionAssumptions=validateInventionAssumptions(d.inventionAssumptions,catalog,inventionAllowed);
   const blueprintRemoved=d.blueprintRemoved??[];
   if(!Array.isArray(blueprintRemoved)||blueprintRemoved.some(id=>!Number.isSafeInteger(id)||!allowedBlueprintIds.has(id))||new Set(blueprintRemoved).size!==blueprintRemoved.length)throw Error('Invalid removed blueprints');
   if(d.blueprintPrices!==undefined&&(!d.blueprintPrices||typeof d.blueprintPrices!=='object'||Array.isArray(d.blueprintPrices)))throw Error('Invalid blueprint prices');
