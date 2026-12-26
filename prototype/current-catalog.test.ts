@@ -18,3 +18,7 @@ assert.ok(c.groups&&[...c.groups.values()].includes('Moon Materials'),'pinned gr
 assert.ok(c.volumes&&c.volumes.size>0);assert.ok([...c.names.values()].some(n=>n==='Barren Command Center'));assert.ok(c.acquisition&&[...c.acquisition.pi.values()].some(r=>r.inputs.every(m=>c.volumes?.has(m.id))));
 
 assert.equal(c.capacities?.get(2524),500);assert.equal(c.capacities?.get(2544),10000);assert.equal(c.capacities?.get(2541),12000);assert.equal(c.names.get(2482),'Temperate High-Tech Production Plant');
+
+import {fullSupplyChain,fullChainForecast} from './app/component-plan.ts';
+import {initialDraft} from './app/model.ts';
+const seal=findVariants(c,'Auto-Integrity Preservation Seal').find(([,r])=>r.name==='Auto-Integrity Preservation Seal');assert.ok(seal);const chain=fullSupplyChain(c,seal[1]);assert.ok(chain.keys.length>1);assert.ok(chain.keys.some(k=>c.recipes.get(k)?.activity==='reaction'));const forecast=fullChainForecast(c,seal[1],{...initialDraft,recipeKey:seal[0],runs:100},{});assert.ok(forecast?.graph.status==='confirmed');assert.ok(forecast.graph.purchases.some(r=>c.groups?.get(r.id)==='Moon Materials'));assert.ok(forecast.graph.jobs.some(j=>j.activity==='reaction'));assert.ok(forecast.graph.jobs.some(j=>j.productId===seal[1].id));

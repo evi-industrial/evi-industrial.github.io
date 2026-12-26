@@ -375,3 +375,5 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 @media(max-width:680px){.character-ship-clone{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.character-data-pair{gap:5px}.character-data-pair small{white-space:normal}.inventory-source .heading{flex-wrap:wrap}}@media(max-width:420px){.character-ship-clone{grid-template-columns:minmax(0,1fr)}}
 
 .character-data-pair{align-items:center}
+
+.full-chain{margin:12px 0;display:grid;gap:8px}.full-chain>p,.full-chain>.heading{margin:0}.full-chain-materials{border:1px solid var(--border);border-radius:7px;padding:10px}.full-chain-materials>summary{cursor:pointer;font-weight:600}.full-chain-materials[open]>summary{margin-bottom:10px}.full-chain .material-block{margin:0}.full-chain td:last-child{white-space:normal}.full-chain .heading small{min-width:0}.full-chain .heading button{flex:none}

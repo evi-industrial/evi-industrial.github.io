@@ -41,3 +41,19 @@ export function componentLedgerRows(p:ProductionPlan):Requirement[]{
  const ids=new Set(p.purchases.map(r=>r.id));
  return [...p.purchases,...p.owned.filter(r=>!ids.has(r.id)).map(r=>({...r,available:r.quantity,remaining:0}))];
 }
+
+/** Full unique manufacturing/reaction supply chain, independent of buy/build toggles.
+ * Do not silently choose among different recipes or recursively expand an ambiguous product. */
+export function fullSupplyChain(c:CurrentCatalog,root:IndustrialRecipe,chosen:readonly string[]=[]){
+ const index=new Map<number,[string,IndustrialRecipe][]>();for(const [key,r] of c.recipes){const a=index.get(r.id)??[];a.push([key,r]);index.set(r.id,a);}
+ const preferred=new Map(chosen.flatMap(k=>{const r=c.recipes.get(k);return r?[[r.id,k] as const]:[];}));
+ const keys:string[]=[],ambiguous:number[]=[],visited=new Set<number>(),visiting=new Set<number>();
+ const visit=(r:IndustrialRecipe)=>{if(visiting.has(r.id))throw Error('Cyclic supply chain');if(visited.has(r.id))return;visiting.add(r.id);
+ for(const m of r.materials){if(m.id===root.id||visiting.has(m.id))throw Error('Cyclic supply chain');const options=index.get(m.id);if(!options?.length)continue;const selected=options.find(([k])=>k===preferred.get(m.id))??(options.length===1?options[0]:undefined);if(!selected){if(!ambiguous.includes(m.id))ambiguous.push(m.id);continue;}if(!keys.includes(selected[0]))keys.push(selected[0]);visit(selected[1]);}
+ visiting.delete(r.id);visited.add(r.id);};visit(root);
+ return {keys,ambiguous};
+}
+export function fullChainForecast(c:CurrentCatalog,root:IndustrialRecipe,d:Draft,profiles:Readonly<Record<string,Profile>>){
+ try{const chain=fullSupplyChain(c,root,d.components??[]);const graph=componentPlan(c,root,{...d,components:chain.keys},profiles,{stationId:'chain-preview',status:'confirmed',quantities:{}},'chain-preview');
+ return { ...chain,graph};}catch{return null;}
+}
