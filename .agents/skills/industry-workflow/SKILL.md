@@ -7,7 +7,7 @@ description: Maintain the EVE Industry Manager industrial workflow, financial ac
 
 ## Design and continuity
 - Open the existing project before changing architecture; use actual pinned SDE data and ESI data, not invented values. Read the visual-composition skill in parallel. Preserve working features, explicit user overrides and financial semantics.
-- Design → Save/Start → Dashboard. New Plan in the shared navigation action rail creates a genuine empty draft and persists it. It must not erase global settings, accounts, inventory, stations, other saved plans or recorded purchases. Guard unsaved purchase records.
+- Design → Save/Start → Dashboard. New Plan immediately after TE in the product row creates a genuine empty draft and persists it. It must not erase global settings, accounts, inventory, stations, other saved plans or recorded purchases. Guard unsaved purchase records.
 - Manufacturing, Reactions and Reprocessing stations/configuration are global per activity, independent of selected recipe. Detect structure and system when permitted; respect explicit settings. T1 presets from docs/station-reference-20261225.md are editable assumptions; never hardcode snapshot indices or claim universal rig coverage.
 - Account: collapse cards by default, one inventory selection control per character. Location and balance label/value adjacent, balance highlighted, ship/implants on the same row. Display inventory authorization, blueprint count, undelivered jobs; retain hidden skill data in engine. Clicking a planet opens that exact colony; back restores originating card and focus. SSO callback returns to Settings > Characters. No ambiguous Guest Mode; manual/EVE inventory source is in Inventory settings.
 
