@@ -5,7 +5,7 @@ import type {FinanceSettings} from './finance.ts';
 import {validatePurchases,reconcilePurchases} from './purchases.ts';
 import type {Purchase} from './purchases.ts';
 import {componentInputs,validateComponents,fullSupplyChain} from './component-plan.ts';
-import {validateInventionAssumptions} from './route-planner.ts';
+import {validateInventionAssumptions,reactionChainSelection} from './route-planner.ts';
 import type {InventionAssumptions} from './route-planner.ts';
 import type {ProductionPlan,ProductionJob} from '../production.ts';
 import {blueprintPlan,validateBlueprint} from './blueprint-plan.ts';
@@ -30,7 +30,7 @@ export type SalePriceChoice=Reference|'break-even'|'minimum-profit';
 export type Draft={blank?:true;salePriceChoice?:SalePriceChoice;courierIds?:number[];transport?:'courier'|'manual';runs:number;me:number;te:number;manual:Overrides;materialExcluded?:number[];piPurchaseExcluded?:number[];recipeKey?:string;salePrice?:string;installation?:string;blueprintRemoved?:number[];blueprintPrices?:Overrides;additionalBlueprintCost?:string|null;legacyCopyRuns?:number;components?:string[];purchases?:Purchase[];piStrategy?:'best'|'easy';inventionAssumptions?:InventionAssumptions};
 const fallback:IndustrialRecipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
 export function recipeFor(d:Draft,c?:CurrentCatalog):IndustrialRecipe{const key=d.recipeKey??defaultRecipeKey;const r=c?.recipes.get(key)??(!c&&key===defaultRecipeKey?fallback:undefined);if(!r)throw Error('Recipe unavailable: '+key);return r;}
-export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,blank:undefined,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},courierIds:undefined,transport:undefined,materialExcluded:undefined,piPurchaseExcluded:undefined,salePriceChoice:undefined,salePrice:undefined,installation:undefined,blueprintRemoved:undefined,blueprintPrices:undefined,additionalBlueprintCost:undefined,legacyCopyRuns:undefined,components:undefined,purchases:undefined,piStrategy:undefined,inventionAssumptions:undefined};}
+export function changeRecipe(d:Draft,key:string,c:CurrentCatalog):Draft{if(d.purchases?.length)throw Error('Keep recorded purchases in their original plan');const r=recipeFor({...d,recipeKey:key},c);return {...d,blank:undefined,recipeKey:key,me:r.activity==='reaction'?0:d.me,te:r.activity==='reaction'?0:d.te,manual:{},courierIds:undefined,transport:undefined,materialExcluded:undefined,piPurchaseExcluded:undefined,salePriceChoice:undefined,salePrice:undefined,installation:undefined,blueprintRemoved:undefined,blueprintPrices:undefined,additionalBlueprintCost:undefined,legacyCopyRuns:undefined,components:reactionChainSelection(c,r,fullSupplyChain(c,r).keys,[])??[],purchases:undefined,piStrategy:undefined,inventionAssumptions:undefined};}
 export function demandFor(d:Draft,c?:CurrentCatalog,p?:Profile){const r=recipeFor(d,c);return p||d.legacyCopyRuns!==undefined?plannedJobs(r,d.runs,d.me,d.te,p,d.legacyCopyRuns).materials:requirements(r,d.runs,r.activity==='reaction'?0:d.me);}
 export const initialDraft:Draft={runs:200,me:10,te:20,manual:{}};
 export const initialStock:Inventory={status:'confirmed',stationId:'demo',quantities:{16274:60000,16273:63000}};
@@ -51,7 +51,7 @@ export function readDraft(storage:Pick<Storage,'getItem'>,catalog?:CurrentCatalo
   const legacy=d.blueprint===undefined?undefined:validateBlueprint(d.blueprint,recipe);
   const components=d.components===undefined?undefined:catalog?validateComponents(catalog,recipe,d.components):d.components.length===0?[]:(()=>{throw Error('Component catalog missing');})();
   const allowedBlueprintIds=new Set([recipe.blueprintId,...(components??[]).map(k=>catalog?.recipes.get(k)?.blueprintId).filter((id):id is number=>id!==undefined)]);
-  const inventionAllowed=new Set(allowedBlueprintIds);if(catalog){try{for(const k of fullSupplyChain(catalog,recipe,components??[]).keys)inventionAllowed.add(catalog.recipes.get(k)!.blueprintId);}catch{}}
+  const inventionAllowed=new Set(allowedBlueprintIds);if(catalog){try{for(const k of fullSupplyChain(catalog,recipe,components??[]).keys){const id=catalog.recipes.get(k)!.blueprintId;inventionAllowed.add(id);allowedBlueprintIds.add(id);}}catch{}}
   const inventionAssumptions=validateInventionAssumptions(d.inventionAssumptions,catalog,inventionAllowed);
   const blueprintRemoved=d.blueprintRemoved??[];
   if(!Array.isArray(blueprintRemoved)||blueprintRemoved.some(id=>!Number.isSafeInteger(id)||!allowedBlueprintIds.has(id))||new Set(blueprintRemoved).size!==blueprintRemoved.length)throw Error('Invalid removed blueprints');
