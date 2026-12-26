@@ -9,7 +9,7 @@ import {shoppingCost} from '../pi-optimizer.ts';
 import {parseISK} from '../interactions.ts';
 export function reactionIndex(c:CurrentCatalog){const index=new Map<number,IndustrialRecipe[]>();for(const r of c.recipes.values())if(r.activity==='reaction'){const list=index.get(r.id)??[];list.push(r);index.set(r.id,list);}return index;}
 export type ReactionIndex=ReturnType<typeof reactionIndex>;
-export function reactionTier(index:ReactionIndex,id:number){const options=index.get(id);return options?.some(r=>r.materials.some(m=>index.has(m.id)))?'advanced':'basic';}
+export function reactionTier(index:ReactionIndex,id:number):'advanced'|'basic'{const options=index.get(id);return options?.some(r=>r.materials.some(m=>index.has(m.id)))?'advanced':'basic';}
 const safe=(n:number)=>{if(!Number.isSafeInteger(n)||n<0)throw Error('Unsafe route quantity');return n;};
 export function reactionForecast(rows:readonly Requirement[],index:ReactionIndex){
  const roots=rows.filter(r=>index.has(r.id));if(roots.some(r=>r.remaining===null))return null;

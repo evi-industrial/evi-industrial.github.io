@@ -10,3 +10,5 @@ assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),capacity,new Map([[r.blue
 assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),capacity,new Map([[r.blueprintId,[Infinity]]]))?.seconds,30*86400);
 assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),{...capacity,manufacturing:10},new Map([[r.blueprintId,Array(30).fill(200)]]))?.seconds,3*86400);
 assert.equal(parallelDuration(jobs,new Map([[r.id,r]]),{...capacity,known:false},new Map()),null);
+
+assert.equal(automaticJobLimit(6000,10,Array(30).fill(200)),200);assert.equal(automaticJobLimit(10000,38,Array(30).fill(200)),undefined);assert.equal(automaticJobLimit(10000,38,[Infinity,...Array(30).fill(200)]),200);assert.equal(automaticJobLimit(10000,38,Array(50).fill(200)),200);

@@ -17,7 +17,22 @@ export function usableBlueprints(ids:readonly string[],records:Readonly<Record<s
 }
 /** Auto-split only when known matching physical plans can support every proposed batch. */
 export function automaticJobLimit(runs:number,slots:number,licenses:readonly number[]):number|undefined{
- for(let n=Math.min(runs,slots,licenses.length);n>=2;n--){const cap=Math.ceil(runs/n);if(licenses[n-1]>=cap)return cap;}return undefined;
+
+ if(slots<2||licenses.length<2||runs<2)return undefined;
+ const target=Math.min(slots,licenses.length,runs);
+ const options=new Set<number>([Math.ceil(runs/target),...licenses.filter(n=>Number.isSafeInteger(n)&&n>0&&n<runs)]);
+ for(let n=target;n<=Math.min(licenses.length,runs);n++)options.add(Math.ceil(runs/n));
+ for(const cap of [...options].filter(n=>n<runs&&n<=Math.ceil(runs/target)).sort((a,b)=>b-a)){
+  if(licenses.filter(n=>n>=cap).length<2)continue;
+  const full=Math.floor(runs/cap),last=runs%cap;
+  const bins=licenses.map(n=>({n,chunks:n===Infinity?full:Math.floor(n/cap)}));
+  const possible=bins.reduce((n,b)=>Math.min(full,n+b.chunks),0);
+  if(possible<full)continue;
+  // If the final remainder cannot fit after full jobs, do not assume a new copy.
+  if(last&& !bins.some(b=>b.n===Infinity||b.n%cap>=last||b.chunks>0&&bins.reduce((n,x)=>n+x.chunks,0)>full))continue;
+  return cap;
+ }
+ return undefined;
 }
 /** Conservative dependency-aware estimate. All inputs/materials assumed available; per activity lanes
  * and reusable BPOs/formulas / finite BPC runs are distinct resources. Product groups are topological. */
