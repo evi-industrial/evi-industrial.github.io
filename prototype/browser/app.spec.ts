@@ -302,6 +302,15 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('eim.development.workspace.v1')??'{}').settings?.finance?.privateContractFee)).toBe('1234');
  await page.getByRole('button',{name:'Dashboard',exact:true}).click();
  await expect(page.locator('.ledger')).toContainText('Comisión orden de compra');
+ const expenses=page.locator('.expense-ledger'),brokerRows=expenses.locator('.expense-broker-group tr');
+ await expect(expenses.locator('thead th')).toHaveCount(3);
+ await expect(expenses.locator('.expense-group-label')).toHaveCount(1);
+ expect(await brokerRows.count()).toBeGreaterThan(1);
+ await expect(expenses.locator('.expense-group-label')).toHaveAttribute('rowspan',String(await brokerRows.count()));
+ const axes=await brokerRows.evaluateAll(rows=>rows.map(row=>({item:row.querySelector('.expense-item .item')!.getBoundingClientRect().left,amount:row.lastElementChild!.getBoundingClientRect().right})));
+ expect(Math.max(...axes.map(x=>x.item))-Math.min(...axes.map(x=>x.item))).toBeLessThanOrEqual(1);
+ expect(Math.max(...axes.map(x=>x.amount))-Math.min(...axes.map(x=>x.amount))).toBeLessThanOrEqual(1);
+
  await expect(page.locator('.ledger')).not.toContainText('Transporte');
  await page.getByRole('checkbox',{name:/Usar transporte manual/}).check();await expect(page.locator('.ledger')).toContainText('Transporte');
  await page.locator('.courier-breakdown summary').click();const ship=page.locator('.courier-breakdown').getByRole('checkbox').first();await ship.check();await expect(page.getByRole('checkbox',{name:/Usar transporte manual/})).not.toBeChecked();await expect(page.locator('.ledger')).not.toContainText('Transporte');await ship.uncheck();
