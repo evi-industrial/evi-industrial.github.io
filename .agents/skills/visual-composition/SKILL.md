@@ -110,3 +110,5 @@ Settings navigation: request the complete necessary read scope set at the first 
 Settings navigation stays in one compact row; use local horizontal scrolling on mobile, not stacked oversized tiles. Profitability has a small refresh action at the right, keeping centered heading and metrics. Stations removes duplicate explanatory paragraphs and 1% shortcut, uses solar system names (not visible IDs), and aligns remove/refresh in one row. Keep real errors and unknown status accessible.
 
 Compact settings navigation acceptance: 34–40px button height, same top axis, complete single borders, no page-wide overflow and local scrolling on phones. Replace the older 40px minimum gate with this explicit user-approved size range.
+
+Planet allocation UX: one compact table with Character, Colonies (observed/max) and To Use columns, no repeated explanatory sentence per row. Use count is intuitive: 0 excludes and max uses all; a single column heading names the control. Keep values aligned and compact on narrow screens.
