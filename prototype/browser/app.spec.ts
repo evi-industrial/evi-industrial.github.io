@@ -296,7 +296,7 @@ test('Finance settings apply only applicable fees and persist',async({page})=>{
  const f=page.locator('.finance-editor');
  const feeInput=f.getByLabel('Coste total contrato privado',{exact:true});await feeInput.fill('1234');await expect(feeInput).toHaveValue('1,234');
  await f.getByLabel('Método de compra',{exact:true}).selectOption('buy-order');
- await f.getByLabel('Transporte previsto por plan',{exact:true}).fill('500');
+ await f.getByText('Otros Gastos',{exact:true}).click();await f.getByLabel('Transporte previsto por plan',{exact:true}).fill('500');
  await f.getByRole('button',{name:'Aplicar finanzas',exact:true}).click();
  await expect(feeInput).toHaveValue('1,234.00');
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('eim.development.workspace.v1')??'{}').settings?.finance?.privateContractFee)).toBe('1234');
@@ -524,7 +524,7 @@ test('home and profile navigation preserve draft, cash and economic values are d
  await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('123');
  await page.getByRole('button',{name:'Panel',exact:true}).click();
  await expect(page.locator('.dashboard-profit .cash-profit')).toContainText('Dinero que te Queda');
- await expect(page.locator('.dashboard-profit .profit-context')).toContainText('Ganancia Económica');
+ await expect(page.locator('.dashboard-profit .profit-context')).toContainText('Ganancia contando tus materiales');
  await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
  await page.locator('.brand-home').click();await expect(page.getByLabel('Runs',{exact:true})).toHaveValue('123');
 });
