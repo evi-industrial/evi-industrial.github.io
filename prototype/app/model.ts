@@ -98,7 +98,7 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const calculatedInstallation=hasComponents?(context?.componentPlan?.status==='confirmed'?estimatedGraphInstallation(context.componentPlan.jobs,[{recipe,profile:context.profile},...(d.components??[]).flatMap(k=>{const r=context.catalog?.recipes.get(k);return r?[{recipe:r,profile:context.profiles?.[k]}]:[];})],context.industryData??null,calculationTime,market?.allowStale):null):estimatedInstallation(recipe,d.runs,context?.profile,context?.industryData??null,calculationTime,d.legacyCopyRuns,market?.allowStale);
   const installation=d.installation!==undefined?parseISK(d.installation):calculatedInstallation?.total??(fixture&&!context?.profile&&!hasComponents?500000n:null);
   const blueprintRows=requiredBlueprints(d,recipe,context?.catalog,context?.componentPlan).filter(r=>!d.blueprintRemoved?.includes(r.blueprintId)).map(r=>{
-    const id=r.blueprintId,marketPrice=market?.mode==='live'?reference(market.quotes.get(id),'jita-buy',market.now,market.allowStale):fixture&&id===4315?'100.00':undefined;
+    const id=r.blueprintId,marketPrice=market?.mode==='live'?reference(market.quotes.get(id),market.buy,market.now,market.allowStale):fixture&&id===4315?'100.00':undefined;
     const price=resolvePrice(id,d.blueprintPrices??{},context?.settingsPrices??{},marketPrice===undefined?{}:{[id]:marketPrice});
     const reservation=context?.reservedBlueprints?.get(id),reserved=reservation?.status==='known'?reservation.reserved:0,remaining=1-reserved;
     return {id,name:r.blueprintName,activity:r.activity,price,reserved,remaining,expense:remaining===0?0n:price.value};

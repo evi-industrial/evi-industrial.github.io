@@ -402,3 +402,29 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 
 /* Advanced and Basic repeat the original dark column header, with independent actions. */
 .material-block .tier-heading th{background:var(--result-surface);border-bottom:1px solid var(--border);font-weight:600}.material-block .tier-heading:hover th{background:var(--result-surface)}.material-block .tier-heading th:last-child{padding:3px 4px;text-align:right}.tier-heading .table-actions{display:flex;justify-content:flex-end;gap:2px}.reaction-plan .blueprint-action{width:68px}.tier-heading .table-actions .quiet{min-width:26px;padding:3px}.reaction-plan .reaction-inputs>td{padding:8px!important}.reaction-plan .reaction-inputs .table-wrap{overflow:auto}.item-fallback{display:inline-grid;place-items:center;color:var(--muted);flex:none}
+
+/* Procurement reference switch; fixed numeric/status axes, the name receives remaining width. */
+.price-reference-toggle{display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;white-space:nowrap;background:none!important;border:0;padding:0;min-height:0;font:inherit;color:inherit;text-align:left;box-shadow:none!important}.price-reference-toggle:hover:not(:disabled),.price-reference-toggle:focus-visible{color:var(--accent)}.price-reference-toggle svg{flex:none}
+.requirements :is(.materials-pane,.blueprint-pane) .material-block .material-name{width:auto}
+.requirements :is(.materials-pane,.blueprint-pane) .material-block .material-quantity{width:76px}
+.requirements :is(.materials-pane,.blueprint-pane) .material-block .material-status{width:98px}
+.requirements :is(.materials-pane,.blueprint-pane) .material-block .material-price{width:110px}
+.requirements .materials-pane .material-block .material-shipping{width:52px}
+.requirements .materials-pane .material-block .material-action,.requirements .blueprint-pane .material-block .blueprint-action{width:64px}
+.requirements :is(.materials-pane,.blueprint-pane) .material-block :is(td,th){padding-inline:6px}
+.requirements :is(.materials-pane,.blueprint-pane,.route-pane) .material-block .item>span{overflow-wrap:break-word;word-break:normal}
+.requirements :is(.materials-pane,.blueprint-pane) .material-block td:first-child>.value{display:inline-block;max-width:100%;text-align:left}
+.requirements .blueprint-pane .material-block :is(td,th):nth-child(4){text-align:left}
+.requirements .blueprint-pane .tier-heading th:last-child{padding-inline:3px}
+.requirements .reaction-plan>.material-block>.table-wrap>table{table-layout:fixed;width:100%}
+.requirements .reaction-plan .reaction-runs{width:70px}.requirements .reaction-plan .reaction-output{width:90px}.requirements .reaction-plan .reaction-state{width:94px}
+.requirements .reaction-plan .reaction-inputs>td{padding:8px!important;background:var(--result-surface)!important}
+.reaction-ingredient-wrap{width:100%;overflow-x:auto;min-width:0;border:1px solid var(--border);border-radius:5px}
+.requirements .reaction-plan .reaction-ingredient-table{table-layout:fixed;width:100%;min-width:510px;margin:0}
+.reaction-ingredient-table .ingredient-name{width:auto}.reaction-ingredient-table .ingredient-needed,.reaction-ingredient-table .ingredient-missing{width:70px}.reaction-ingredient-table .ingredient-status{width:94px}.reaction-ingredient-table .ingredient-price{width:106px}.reaction-ingredient-table .ingredient-shipping{width:48px}
+.requirements .reaction-ingredient-table :is(th,td){text-align:left!important;vertical-align:middle;white-space:normal;padding:6px!important}
+.requirements .reaction-ingredient-table :is(th,td):last-child{text-align:center!important}
+.requirements .reaction-ingredient-table tbody tr>td,.requirements .reaction-ingredient-table tbody tr:hover>td,.requirements .reaction-ingredient-table tbody tr:focus-within>td{background:var(--result-surface)!important}
+.requirements .reaction-ingredient-table tbody tr:last-child>td{border-bottom:0}
+.requirements .reaction-ingredient-table .value:hover{color:var(--accent)}
+@media(max-width:680px){.requirements .materials-pane .material-block table{min-width:530px}.requirements .blueprint-pane .material-block table{min-width:490px}.requirements .reaction-plan>.material-block>.table-wrap>table{min-width:420px}.requirements .reaction-ingredient-wrap{max-width:100%;overflow-x:auto}}

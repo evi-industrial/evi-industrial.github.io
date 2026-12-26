@@ -192,3 +192,5 @@ ESI is optional. Bind injected default browser fetch to globalThis; a Node-only 
 - Advanced and Basic use matching dark column header rows and independent Copy/Restore actions in Formulas and Reactions. Restore scope is the selected tier; capture both reaction tiers expanded. Use the actual copy's maximum licensed runs before slot allocation, respect explicit caps, retain SDE maxProductionLimit when available. No layout changes outside approved scope.
 
 - Header notifications use neutral bell and red unread-count badge; reading clears badge, resolved alerts disappear, recurrence counts again, and switching language does not reset read state. Do not hide unresolved diagnostic details or change the calculation engine.
+
+- Clickable live Jita Buy/Sell headers use the shared procurement reference across material and activity tables, not sale reference; update costs from cached quotes, preserve overrides and historical paid prices. Give names the leftover column width, compact fixed numeric axes, keep row actions. Reaction ingredient dropdown uses fixed widths, local overflow and no row background hover. Preserve existing layout.
