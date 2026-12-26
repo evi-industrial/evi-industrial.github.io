@@ -102,8 +102,9 @@ test('settings tabs have complete borders and dashboard price editing uses align
   await page.setViewportSize({width,height:960});
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
   const tabs=page.locator('.settings-nav button');await expect(tabs).toHaveCount(7);
-  const geometry=await tabs.evaluateAll(nodes=>nodes.map(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return {text:n.textContent,borders:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],height:r.height,scroll:n.scrollHeight,client:n.clientHeight};}));
-  for(const g of geometry){expect(g.borders,JSON.stringify(g)).toEqual(['1px','1px','1px','1px']);expect(g.height).toBeGreaterThanOrEqual(40);expect(g.scroll).toBeLessThanOrEqual(g.client+1);}
+  const geometry=await tabs.evaluateAll(nodes=>nodes.map(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return {text:n.textContent,borders:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],height:r.height,top:r.top,scroll:n.scrollHeight,client:n.clientHeight};}));
+  expect(Math.max(...geometry.map(g=>g.top))-Math.min(...geometry.map(g=>g.top))).toBeLessThanOrEqual(1);
+  for(const g of geometry){expect(g.borders,JSON.stringify(g)).toEqual(['1px','1px','1px','1px']);expect(g.height).toBeGreaterThanOrEqual(34);expect(g.height).toBeLessThanOrEqual(40);expect(g.scroll).toBeLessThanOrEqual(g.client+1);}
   await page.locator('.settings-nav').getByRole('button',{name:'Estaciones',exact:true}).click();
   await page.screenshot({path:dir+'/settings-tabs-'+width+'.png',fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Panel',exact:true}).click();
