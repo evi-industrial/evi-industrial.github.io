@@ -15,7 +15,7 @@ export function portfolio(w:Workspace,inventory:Inventory,c:CurrentCatalog,input
  const plans=w.plans.filter(p=>p.active),settings=w.settings;
  const allocations=activeAllocations(w,inventory,c);
  const requests=plans.flatMap(p=>blueprintRequests(p.id,p.draft,recipeFor(p.draft,c),c,allocations.find(a=>a.id===p.id)?.graph));
- const reservations=settings.esiSelection&&settings.productionPilot?reserveBlueprints(requests,r=>stationForActivity(settings,r.recipe.activity)??'',inputs.blueprints,inputs.jobs,inputs.now):new Map<string,BlueprintReservation>();
+ const reservations=settings.esiSelection&&settings.productionPilot?reserveBlueprints(requests,r=>stationForActivity(settings,r.recipe.activity)??'',inputs.blueprints,inputs.jobs,inputs.now,inputs.allowStale):new Map<string,BlueprintReservation>();
  const mode=settings.esiSelection?'live':settings.marketMode??'demo';
  const market={mode,quotes:inputs.quotes,buy:settings.buyReference??'jita-buy' as Reference,sell:settings.sellReference??'jita-buy' as Reference,now:inputs.now,allowStale:inputs.allowStale};
  const seen=new Set<string>(),duplicate=new Set<string>();

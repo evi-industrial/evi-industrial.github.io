@@ -501,7 +501,7 @@ test('live market recovers after backoff without demo prices or premature retry'
  await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Finanzas',exact:true}).click();await page.getByLabel('Fuente de precios').selectOption('live');
  await expect(page.getByText('No se pudo verificar Jita. Precios pendientes.',{exact:true})).toBeVisible({timeout:20000});
  available=true;const before=requests;await page.locator('#settings-finance').getByRole('button',{name:'Actualizar',exact:true}).click();await page.clock.runFor(1000);expect(requests).toBe(before);
- await page.clock.fastForward(61000);await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});
+ await page.clock.fastForward(61000);expect(requests).toBe(before);await page.locator('#settings-finance').getByRole('button',{name:'Actualizar',exact:true}).click();await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible({timeout:20000});const refreshed=requests;await page.clock.fastForward(3*3600000);expect(requests).toBe(refreshed);await expect(page.getByText('Cotizaciones recibidas',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Diseño',exact:true}).click();await expect(page.locator('.materials-pane tbody tr').filter({hasText:'Robotics'}).getByRole('button',{name:'50.00',exact:true})).toBeVisible();
 });
 

@@ -25,8 +25,8 @@ export function plannedJobs(recipe:IndustrialRecipe,runs:number,me:number,te:num
  if(!Number.isSafeInteger(seconds)||!Number.isSafeInteger(units))throw Error('Unsafe plan duration');
  return {materials:[...materials.values()],seconds,jobs,units};
 }
-export function estimatedInstallation(recipe:IndustrialRecipe,runs:number,p:Profile|undefined,data:PublicIndustryData|null,now:number,copyRuns?:number){
- if(!p||!data||data.expiresAt<=now)return null;
+export function estimatedInstallation(recipe:IndustrialRecipe,runs:number,p:Profile|undefined,data:PublicIndustryData|null,now:number,copyRuns?:number,allowStale=false){
+ if(!p||!data||(!allowStale&&data.expiresAt<=now))return null;
  const systemIndex=p.rates.systemIndex??data.systems.get(Number(p.systemId))?.get(recipe.activity)??null;
  // Calculate the estimate per job, including fee rounding. Manual job cap is not proof of blueprint ownership.
  let total=0n;const lines=new Map<string,bigint>();
@@ -35,8 +35,8 @@ export function estimatedInstallation(recipe:IndustrialRecipe,runs:number,p:Prof
 }
 
 // Use the exact jobs already calculated by the production graph, without splitting them again.
-export function estimatedGraphInstallation(jobs:readonly {productId:number;blueprintId:number;runs:number}[],recipes:readonly {recipe:IndustrialRecipe;profile?:Profile}[],data:PublicIndustryData|null,now:number){
- if(!data||data.expiresAt<=now||!jobs.length)return null;
+export function estimatedGraphInstallation(jobs:readonly {productId:number;blueprintId:number;runs:number}[],recipes:readonly {recipe:IndustrialRecipe;profile?:Profile}[],data:PublicIndustryData|null,now:number,allowStale=false){
+ if(!data||(!allowStale&&data.expiresAt<=now)||!jobs.length)return null;
  let total=0n;const lines=new Map<string,bigint>(),indices=new Set<number>();
  for(const job of jobs){const found=recipes.find(x=>x.recipe.id===job.productId&&x.recipe.blueprintId===job.blueprintId);if(!found?.profile)return null;
   const {recipe,profile:p}=found,systemIndex=p.rates.systemIndex??data.systems.get(Number(p.systemId))?.get(recipe.activity)??null;

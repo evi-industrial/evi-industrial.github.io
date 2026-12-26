@@ -3,11 +3,11 @@ import type {IndustrialRecipe} from '../catalog.ts';
 import type {BlueprintIntent} from './blueprint-plan.ts';
 export type BlueprintRequest={id:string;recipe:IndustrialRecipe;runs:number;me:number;te:number;intent?:BlueprintIntent};
 export type BlueprintReservation={status:'unknown'|'known';required:number;reserved:number;remaining:number|null;items:number[]};
-export function reserveBlueprints(requests:readonly BlueprintRequest[],stationId:string|((r:BlueprintRequest)=>string),blueprints:Revision<BlueprintRecord[]>|undefined,jobs:Revision<IndustryJob[]>|undefined,now:number):Map<string,BlueprintReservation>{
+export function reserveBlueprints(requests:readonly BlueprintRequest[],stationId:string|((r:BlueprintRequest)=>string),blueprints:Revision<BlueprintRecord[]>|undefined,jobs:Revision<IndustryJob[]>|undefined,now:number,allowStale=false):Map<string,BlueprintReservation>{
  const result=new Map<string,BlueprintReservation>(),used=new Set<number>(),seen=new Set<string>();
  // Manual declarations do not identify physical items; avoid crediting a potentially overlapping asset.
  const manuallyDeclared=new Set(requests.filter(r=>r.intent?.source==='provided').map(r=>r.recipe.blueprintId));
- const known=Boolean(blueprints&&jobs&&blueprints.expiresAt>now&&jobs.expiresAt>now);
+ const known=Boolean(blueprints&&jobs&&(allowStale||blueprints.expiresAt>now&&jobs.expiresAt>now));
  const blocked=new Set(jobs?.data.filter(j=>['active','paused','ready'].includes(j.status)).map(j=>j.blueprintId)??[]);
  for(const r of requests){
   if(seen.has(r.id))throw Error('Duplicate project');seen.add(r.id);
