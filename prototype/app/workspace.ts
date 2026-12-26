@@ -28,6 +28,7 @@ export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedA
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[];history?:ProjectHistory};
 export const workspaceKey='eim.development.workspace.v1';
 export function defaults(draft:Draft=initialDraft):Workspace{return {version:1,settings:{language:'es',channel:'private-contract',stationId:'demo',inventoryConfirmed:true,prices:{16274:'120.00'}},draft,selectedId:null,plans:[]};}
+export function freshWorkspace():Workspace{return {version:1,settings:{language:'es',channel:'private-contract',stationId:'demo-empty',inventoryConfirmed:false,prices:{},marketMode:'live'},draft:{blank:true,runs:1,me:0,te:0,manual:{}},selectedId:null,plans:[]};}
 const channels:SaleChannel[]=['private-contract','instant-market','market-order','direct'];
 const validateDraft=(v:unknown,c?:CurrentCatalog)=>readDraft({getItem:key=>key===storageKey?JSON.stringify(v):null},c);
 function validatePrices(v:unknown,c?:CurrentCatalog):Overrides{
@@ -36,7 +37,7 @@ function validatePrices(v:unknown,c?:CurrentCatalog):Overrides{
 }
 export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog):Workspace{
  const raw=storage.getItem(workspaceKey);
- if(raw===null)return defaults(readDraft(storage,c));
+ if(raw===null)return storage.getItem(storageKey)===null?freshWorkspace():defaults(readDraft(storage,c));
  const w=JSON.parse(raw) as Workspace;
  if(w.version!==1||!w.settings||!['es','en'].includes(w.settings.language)||!channels.includes(w.settings.channel)||typeof w.settings.stationId!=='string'||typeof w.settings.inventoryConfirmed!=='boolean'||!Array.isArray(w.plans))throw Error('Invalid workspace');
  if(w.settings.accentColor!==undefined&&(typeof w.settings.accentColor!=='string'||!/^#[0-9a-f]{6}$/i.test(w.settings.accentColor)))throw Error('Invalid accent color');

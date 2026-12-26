@@ -1,9 +1,12 @@
 import {test,expect} from '@playwright/test';
+const demoWorkspace={version:1,settings:{language:'es',channel:'private-contract',stationId:'demo',inventoryConfirmed:true,prices:{16274:'120.00'}},draft:{runs:200,me:10,te:20,manual:{}},selectedId:null,plans:[]};
+async function seedDemo(page:import('@playwright/test').Page){await page.addInitScript(w=>{if(!localStorage.getItem('eim.development.workspace.v1')&&!localStorage.getItem('eim.development.slice.v1'))localStorage.setItem('eim.development.workspace.v1',JSON.stringify(w));},demoWorkspace);}
+
 import {mkdirSync,writeFileSync} from 'node:fs';
 test('capture desktop and mobile review evidence',async({page})=>{
  const dir='visual-review';mkdirSync(dir,{recursive:true});
  const stats:{page:string;width:number;loadedIcons:number;totalIcons:number}[]=[];
- await page.goto('/app.html');
+ await seedDemo(page);await page.goto('/app.html');
  await expect(page.locator('.production h2')).toHaveText('Helium Fuel Block');
  await page.evaluate(()=>document.fonts.ready);
  expect(await page.evaluate(()=>document.fonts.check('700 32px "Barlow Semi Condensed"')&&[...document.fonts].some(f=>f.family.includes('Barlow Semi Condensed')&&f.status==='loaded'))).toBe(true);
@@ -89,15 +92,15 @@ test('capture optimized PI with configured demonstration characters and prices',
 });
 
 
-test('accent choice persists and drives shared item hover without changing numeric copy style',async({page})=>{await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByRole('button',{name:'Apariencia',exact:true}).click();await page.getByLabel('Color de Acento').fill('#2478bd');await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#2478bd');await page.reload();await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#2478bd');const row=page.locator('.materials-pane .material-block tbody tr').first();const before=await row.locator('td').first().evaluate(el=>getComputedStyle(el).backgroundColor);await row.locator('td').nth(1).hover();expect(await row.locator('td').first().evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(before);await expect(row.locator('.value').first()).toHaveCSS('text-decoration-line','none');});
+test('accent choice persists and drives shared item hover without changing numeric copy style',async({page})=>{await seedDemo(page);await page.goto('/app.html');await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.getByRole('button',{name:'Apariencia',exact:true}).click();await page.getByLabel('Color de Acento').fill('#2478bd');await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#2478bd');await page.reload();await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())).toBe('#2478bd');const row=page.locator('.materials-pane .material-block tbody tr').first();const before=await row.locator('td').first().evaluate(el=>getComputedStyle(el).backgroundColor);await row.locator('td').nth(1).hover();expect(await row.locator('td').first().evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe(before);await expect(row.locator('.value').first()).toHaveCSS('text-decoration-line','none');});
 
 
-test('support typography is shared across all four workspace pages',async({page})=>{await page.goto('/app.html');for(const width of [1440,1024,390]){await page.setViewportSize({width,height:960});for(const tab of ['Diseño','Planes','Panel','Ajustes']){await page.getByRole('button',{name:tab,exact:true}).click();const style=await page.locator('.clocks,.notice,p,small,label,.metrics>span:not(.price),.profit-kpis h3,.output-label').evaluateAll(els=>els.filter(e=>e.getClientRects().length&&e.textContent?.trim()).map(e=>({text:e.textContent?.slice(0,80),size:getComputedStyle(e).fontSize,weight:getComputedStyle(e).fontWeight,style:getComputedStyle(e).fontStyle})));for(const v of style){expect(v.size,JSON.stringify(v)).toBe(width<=680?'13px':'14px');expect(v.weight,JSON.stringify(v)).toBe('500');expect(v.style,JSON.stringify(v)).toBe('normal');}}}});
+test('support typography is shared across all four workspace pages',async({page})=>{await seedDemo(page);await page.goto('/app.html');for(const width of [1440,1024,390]){await page.setViewportSize({width,height:960});for(const tab of ['Diseño','Planes','Panel','Ajustes']){await page.getByRole('button',{name:tab,exact:true}).click();const style=await page.locator('.clocks,.notice,p,small,label,.metrics>span:not(.price),.profit-kpis h3,.output-label').evaluateAll(els=>els.filter(e=>e.getClientRects().length&&e.textContent?.trim()).map(e=>({text:e.textContent?.slice(0,80),size:getComputedStyle(e).fontSize,weight:getComputedStyle(e).fontWeight,style:getComputedStyle(e).fontStyle})));for(const v of style){expect(v.size,JSON.stringify(v)).toBe(width<=680?'13px':'14px');expect(v.weight,JSON.stringify(v)).toBe('500');expect(v.style,JSON.stringify(v)).toBe('normal');}}}});
 
 
 test('settings tabs have complete borders and dashboard price editing uses aligned responsive groups',async({page})=>{
  const dir='visual-review';mkdirSync(dir,{recursive:true});
- await page.goto('/app.html');
+ await seedDemo(page);await page.goto('/app.html');
  for(const width of [1440,1024,390]){
   await page.setViewportSize({width,height:960});
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
