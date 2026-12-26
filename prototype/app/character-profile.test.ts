@@ -13,8 +13,8 @@ assert.deepEqual(effectivePIProfiles([{id:'manual',name:'Pilot',maxPlanets:6,com
 assert.deepEqual(effectivePIProfiles([],c,s,{'123':6}),[]);
 console.log('PASS active skill profile, manual precedence and explicit PI availability');
 
-assert.equal(effectivePIProfiles([],c,s,{'123':2},{'123':4})[0].committed,4);
-assert.equal(effectivePIProfiles([],c,s,{}, {'123':4})[0].committed,4);
+assert.equal(effectivePIProfiles([],c,s,{'123':2},{'123':4})[0].committed,2);
+assert.equal(effectivePIProfiles([],c,s,{}, {'123':4})[0].committed,0);
 assert.equal(effectivePIProfiles([],c,s,{'123':0},{'123':6}).length,0);
 
 import {facilityPreset} from './facility-preset.ts';
@@ -37,3 +37,6 @@ const explicit={...old,activityProfiles:{manufacturing:{...ds,rigAssumed:false,r
 
 // A selected nullsec Tatara receives the user's T1 planning assumption, not a verified identity/tax claim.
 const tatara={id:'1000000000002',kind:'structure' as const,name:'Reaction fixture',systemId:30001159,typeId:35836,characterIds:['123']};const reactionDefault=automaticFacility(rr,tatara,-0.5,skill)!;assert.deepEqual(reactionDefault.efficiency.materialReductions,[0,22000]);assert.deepEqual(reactionDefault.efficiency.timeReductions,[250000,220000]);assert.equal(reactionDefault.rates.facilityTax,10000);assert.equal(reactionDefault.rates.systemIndex,null);assert.equal(reactionDefault.rigAssumed,true);assert.equal(reactionDefault.preset?.taxEstimated,true);assert.equal(automaticFacility(rr,tatara,0.9,skill),undefined);assert.equal(automaticFacility(rr,tatara,undefined,skill),undefined);
+
+// Existing full colonies may be reallocated in a forecast, never mistaken for physically empty slots.
+const six={...skill,interplanetaryConsolidation:5};assert.equal(effectivePIProfiles([],c,{'123':six},{},{'123':6})[0].committed,0);assert.equal(effectivePIProfiles([],c,{'123':six},{'123':6},{'123':6})[0].committed,6);
