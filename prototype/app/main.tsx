@@ -71,7 +71,6 @@ function App({catalog,callback}:{catalog:CurrentCatalog;callback:string|null}){
   const variantCounts=useMemo(()=>{const counts=new Map<number,number>();for(const r of catalog.recipes.values())counts.set(r.id,(counts.get(r.id)??0)+1);return counts;},[catalog]);
   const selectedKey=draft.recipeKey??defaultRecipeKey;
   const componentKey=(draft.components??[]).join(',');
-  const fullChain=useMemo(()=>fullChainForecast(catalog,recipe,draft,resolvedProfiles),[catalog,recipe,draft,resolvedProfiles]);
   const componentOptions=useMemo(()=>availableComponents(catalog,recipe,draft.components??[]),[catalog,recipe,componentKey]);
   const pilot=settings.esiSelection&&settings.productionPilot?esi.skills[settings.productionPilot]:undefined;
   const productionStation=esi.stations.find(s=>s.id===stationForActivity(settings,'manufacturing'));
@@ -90,6 +89,7 @@ function App({catalog,callback}:{catalog:CurrentCatalog;callback:string|null}){
   const facilityGroups=useMemo(()=>[...new Set([...catalog.recipes.values()].filter(r=>r.activity===facilityTab).flatMap(r=>{const g=catalog.groups?.get(r.id);return g?[g]:[];}))].sort(),[catalog,facilityTab]);
   const resolvedPI=useMemo(()=>settings.esiSelection?effectivePIProfiles(settings.piProfiles??[],esi.characters,esi.skills,settings.piCommitted??{},Object.fromEntries(Object.entries(esi.colonies).map(([id,r])=>[id,r.data.length]))):settings.piProfiles??[],[settings.esiSelection,settings.piProfiles,settings.piCommitted,esi.characters,esi.skills,esi.colonies]);
   const calculationWorkspace=useMemo(()=>({...workspace,settings:{...settings,industryProfiles:resolvedProfiles,piProfiles:resolvedPI,marketMode}}),[workspace,resolvedProfiles,resolvedPI,marketMode]);
+  const fullChain=useMemo(()=>fullChainForecast(catalog,recipe,draft,resolvedProfiles),[catalog,recipe,draft,resolvedProfiles]);
   const profile=resolvedProfiles[selectedKey];
   const productionSkillsPending=Boolean(settings.esiSelection&&settings.productionPilot&&!pilot&&!settings.activityProfiles?.[recipe.activity]&&!settings.industryProfiles?.[selectedKey]);
   const estimatedSetup=Boolean(profile?.rigAssumed||profile?.preset&&(profile.preset.automatic||profile.preset.taxEstimated||profile.preset.clone==='unknown'));
