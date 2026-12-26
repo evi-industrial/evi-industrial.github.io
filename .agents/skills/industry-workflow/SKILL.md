@@ -1,0 +1,34 @@
+---
+name: industry-workflow
+description: Maintain the EVE Industry Manager industrial workflow, financial accuracy, ESI snapshot policy, dynamic activities and release gates. Read before modifying project planning, character data, prices, materials, station profiles or preview publication.
+---
+
+# Industrial workflow — permanent requirements
+
+## Design and continuity
+- Open the existing project before changing architecture; use actual pinned SDE data and ESI data, not invented values. Read the visual-composition skill in parallel. Preserve working features, explicit user overrides and financial semantics.
+- Design → Save/Start → Dashboard. New Plan next to product search creates a genuine empty draft and persists it. It must not erase global settings, accounts, inventory, stations, other saved plans or recorded purchases. Guard unsaved purchase records.
+- Manufacturing, Reactions and Reprocessing stations/configuration are global per activity, independent of selected recipe. Detect structure and system when permitted; respect explicit settings. T1 presets from docs/station-reference-20261225.md are editable assumptions; never hardcode snapshot indices or claim universal rig coverage.
+- Account: collapse cards by default, one inventory selection control per character. Location and balance label/value adjacent, balance highlighted, ship/implants on the same row. Display inventory authorization, blueprint count, undelivered jobs; retain hidden skill data in engine. Clicking a planet opens that exact colony; back restores originating card and focus. SSO callback returns to Settings > Characters. No ambiguous Guest Mode; manual/EVE inventory source is in Inventory settings.
+
+## Complete industrial chain
+- Traverse manufacturing/reaction dependencies recursively, including the full basic/advanced reaction sequence and moon materials, regardless of current buy/build selection. Do not silently select ambiguous recipe variants.
+- Materials and Blueprints & Formulas always exist for a selected product. PI, Ice, Reactions, Invention appear only when relevant anywhere in the reachable chain. Each activity has aligned tables, own copy actions, right-side summary and clearly distinguished gross alternative vs actual plan.
+- Show all optional component blueprints/formulas, lunar/raw inputs, intermediary quantities and invention targets. Optional routes are not charged to the project. Applying Build Reactions/Build All updates actual materials, blueprint requirements, inventory allocations, job costs and profitability together. Never charge both an intermediate and its raw inputs.
+- Invention probability and attempts are estimates; use appropriate BPC/source, datacores, decryptor assumptions and separately disclosed costs. Do not assume a BPC has been acquired or an invention succeeds.
+
+## Time and money
+- Distinguish total job-hours from elapsed estimated completion. Read active Mass Production (3387), Advanced Mass Production (24625), Mass Reactions (45748), Advanced Mass Reactions (45749) skills for all relevant connected characters. Use separate manufacturing/reaction pools; subtract known occupied slots. Respect job chunks, BPO/formula reuse, finite BPC licensed runs, dependencies and existing explicit job caps. Do not divide serial time blindly by number of characters. Unknown capacity is not verified zero; show serial or clearly labeled estimate. Automatic splitting requires physically matching available plans and enough licensed runs; preserve recorded purchases and manual caps. Do not claim an estimate includes transport, unavailable materials, actual job assignment or waiting for currently occupied slots.
+- Keep cash and economic profit separate. Owned materials affect economic cost, not future cash outlay. All installation/procurement/sale fees accounted for once. Keep reference choices independent for buying and selling: Buy, Fiko Split=(3 Buy+Sell)/4, Split, Sell; include Break-even and Minimum Profit. Recommend lowest profitable market reference, never invent prices.
+- Per material Envío / Shipping is unchecked by default; use pending physical m³, not order volume. Guarantee based on raw Jita Sell independent of selected pricing reference. Ceil volume and collateral to whole units; apply verified SIGMA formula (10M per contract + 653 ISK/m³ + 1% collateral, 350k m³ capacity estimate), ceil each material's reward to 1M, sum only selected costs once. Manual freight mutually exclusive. Missing data on unchecked materials does not block totals. Show selected and unselected cargo volumes.
+
+## ESI snapshot policy
+- One initial observation, new required data from explicit action, or user Refresh. No polling, visibility refresh, expiry-triggered fetch/retry, or clock-driven finance updates. Keep last successful data visible until user refresh, with observation/estimated status; invalid auth/scope must not leak cached data. Header clock stays isolated.
+- Respect Cache-Control max-age/Age/Date and Expires, shared in-flight requests, per-page cache, shared rate budget, Retry-After and exponential backoff. Refresh is not a cache bypass. Public quotes may persist across reloads; private payloads remain in memory and clear on auth change. Never make unsupported claims about live or cross-tab protection.
+- PI detail uses stored snapshot and forecast, not fabricated live inventory. Summary first, technical details secondary; avoid more always-visible diagnostics. Direct planet navigation only retrieves requested colony; retain observations when moving to matrix. No additional ESI calls for extraction curve.
+
+## Release gates and checks
+- Keep production application untouched. Publish validated blocks to /next/ only, from exact tested artifacts with manifest hashes and path whitelist. Never promote a failed candidate or change non-next files in main.
+- TypeScript, engine regressions, build and browser suite must pass. Regression cases: Auto-Integrity Preservation Seal exposes basic/advanced formulas and moon inputs; simple Rifter hides irrelevant tabs; 30 independent one-day jobs with 40 slots/30 copies = 1 day, one reusable blueprint = 30 days, 10 slots = 3 days; SSO returns to Characters; direct planet opens and returns; blank draft persists; no ESI requests after idle clock advances; copy, hover and reset preserve geometry.
+- Review actual screenshots of connected Characters, Design, activity tables and Settings at 1440, 1024 and 390 px; no clipped controls, page-level horizontal scrolling or dislocated buttons. If screenshot review or real-session validation is unavailable, report that explicitly; automated geometry is not equivalent to manual visual acceptance.
+- Group progress reports by completed blocks. Continue autonomously through reversible development and queue; ask only for genuine missing data/access or irreversible production changes. No false completion or promises of future background work.
