@@ -100,7 +100,9 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  },[enabled,selected,authKey,accountStatus,moduleVersion]);
  const validBatch=selected&&enabled&&accountStatus==='ready'&&batch&&batchAuth===authKey&&batch.characters.join(',')===key?batch:null;
  const stationId=selection?.stationId??'';
- const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Math.min(observationAt??Date.now(),validBatch.expiresAt-1)):{stationId,quantities:{},status:'unknown'},[validBatch,stationId,bp,observationAt]);
+ // Re-read once the server allows a new asset snapshot; never repeatedly request within a cache window.
+ useEffect(()=>{if(!validBatch||status!=='ready'||validBatch.expiresAt<=Date.now())return;const timer=setTimeout(()=>refresh(v=>v+1),Math.min(2147483647,Math.max(1000,validBatch.expiresAt-Date.now()+250)));return()=>clearTimeout(timer);},[validBatch,status]);
+ const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Date.now()):{stationId,quantities:{},status:'unknown'},[validBatch,stationId,bp,observationAt,version]);
  const login=async()=>{if(!enabled||loginPending)return;setLoginPending(true);setError(false);try{const destination=await sso.begin(isNext()?callbackURL:location.href,[...new Set([...scopes,blueprintScope,planetScope,jobScope,...overviewScopes])],sessionStorage);if(isNext()){sessionStorage.setItem('eim.next.flow.v1',new URL(destination).searchParams.get('state')!);}else sessionStorage.removeItem('eim.next.flow.v1');location.assign(destination);}catch{setError(true);setLoginPending(false);}};
  const reload=async()=>{assets.clearCache();productionAssets.clearCache();characterData.clearCache();stationNames.current.clear();setBatch(null);setSkills({});setBlueprints({});setColonies({});setJobs({});try{setCharacters(await accounts.list());refresh(x=>x+1);}catch{setError(true);setAccountStatus('error');}};
  const remove=async(id:string)=>{try{await accounts.remove(id);await reload();}catch{setError(true);}};

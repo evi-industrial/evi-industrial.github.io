@@ -30,6 +30,9 @@ assert.equal(optimizePI(need,recipes,profile,s,{deadlineHours:4},new Map([[4,100
 console.log('PASS deadline-aware PI, conservative parallel capacity, procurement fees and net savings');
 
 const flow=describePI(new Map([[1,10],[3,5]]),recipes,[{id:3,cycles:1,output:5,used:5},{id:1,cycles:2,output:40,used:40}],new Map([[1,10],[2,40]]));
-assert.deepEqual(flow.find(x=>x.id===1),{id:1,required:10,ingredient:40,output:40,forProject:10,forFactory:30,buyForProject:0,buyForFactory:10,surplus:0});
+assert.deepEqual(flow.find(x=>x.id===1),{id:1,required:10,ingredient:40,output:40,forProject:10,forFactory:30,buyForProject:0,buyForFactory:10,ownedForFactory:0,surplus:0});
 assert.equal(flow.find(x=>x.id===2)?.buyForFactory,40);
 assert.throws(()=>describePI(new Map([[3,5]]),recipes,[],new Map()),/balance/);
+
+// A shortage of P2 may use P1 left after project allocations. Direct shortages still cannot be covered twice.
+const withStock=optimizePI(new Map([[3,10]]),recipes,[{id:'c',name:'C',maxPlanets:1,committed:0}],s,{deadlineHours:4},prices,{brokerBps:0,logistics:0n},new Map([[1,80],[2,80]]));assert.equal(withStock.best.purchases,0n);assert.equal(withStock.best.savings,20000n);assert.equal(withStock.best.stockUsed.get(1),80);assert.equal(withStock.best.stockUsed.get(2),80);const ownedFlow=describePI(new Map([[3,10]]),recipes,withStock.best.jobs,withStock.best.buy,withStock.best.stockUsed);assert.equal(ownedFlow.find(x=>x.id===1)?.ownedForFactory,80);assert.equal(ownedFlow.find(x=>x.id===1)?.buyForFactory,0);

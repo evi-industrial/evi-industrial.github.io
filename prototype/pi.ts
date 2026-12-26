@@ -19,15 +19,16 @@ export function piDemand(rows:readonly Requirement[],recipes:ReadonlyMap<number,
 export function reachablePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>){
  const seen=new Set<number>();const visit=(id:number)=>{if(seen.has(id))return;seen.add(id);const r=recipes.get(id);if(r&&r.tier>=2&&r.tier<=3)for(const m of r.inputs)visit(m.id);};for(const id of need.keys())visit(id);return [...seen];
 }
-export function evaluatePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,assignments:readonly PIAssignment[],schedule:PISchedule,capacity:number,prices:ReadonlyMap<number,bigint>,windows?:ReadonlyMap<number,number>){
+export function evaluatePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,assignments:readonly PIAssignment[],schedule:PISchedule,capacity:number,prices:ReadonlyMap<number,bigint>,windows?:ReadonlyMap<number,number>,freeIngredients:ReadonlyMap<number,number>=new Map()){
  validateSchedule(schedule);if(!int(capacity,0,120))throw Error('Invalid PI capacity');
  const assigned=new Map<number,number>();let planets=0;
  for(const a of assignments){const r=recipes.get(a.id);if(!r||r.tier<1||r.tier>3||!int(a.planets,1,120)||assigned.has(a.id))throw Error('Invalid PI assignment');assigned.set(a.id,a.planets);planets+=a.planets;}
  if(planets>capacity)throw Error('PI capacity exceeded');
- const demand=new Map<number,number>();for(const [id,q] of need)add(demand,id,safe(q));const buy=new Map<number,number>(),jobs:{id:number;planets:number;cycles:number;used:number;output:number;hours:number}[]=[];
+ const demand=new Map<number,number>();for(const [id,q] of need)add(demand,id,safe(q));const buy=new Map<number,number>(),stockUsed=new Map<number,number>(),jobs:{id:number;planets:number;cycles:number;used:number;output:number;hours:number}[]=[];
  for(const tier of [4,3,2,1,0]){
-  for(const [id,q] of [...demand]){
+  for(const [id,quantity] of [...demand]){
    const r=recipes.get(id);if((r?.tier??0)!==tier)continue;demand.delete(id);
+   const fromStock=Math.min(Math.max(0,quantity-(need.get(id)??0)),safe(freeIngredients.get(id)??0));add(stockUsed,id,fromStock);const q=quantity-fromStock;if(!q)continue;
    const n=assigned.get(id)??0;
    if(!r||!n||tier===4){add(buy,id,q);continue;}
    const hours=windows?.get(id)??(tier===1?schedule.extractHours:tier===2?schedule.p2Hours:schedule.p3Hours);if(!int(hours,0,720))throw Error('Invalid PI hours');
@@ -41,7 +42,7 @@ export function evaluatePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<n
  }
  const cost=(m:ReadonlyMap<number,number>)=>{let total=0n;for(const [id,q] of m){const p=prices.get(id);if(p===undefined)return null;if(p<0n)throw Error('Invalid PI price');total+=BigInt(q)*p;}return total;};
  const baseline=cost(need),purchase=cost(buy);
- return {planets,assignments:[...assignments],buy,jobs,baseline,purchase,grossAvoided:baseline===null||purchase===null?null:baseline-purchase,windowHours:schedule.extractHours+schedule.p2Hours+schedule.p3Hours};
+ return {planets,assignments:[...assignments],buy,stockUsed,jobs,baseline,purchase,grossAvoided:baseline===null||purchase===null?null:baseline-purchase,windowHours:schedule.extractHours+schedule.p2Hours+schedule.p3Hours};
 }
 // Bounded beam search: gross purchase avoidance only; not a guarantee of optimality or net profit.
 export function recommendPI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,capacity:number,schedule:PISchedule,prices:ReadonlyMap<number,bigint>){

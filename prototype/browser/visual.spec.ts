@@ -59,6 +59,7 @@ test('capture optimized PI with configured demonstration characters and prices',
  await page.getByRole('button',{name:'Aplicar Previsión',exact:true}).click();
  await expect(page.locator('.pi-forecast-context strong').first()).toHaveText(expected);
  await expect(page.locator('.pi-forecast-context')).toContainText('Previsión aplicada');
+ await page.getByRole('button',{name:'Panel',exact:true}).click();await expect(page.locator('.self-source-forecast .forecast-metrics strong').nth(1)).toHaveText(expected);await page.getByRole('button',{name:'Recalcular Todo',exact:true}).click();await expect(page.locator('.self-source-forecast .forecast-metrics strong').nth(1)).toHaveText(expected);await page.getByRole('button',{name:'Diseño',exact:true}).click();await expect(page.locator('.pi-forecast-context')).toContainText('Previsión aplicada');
  await expect(page.locator('.pi-forecast-strip')).toHaveCount(0);
  const detailsWidth=await page.locator('.pi-plan-details').evaluate(el=>({details:el.getBoundingClientRect().width,parent:el.parentElement!.clientWidth,main:el.parentElement!.querySelector('.requirement-main')!.getBoundingClientRect().width}));expect(detailsWidth.details).toBeGreaterThan(detailsWidth.main*1.3);
  await page.getByRole('button',{name:'Materiales',exact:true}).click();

@@ -16,11 +16,11 @@ export function deadlineWindows(assignments:readonly PIAssignment[],recipes:Read
  function depth(id:number,reverse:boolean):number{const memo=reverse?down:up;const old=memo.get(id);if(old!==undefined)return old;const linked=reverse?[...ids].filter(x=>edges.get(x)!.includes(id)):edges.get(id)!;const n=1+Math.max(0,...linked.map(x=>depth(x,reverse)));memo.set(id,n);return n;}
  const windows=new Map<number,number>();for(const id of ids){const tier=recipes.get(id)!.tier,cap=tier===1?schedule.extractHours:tier===2?schedule.p2Hours:schedule.p3Hours;windows.set(id,Math.min(cap,Math.floor(deadline/(depth(id,false)+depth(id,true)-1))));}return windows;
 }
-export function optimizePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,profiles:readonly PIProfile[],schedule:PISchedule,options:PIOptions,prices:ReadonlyMap<number,bigint>,cost:CostOptions){
+export function optimizePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,profiles:readonly PIProfile[],schedule:PISchedule,options:PIOptions,prices:ReadonlyMap<number,bigint>,cost:CostOptions,freeIngredients:ReadonlyMap<number,number>=new Map()){
  validateSchedule(schedule);validatePIOptions(options);if(cost.logistics!==null&&cost.logistics<0n)throw Error('Invalid PI expenses');const capacity=availablePlanets(profiles),baseline=shoppingCost(need,prices,cost.brokerBps);
  const actions=reachablePI(need,recipes).filter(id=>{const r=recipes.get(id);return r&&r.tier>=1&&r.tier<=3;}).sort((a,b)=>a-b);
  const missing=reachablePI(need,recipes).filter(id=>!prices.has(id));
- function evaluate(assignments:PIAssignment[]){const windows=deadlineWindows(assignments,recipes,schedule,options.deadlineHours),p=evaluatePI(need,recipes,assignments,schedule,capacity,prices,windows);
+ function evaluate(assignments:PIAssignment[]){const windows=deadlineWindows(assignments,recipes,schedule,options.deadlineHours),p=evaluatePI(need,recipes,assignments,schedule,capacity,prices,windows,freeIngredients);
   const purchases=shoppingCost(p.buy,prices,cost.brokerBps),extra=p.jobs.length?cost.logistics:0n;
   const total=purchases===null||extra===null?null:purchases+extra;
   const ranking=purchases===null?null:purchases+(extra??0n);
@@ -46,13 +46,13 @@ export function assignPilots(profiles:readonly PIProfile[],jobs:readonly {id:num
 
 // Split a reconciled plan into project coverage, internal ingredients and actual purchases.
 // Allocate produced output to direct project demand first; purchased remainder supplies both uses.
-export function describePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,jobs:readonly {id:number;cycles:number;output:number;used:number}[],buy:ReadonlyMap<number,number>){
+export function describePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,jobs:readonly {id:number;cycles:number;output:number;used:number}[],buy:ReadonlyMap<number,number>,stockUsed:ReadonlyMap<number,number>=new Map()){
  const inputs=new Map<number,number>(),produced=new Map(jobs.map(j=>[j.id,j]));
  for(const j of jobs){const r=recipes.get(j.id);if(!r)throw Error('Unknown PI recipe');if(r.tier>1)for(const m of r.inputs)inputs.set(m.id,(inputs.get(m.id)??0)+m.quantity*j.cycles);}
- const ids=new Set([...need.keys(),...inputs.keys(),...produced.keys(),...buy.keys()]);
- return [...ids].map(id=>{const required=need.get(id)??0,ingredient=inputs.get(id)??0,job=produced.get(id),output=job?.output??0,used=job?.used??0,purchased=buy.get(id)??0;
-  if(required+ingredient!==used+purchased||output<used)throw Error('PI material balance mismatch');
+ const ids=new Set([...need.keys(),...inputs.keys(),...produced.keys(),...buy.keys(),...stockUsed.keys()]);
+ return [...ids].map(id=>{const required=need.get(id)??0,ingredient=inputs.get(id)??0,job=produced.get(id),output=job?.output??0,used=job?.used??0,purchased=buy.get(id)??0,ownedForFactory=stockUsed.get(id)??0;
+  if(required+ingredient!==used+purchased+ownedForFactory||output<used||ownedForFactory>ingredient)throw Error('PI material balance mismatch');
   const forProject=Math.min(required,used),forFactory=used-forProject;
-  return {id,required,ingredient,output,forProject,forFactory,buyForProject:required-forProject,buyForFactory:ingredient-forFactory,surplus:output-used};
+  return {id,required,ingredient,output,forProject,forFactory,buyForProject:required-forProject,buyForFactory:ingredient-forFactory-ownedForFactory,ownedForFactory,surplus:output-used};
  });
 }
