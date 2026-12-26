@@ -1,3 +1,6 @@
+import {calculateJob,baseEfficiency} from '../industry.ts';
+import type {Efficiency} from '../industry.ts';
+import {blueprintRunChunks} from './blueprint-plan.ts';
 import type {SkillSummary} from '../esi-character.ts';
 import type {BlueprintRecord,IndustryJob,Revision} from '../esi-production-assets.ts';
 import type {IndustrialRecipe} from '../catalog.ts';
@@ -53,4 +56,30 @@ export function parallelDuration(jobs:readonly ProductionJob[],recipes:ReadonlyM
  const stop=Math.max(start,activity[li],bp[bi].at)+j.baseSeconds;activity[li]=stop;bp[bi].at=stop;bp[bi].runs-=j.runs;completed=Math.max(completed,stop);}
  visiting.delete(id);end.set(id,completed);return completed;};
  const seconds=Math.max(...[...groups.keys()].map(finish));return Number.isFinite(seconds)?{seconds,assumed:assumed||!capacity.busyKnown,jobs:jobs.length}:null;
+}
+
+type ForecastConfig={me:number;te:number;efficiency?:Efficiency;limit?:number;copyRuns?:number};
+/** A separate planning scenario. Extra copies are assumed, not counted as owned or charged.
+ * Keep the actual schedule when already backed by matching parallel licenses. */
+export function plannedCopyForecast(jobs:readonly ProductionJob[],recipes:ReadonlyMap<number,IndustrialRecipe>,capacity:Capacity,licenses:ReadonlyMap<number,readonly number[]>,config:ReadonlyMap<number,ForecastConfig>){
+ if(!capacity.known||capacity.manufacturing<2||!jobs.length)return null;
+ const groups=new Map<number,ProductionJob[]>();for(const j of jobs){const list=groups.get(j.productId)??[];list.push(j);groups.set(j.productId,list);}
+ const projected:ProductionJob[]=[],plans=new Map(licenses);let assumedCopies=0;
+ for(const [id,group] of groups){const r=recipes.get(id),c=config.get(id),max=r?.legacyCopyRuns;if(!r||!c||r.activity!=='manufacturing'||!max||!Number.isSafeInteger(max)||max<1){projected.push(...group);continue;}
+ const total=group.reduce((n,j)=>n+j.runs,0),owned=[...(licenses.get(r.blueprintId)??[])];
+ // Physical licenses only: consume each finite run capacity, with at least two parallel items.
+ const remaining=[...owned];const covered=group.slice().sort((a,b)=>b.runs-a.runs).every(j=>{const i=remaining.findIndex(n=>n>=j.runs);if(i<0)return false;remaining[i]-=j.runs;return true;});
+ if((owned.length>1&&group.length>1&&covered)||total<=max){projected.push(...group);continue;}
+ const copyRuns=Math.min(max,c.copyRuns??max),limit=Math.min(copyRuns,c.limit||copyRuns);
+ if(limit<1||Math.ceil(total/limit)>100000)return null;
+ const chunks=blueprintRunChunks(total,limit,copyRuns);
+ if(chunks.length<2){projected.push(...group);continue;}
+ const count=Math.ceil(total/copyRuns);if(count>100000)return null;
+ // A balanced set of full-size BPCs, last copy may retain unused runs.
+ plans.set(r.blueprintId,Array(count).fill(copyRuns));assumedCopies+=count;
+ for(const runs of chunks){const j=calculateJob(r,runs,c.me,c.te,c.efficiency??baseEfficiency);projected.push({productId:id,blueprintId:r.blueprintId,activity:r.activity,runs,output:j.units,baseSeconds:j.seconds});}
+ }
+ if(!assumedCopies)return null;
+ const result=parallelDuration(projected,recipes,capacity,plans);
+ return result?{...result,assumed:true,assumedCopies}:null;
 }

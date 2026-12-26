@@ -25,3 +25,6 @@ const seal=findVariants(c,'Auto-Integrity Preservation Seal').find(([,r])=>r.nam
 
 import {chainActivities,completeReactionPreview,reactionChainSelection,completeInventionTargets,reactionIndex,reactionTier} from './app/route-planner.ts';
 assert.equal(chainActivities(c,seal[1]).reactions,true);assert.equal(chainActivities(c,c.recipes.get('691:m:587')!).reactions,false);assert.equal(chainActivities(c,c.recipes.get('691:m:587')!).invention,false);const rp=completeReactionPreview(c,forecast.graph,{});assert.ok(rp);assert.ok(rp.jobs.some(j=>j.tier==='basic'));assert.ok(rp.jobs.some(j=>j.tier==='advanced'));assert.ok([...rp.inputs.keys()].some(id=>c.groups?.get(id)==='Moon Materials'));assert.ok(reactionChainSelection(c,seal[1],chain.keys,[])?.length);const t2=[...c.recipes].find(([,r])=>c.inventions?.has(r.blueprintId));assert.ok(t2);assert.equal(chainActivities(c,t2[1]).invention,true);assert.ok(completeInventionTargets(c,t2[1],100,undefined,undefined).some(t=>t.inPlan));
+
+// Current pinned SDE supplies authoritative copy limits for both regression products.
+assert.equal(c.recipes.get('4315:m:4247')?.legacyCopyRuns,200);assert.equal(seal[1].legacyCopyRuns,200);
