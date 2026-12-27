@@ -16,3 +16,22 @@ export function readAcquisition(raw:unknown,names:ReadonlyMap<number,string>):Ac
  if(pi.size<68||ice.length!==12)throw Error('Incomplete acquisition data');
  return {pi,ice};
 }
+
+export type CompressionPair={raw:number;compressed:number};
+/** Convert only reprocessing purchase recommendations. Modern ice/ore compression is 1:1.
+ * Never call for exact manufacturing inputs, gas, or ancient/batch compressed stock. */
+export function compressedPurchaseRows<T extends {id:number;quantity:number}>(rows:readonly T[],pairs:ReadonlyMap<number,number>){
+ return rows.map(row=>({...row,id:pairs.get(row.id)??row.id}));
+}
+export function readCompressionPairs(raw:unknown,names:ReadonlyMap<number,string>,published:ReadonlySet<number>,groups:ReadonlyMap<number,string>){
+ const result=new Map<number,number>();
+ if(raw===undefined){
+  // Older catalog caches already contain the modern ice types; exact published name and group match.
+  const byName=new Map([...names].filter(([id])=>published.has(id)&&groups.get(id)==='Ice').map(([id,name])=>[name,id]));
+  for(const [id,name] of names){if(published.has(id)&&groups.get(id)==='Ice'&&!/^(Compressed|Ancient|Batch) /.test(name)){const compressed=byName.get('Compressed '+name);if(compressed)result.set(id,compressed);}}
+  return result;
+ }
+ if(!Array.isArray(raw))throw Error('Invalid compression catalog');
+ for(const entry of raw){const r=obj(entry);if(!positive(r.raw)||!positive(r.compressed)||result.has(r.raw)||!published.has(r.raw)||!published.has(r.compressed)||!names.has(r.raw)||names.get(r.compressed)!=='Compressed '+names.get(r.raw)||groups.get(r.raw)!==groups.get(r.compressed)||/^(Compressed|Ancient|Batch) /.test(names.get(r.raw)!))throw Error('Invalid compression pair');result.set(r.raw,r.compressed);}
+ return result;
+}

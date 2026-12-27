@@ -90,6 +90,14 @@ if(process.argv.includes('--candidate')){
   return {id,materials:r.materials.map((m:{materialTypeID:number;quantity:number})=>({id:m.materialTypeID,quantity:m.quantity}))};
  });
  if(iceMaterials.length!==iceIds.length||planetary.length<68)throw Error('Incomplete acquisition data');
+ // Identify published 1:1 modern compressed reprocessing equivalents from the same pinned SDE.
+ const publishedTypes=types.filter(r=>r.published===true&&int(r.typeID)&&typeof r.name?.en==='string');
+ const typeByName=new Map<string,typeof types[number]>(publishedTypes.map(r=>[r.name.en,r]));
+ const materialById=new Map(ice.rows.map(r=>[r.typeID??r._key,r.materials]));
+ const signature=(id:number)=>{const m=materialById.get(id);return Array.isArray(m)&&m.length?JSON.stringify(m.map((x:{materialTypeID:number;quantity:number})=>[x.materialTypeID,x.quantity]).sort((a:number[],b:number[])=>a[0]-b[0])):null;};
+ const compression:{raw:number;compressed:number}[]=[];
+ for(const raw of publishedTypes){if(/^(Compressed|Ancient|Batch) /.test(raw.name.en))continue;const packed=typeByName.get('Compressed '+raw.name.en);if(!packed||raw.groupID!==packed.groupID||!int(raw.portionSize)||raw.portionSize!==packed.portionSize||!(packed.volume<raw.volume))continue;const sig=signature(raw.typeID);if(!sig||sig!==signature(packed.typeID))continue;ids.add(raw.typeID);ids.add(packed.typeID);compression.push({raw:raw.typeID,compressed:packed.typeID});}
+ if(iceIds.some(id=>!compression.some(p=>p.raw===id)))throw Error('Missing modern 1:1 compressed ice equivalent');
  const names:Record<number,{name:string;published:boolean|null;group?:string;volume?:number;capacity?:number;repackable?:boolean;packagedVolume?:number}>={};
  for(const record of types){
   if(!ids.has(record.typeID)&&!(typeof record.name?.en==='string'&&/ (Command Center|Extractor Control Unit|Industry Facility|High-Tech Production Plant|Launchpad|Storage Facility)$/.test(record.name.en)))continue;
@@ -100,7 +108,7 @@ if(process.argv.includes('--candidate')){
  const quarantined=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].some(id=>!Object.hasOwn(names,id)));
  const usable=variants.filter(r=>[r.productId,r.bp,...r.m.map(m=>m[0])].every(id=>Object.hasOwn(names,id)));
  if(!usable.length||!usable.some(r=>r.productId===4247))throw Error('Incomplete type table: baseline product unavailable');
- const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants:usable,names,planetary,iceMaterials,inventions:inventions.filter(r=>[r.source,r.target,...r.materials.map(m=>m.id)].every(id=>names[id])),planetaryTableVersion:pi.version,iceTableVersion:ice.version,quarantine:{missingTypeIds:missingNames,variants:quarantined},excluded:{multipleOutputs:skipped,zeroDuration}};
+ const candidate={schemaVersion:1,status:'candidate-not-activated',release:release.pathname,build:manifest.build??manifest.buildNumber??null,blueprintTableVersion:table.version??null,typeTableVersion:typesTable.version??null,variants:usable,names,planetary,iceMaterials,compression,inventions:inventions.filter(r=>[r.source,r.target,...r.materials.map(m=>m.id)].every(id=>names[id])),planetaryTableVersion:pi.version,iceTableVersion:ice.version,quarantine:{missingTypeIds:missingNames,variants:quarantined},excluded:{multipleOutputs:skipped,zeroDuration}};
  if([...planetary.flatMap(r=>[r.output.id,...r.inputs.map((i:{id:number})=>i.id)]),...iceMaterials.flatMap(r=>[r.id,...r.materials.map((i:{id:number})=>i.id)])].some(id=>!names[id]))throw Error('Acquisition type names missing');
  const output=process.argv.find(x=>x.startsWith('--output='))?.slice(9)??'catalog-candidate.json';
  writeFileSync(output,JSON.stringify(candidate)+'\n',{flag:'wx'});

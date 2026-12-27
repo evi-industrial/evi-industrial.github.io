@@ -222,7 +222,7 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  const ice=page.locator('.ice-pane .ice-summary');
  await expect(ice.getByRole('button',{name:'48',exact:true})).toBeVisible();
  await ice.getByRole('button',{name:'Copiar hielo'}).click();
- await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toContain('48');
+ await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toContain('Compressed Clear Icicle IV-Grade 48');await expect(ice.locator('.ice-recommendations [data-type-id="28436"]')).toHaveText('Compressed Clear Icicle IV-Grade');await expect(ice.locator('.ice-forecast').getByText('Helium Isotopes',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Materiales',exact:true}).click();
  expect(await helium.locator('td').nth(1).innerText()).toBe(before);
  await page.getByRole('button',{name:'Industria Planetaria',exact:true}).click();
