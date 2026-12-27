@@ -18,3 +18,6 @@ console.log('PASS station discovery, shared stock and expired revision isolation
 
 import {stationCandidate,mergeStations} from './esi-stations.ts';
 const emptyFacility=stationCandidate('1000000000002',['2'])!;assert.equal(emptyFacility.kind,'structure');assert.equal(stationCandidate('30001159'),null);assert.equal(stationCandidate('10'),null);const merged=mergeStations(batch.stations,[{...emptyFacility,name:'HY-RWO - Sotiyo',systemId:30001159}],[{...emptyFacility,characterIds:['1']}]);assert.equal(merged.length,3);assert.deepEqual(merged.find(s=>s.id===emptyFacility.id)?.characterIds,['2','1']);assert.equal(merged.find(s=>s.id===emptyFacility.id)?.name,'HY-RWO - Sotiyo');assert.equal(snapshotFor(batch,emptyFacility.id,new Set(),now).status,'unknown');
+
+import {retainedStationSnapshot} from './esi-stations.ts';
+const stale=retainedStationSnapshot(batch,'60003760',new Set([4315]),now,now+10001);assert.equal(stale.status,'stale');assert.equal(stale.quantities[34],180);assert.equal(snapshotFor(batch,'60003760',new Set([4315]),now+10001).status,'unknown');assert.equal(retainedStationSnapshot(batch,'60003760',new Set([4315]),now+10001,now+10001).status,'unknown');assert.equal(retainedStationSnapshot(batch,'60003761',new Set(),now,now+10001).status,'unknown');
