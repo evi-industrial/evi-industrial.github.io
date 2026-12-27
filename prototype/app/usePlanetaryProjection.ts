@@ -15,7 +15,7 @@ export function usePlanetaryProjection({catalog,rows,settings,market,manual,sett
  const pi=useMemo(()=>a?piDemand(rows,a.pi):null,[rows,a]);
  const ids=useMemo(()=>a&&pi?reachablePI(pi,a.pi).sort((x,y)=>x-y).join(','):'',[a,pi]);
  const side=settings.buyReference??'jita-buy';
- const {quotes:extra,status,refresh}=useMarketQuotes(market,ids,(active||requested)&&settings.marketMode==='live',refreshRevision);
+ const {quotes:extra,status,refresh}=useMarketQuotes(market,ids,(active||requested)&&settings.marketMode==='live',refreshRevision,active);
  const now=Date.now(),finance=settings.finance??financeDefaults;
  const inputPrices=new Map<number,bigint>();
  if(a&&pi)for(const id of reachablePI(pi,a.pi)){const existing=rows.find(r=>r.id===id)?.price.value;const live=reference(extra.get(id),side,now,true);const p=existing??resolvePrice(id,manual,settingsPrices,live===undefined?{}:{[id]:live}).value;if(p!=null)inputPrices.set(id,p);}
