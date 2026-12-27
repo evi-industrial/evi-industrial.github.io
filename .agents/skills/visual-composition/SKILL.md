@@ -155,3 +155,7 @@ Primary Design / Planetary / Results uses existing filled accent selection and n
 
 
 Settings consolidation: General contains Appearance (including existing refresh policy and Plans entry), Characters and Backup. Inventory contains Stock and Finance. Stations and Production Plan remain independent. Character cards, their controls, account permissions, refresh semantics and direct links remain unchanged. Header avatar, welcome, ESI callback and FAQ character links open General > Characters directly; top-level General opens Appearance. Verify active parent/child, all existing navigation and permission flows. Do not create duplicate settings or additional background requests.
+
+
+## No inline explanatory copy in compact operational panels
+PI metric and cost cards must start at the same horizontal baseline. No permanent explanatory paragraphs, instructional subtitles, forecast disclaimers, or warnings inserted above/below KPI grids or between cards. Put essential blockers in the notification bell with a direct route to the affected PI tab; concise contextual titles on relevant buttons or headings explain assumptions without adding rows. Keep actual unknown values, disabled actions and freshness safeguards; never conceal a calculation failure by inventing a value or enabling an invalid plan. Normal empty states need no paragraph when the metrics already express them. Apply in both languages and at all widths; verify geometry and absence of stray paragraphs in browser tests.
