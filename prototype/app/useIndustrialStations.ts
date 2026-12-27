@@ -12,14 +12,14 @@ export function useIndustrialStations({enabled,active,characters,assets,blueprin
  const auth=JSON.stringify(characters.map(c=>[c.id,[...c.scopes].sort()]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
  const [state,setState]=useState<{auth:string;stations:StationCandidate[]}>({auth:'',stations:[]});
  const [searching,setSearching]=useState(false),[outcome,setOutcome]=useState<'idle'|'found'|'empty'|'error'|'partial'>('idle');
- const searchAbort=useRef<AbortController|null>(null),attempted=useRef(new Set<string>()),generation=useRef('');
+ const searchAbort=useRef<AbortController|null>(null),attempted=useRef(new Set<string>());
  const current=useMemo(()=>enabled&&state.auth===auth?state.stations:[],[enabled,state,auth]);
  const stations=useMemo(()=>mergeStations(assets,current),[assets,current]);
  const permitted=useMemo(()=>characters.filter(c=>c.scopes.includes(structureScope)).map(c=>c.id),[characters]);
  const canSearch=characters.some(c=>c.scopes.includes(searchScope)&&c.scopes.includes(structureScope));
  const publish=useCallback((list:readonly StationCandidate[])=>{if(!list.length)return;setState(old=>({auth,stations:mergeStations(old.auth===auth?old.stations:[],list)}));},[auth]);
  const resolve=useCallback((s:StationCandidate,signal:AbortSignal)=>characterData.station({...s,characterIds:s.kind==='structure'?[...new Set([...s.characterIds.filter(id=>permitted.includes(id)),...permitted])]:s.characterIds},signal).then(result=>({...result,characterIds:s.characterIds})),[permitted]);
- useEffect(()=>{attempted.current.clear();generation.current=auth;searchAbort.current?.abort();setSearching(false);setOutcome('idle');return()=>searchAbort.current?.abort();},[auth,enabled,refresh]);
+ useEffect(()=>{attempted.current.clear();searchAbort.current?.abort();setSearching(false);setOutcome('idle');return()=>searchAbort.current?.abort();},[auth,enabled,refresh]);
  const evidence=useMemo(()=>{
   const list:StationCandidate[]=[];const add=(id:string,owner?:string)=>{const s=stationCandidate(id,owner?[owner]:[]);if(s)list.push(s);};
   for(const id of saved)if(id)add(id);
@@ -45,7 +45,7 @@ export function useIndustrialStations({enabled,active,characters,assets,blueprin
   searchAbort.current?.abort();const ctrl=new AbortController();searchAbort.current=ctrl;setSearching(true);setOutcome('idle');
   try{
    let candidates:StationCandidate[]=[];let failures=0;
-   const direct=stationCandidate(q,permitted);
+   const direct=stationCandidate(q);
    if(direct)candidates=[direct];
    else{
     if(q.length<3||q.length>100||!canSearch)throw Error('Search unavailable');
