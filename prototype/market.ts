@@ -64,8 +64,8 @@ export class JitaMarket{
    if(cachedPage&&cachedPage.expires>this.clock()){if(page===1){pages=cachedPage.count;stamp=cachedPage.stamp;}else if(cachedPage.count!==pages||cachedPage.stamp!==stamp)throw Error('Mixed market revisions');expires=Math.min(expires,cachedPage.expires);orders.push(...cachedPage.orders);continue;}
    const url=new URL('https://esi.evetech.net/markets/'+FORGE+'/orders/');
    url.search=new URLSearchParams({type_id:String(id),order_type:'all',page:String(page),compatibility_date:'2026-12-23',user_agent:'EVE Industry Manager (https://evi-industrial.github.io/)'}).toString();
-   const timeout=AbortSignal.timeout(25000);
-   const r=await this.fetcher(url,{credentials:'omit',redirect:'error',cache:'default',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([timeout,signal]):timeout});
+   const init:RequestInit={credentials:'omit',redirect:'error',cache:'default',referrerPolicy:'no-referrer',signal};
+   const r=this.fetcher===guardedEsiFetch?await sharedEsiBudget.fetchTimed(url,init,25000):await this.fetcher(url,{...init,signal:signal?AbortSignal.any([AbortSignal.timeout(25000),signal]):AbortSignal.timeout(25000)});
    if(r.status===420||r.status===429){const retry=r.headers.get('retry-after')??r.headers.get('x-esi-error-limit-reset');const seconds=retry===null?NaN:Number(retry),date=retry===null?NaN:Date.parse(retry);this.blockedUntil=Number.isFinite(seconds)&&seconds>=0?this.clock()+Math.max(1,seconds)*1000:Number.isFinite(date)?Math.max(this.clock()+1000,date):this.clock()+60000;throw Error('Market rate limited');}
    const remaining=r.headers.get('x-ratelimit-remaining'),errorRemain=r.headers.get('x-esi-error-limit-remain');
    if(remaining!==null&&Number(remaining)<=5){const limit=r.headers.get('x-ratelimit-limit')?.match(/^\d+\/(\d+)([smh])$/);const ms=limit?Number(limit[1])*(limit[2]==='h'?3600000:limit[2]==='m'?60000:1000):60000;this.blockedUntil=Math.max(this.blockedUntil,this.clock()+Math.max(60000,ms));}
