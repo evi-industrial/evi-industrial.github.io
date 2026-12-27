@@ -27,6 +27,13 @@ export function snapshotFor(batch:StationBatch,stationId:string,blueprints:Reado
  if(!batch.stations.some(s=>s.id===stationId)||batch.expiresAt<=now)return {stationId,scope:'unconfirmed',status:'unknown',quantities:{},observedAt:now};
  return buildAssetSnapshot(stationId,batch.characters,batch.responses,blueprints,now).snapshot;
 }
+// Rebuild only previously validated data at its actual observation time. Never upgrade stale stock.
+export function retainedStationSnapshot(batch:StationBatch,stationId:string,blueprints:ReadonlySet<number>,observedAt:number,now:number):Snapshot{
+ const current=snapshotFor(batch,stationId,blueprints,now);if(current.status==='confirmed'||batch.expiresAt>now)return current;
+ if(!Number.isFinite(observedAt)||observedAt>now||observedAt>=batch.expiresAt)return current;
+ const previous=snapshotFor(batch,stationId,blueprints,observedAt);
+ return previous.status==='confirmed'?{...previous,status:'stale'}:current;
+}
 export async function loadStations(api:EsiAssets,ids:readonly string[],blueprints:ReadonlySet<number>,signal?:AbortSignal,clock=Date.now){
  const characters=[...new Set(ids)].sort(),responses=await mapConcurrent(characters,4,id=>api.character(id,signal));
  if(signal?.aborted)throw Error('Cancelled station discovery');
