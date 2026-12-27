@@ -37,8 +37,8 @@ export class ProductionAssets{
    const u=new URL('/characters/'+id+'/'+route+'/','https://esi.evetech.net');u.searchParams.set('compatibility_date','2026-12-23');u.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');if(route==='blueprints')u.searchParams.set('page',String(page));if(route==='industry/jobs')u.searchParams.set('include_completed','false');
    let response:Response|undefined;
    for(const force of [false,true]){const token=await this.access(id,force,scope);if(signal?.aborted||!token||/[\r\n]/.test(token))throw Error('Invalid authorization');
-    const timeout=AbortSignal.timeout(25000);
-    response=await this.fetcher(u,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,timeout]):timeout});
+    const init:RequestInit={headers:{Authorization:'Bearer '+token,Accept:'application/json'},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal};
+    response=this.fetcher===guardedEsiFetch?await sharedEsiBudget.fetchTimed(u,init,25000):await this.fetcher(u,{...init,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)});
     if(response.status!==401||force)break;
    }
    const r=response!;
