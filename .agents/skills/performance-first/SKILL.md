@@ -14,3 +14,6 @@ Keep public market observations for immediate display; ordinary navigation/reloa
 
 
 Colony reliability: start the network deadline after shared budget admission; cancellation while queued still prevents a request. On opening a missing or stale colony, prioritize a dedicated observation with in-flight deduplication, preserve any last successful snapshot, and expose a sanitized failure reason and colony-specific retry. Never silently convert failed retrieval into an empty colony. The shared ESI pause/rate limit remains authoritative.
+
+
+Market reliability: start the network timeout after ESI budget admission for market requests as for colony details. Keep retained values visible while updating, report loading while the request is actually in flight. The PI optimizer may revalidate server-expired prices on opening its tab, subject to a 60-second per-item retry interval and the shared ESI backoff; this is not a polling loop and does not fetch prices that remain valid. General display retains the 15-minute reuse policy. Audit production and Next by comparing every manifest file hash and publicly served entrypoint/assets before declaring a release live. Public transfer times do not measure logged-in application responsiveness.
