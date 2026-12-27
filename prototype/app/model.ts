@@ -139,3 +139,14 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const scheduledJobs:ProductionJob[]=graph?.status==='confirmed'?graph.jobs:hasComponents?[]:blueprintRunChunks(d.runs,context?.profile?.maxRuns||d.runs,d.legacyCopyRuns).map(runs=>{let seconds=jobSeconds.get(runs);if(seconds===undefined){seconds=calculateJob(recipe,runs,recipe.activity==='reaction'?0:d.me,recipe.activity==='reaction'?0:d.te,context?.profile?.efficiency??baseEfficiency).seconds;jobSeconds.set(runs,seconds);}return {productId:recipe.id,blueprintId:recipe.blueprintId,activity:recipe.activity,runs,output:runs*recipe.output,baseSeconds:seconds};});
   return {recipe,blueprint,blueprintRows,graph,scheduledJobs,componentCost,purchases,courier,cargo,breakEven,saleOptions,recommendedSale,selectedSale,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
 }
+
+// Presentation-only financial summary. No material rows, purchase lists, or reservation state escape.
+export function financialSummary(model:ReturnType<typeof buildModel>){
+ const {cash,costs,totals}=model.ledger,revenue=model.sale?.net??null;
+ return {profit:totals?.economicProfit??null,pending:cash?.pending??null,revenue,cost:costs?.economicCost??null,cashLeft:revenue!==null&&cash?revenue-cash.cashCost:null,spent:cash?.spent??null,afterSale:revenue!==null&&cash?revenue-cash.pending:null,roi:totals?.roiBps??null};
+}
+export function estimateFromRetainedStock(retained:Inventory,stationId:string,calculate:(assumed:Inventory)=>ReturnType<typeof buildModel>){
+ if(retained.status!=='stale'||!stationId||retained.stationId!==stationId)return null;
+ // Only this counterfactual calculation assumes the recorded stock is still present.
+ const summary=financialSummary(calculate({...retained,status:'confirmed'}));return summary.profit===null?null:summary;
+}
