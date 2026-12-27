@@ -10,8 +10,8 @@ export class Accounts{
  private readonly vault:Vault;private readonly lock:Locker;private readonly renew:(s:Session)=>Promise<Session>;private readonly clock:()=>number;
  constructor(vault:Vault,renew:(s:Session)=>Promise<Session>,lock:Locker=browserLock,clock=Date.now){this.vault=vault;this.renew=renew;this.lock=lock;this.clock=clock;}
  async list(){return this.lock(async()=>validateSessions(await this.vault.read()).map(claims));}
- async add(session:Session){return this.lock(async()=>{const all=validateSessions(await this.vault.read());const s=validateSessions([session])[0];await this.vault.write([...all.filter(a=>a.id!==s.id),s]);return claims(s);});}
- async remove(id:string){return this.lock(async()=>{const all=validateSessions(await this.vault.read());await this.vault.write(all.filter(a=>a.id!==id));});}
+ async add(session:Session){return this.lock(async()=>{const all=validateSessions(await this.vault.read());const s=validateSessions([session])[0];await this.vault.write([...all.filter(a=>a.id!==s.id),s],true);return claims(s);});}
+ async remove(id:string){return this.lock(async()=>{const all=validateSessions(await this.vault.read());await this.vault.write(all.filter(a=>a.id!==id),true);});}
  async access(id:string,force=false,scope=assetScope){return this.lock(async()=>{
   const all=validateSessions(await this.vault.read());const old=all.find(s=>s.id===id);
   if(!old||!old.scopes.includes(scope))throw Error('Missing character authorization');

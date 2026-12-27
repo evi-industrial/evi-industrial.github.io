@@ -60,6 +60,7 @@ export class CharacterData{
   if(typeof raw.name!=='string'||!raw.name||!safe(system))throw Error('Unknown station metadata');
   return {...s,name:raw.name,systemId:system,...(safe(raw.type_id)?{typeId:raw.type_id}:{})};
  }
- async skills(id:string,signal?:AbortSignal){if(!safe(Number(id))||!/^\d+$/.test(id))throw Error('Invalid character');return activeSkills(await this.get('/characters/'+id+'/skills/',signal,{id,scope:skillScope}));}
+ async skillsRevision(id:string,signal?:AbortSignal){if(!safe(Number(id))||!/^\d+$/.test(id))throw Error('Invalid character');const r=await this.request('/characters/'+id+'/skills/',signal,{id,scope:skillScope});return {data:activeSkills(await r.json()),expiresAt:this.observations.get(r)?.expiresAt??NaN};}
+ async skills(id:string,signal?:AbortSignal){return (await this.skillsRevision(id,signal)).data;}
 }
 export function assetAccess(access:ScopedAccess):AccessProvider{return (id,force)=>access(id,force,'esi-assets.read_assets.v1');}
