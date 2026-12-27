@@ -35,8 +35,8 @@ export class EsiAssets {
       if(signal?.aborted)throw new EsiFailure('cancelled');
       if(this.clock()<this.blockedUntil)throw new EsiFailure('rate',this.blockedUntil);
       let r:Response;
-      const timeout=AbortSignal.timeout(25000);
-      try{r=await this.fetcher(url,{headers:{Authorization:'Bearer '+token,Accept:'application/json'},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,timeout]):timeout});}catch{throw new EsiFailure(signal?.aborted?'cancelled':'network');}
+      const init:RequestInit={headers:{Authorization:'Bearer '+token,Accept:'application/json'},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal};
+      try{r=this.fetcher===guardedEsiFetch?await sharedEsiBudget.fetchTimed(url,init,25000):await this.fetcher(url,{...init,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)});}catch{throw new EsiFailure(signal?.aborted?'cancelled':'network');}
       if(r.status===401&&!renew)continue;
       if(r.status===401||r.status===403)throw new EsiFailure('auth');
       if(r.status===420||r.status===429){
