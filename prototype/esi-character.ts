@@ -32,11 +32,11 @@ export class CharacterData{
    const headers:Record<string,string>={Accept:'application/json'};
    if(auth)headers.Authorization='Bearer '+await this.access(auth.id,force,auth.scope);
    if(signal?.aborted)throw Error('Cancelled');
-   const timeout=AbortSignal.timeout(25000);
-   const r=await this.fetcher(url,{headers,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,timeout]):timeout});
+   const init:RequestInit={headers,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal};
+   const r=this.fetcher===guardedEsiFetch?await sharedEsiBudget.fetchTimed(url,init,25000):await this.fetcher(url,{...init,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)});
    if(r.status===401&&auth&&!force)continue;
    if(r.status===420||r.status===429){const raw=r.headers.get('retry-after')??r.headers.get('x-esi-error-limit-reset'),seconds=raw===null?NaN:Number(raw);this.blockedUntil=Date.now()+(Number.isFinite(seconds)?Math.max(1,seconds):60)*1000;throw Error('Character data rate limited');}
-   if(!r.ok)throw Error('Character data unavailable');const observedAt=Date.now(),expiry=cacheExpiry(r.headers,observedAt);this.observations.set(r,{observedAt,expiresAt:expiry});if(generation===this.generation&&Number.isFinite(expiry)&&expiry>observedAt){if(this.responses.size>=1000)this.responses.clear();this.responses.set(key,{response:r.clone(),expiresAt:expiry,observedAt});}return r;
+   if(!r.ok)throw Error('Character data HTTP '+r.status);const observedAt=Date.now(),expiry=cacheExpiry(r.headers,observedAt);this.observations.set(r,{observedAt,expiresAt:expiry});if(generation===this.generation&&Number.isFinite(expiry)&&expiry>observedAt){if(this.responses.size>=1000)this.responses.clear();this.responses.set(key,{response:r.clone(),expiresAt:expiry,observedAt});}return r;
   }
   throw Error('Character authorization unavailable');
  }
