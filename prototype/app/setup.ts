@@ -18,3 +18,6 @@ export function automaticFacility(recipe:IndustrialRecipe,station:StationCandida
  const shared=manual?.preset?.stationId===station.id?manual:undefined;
  try{return facilityPreset({...emptyProfile,efficiency:{...emptyProfile.efficiency,...(pilot?{industry:pilot.industry,advancedIndustry:pilot.advancedIndustry,reactions:pilot.reactions}:{})}},recipe.activity,String(station.systemId),{hull,space:spaceFor(security),materialRig:0,timeRig:0,clone:shared?.preset?.clone??'unknown',taxEstimated:hull!=='NPC'&&(shared?.rates.facilityTax==null||shared.preset?.taxEstimated===true),stationId:station.id,automatic:true},hull==='NPC'?null:shared?.rates.facilityTax??null);}catch{return undefined;}
 }
+
+/** A previous automatic inventory choice is not a manually applied manufacturing profile. */
+export function defaultProductionStation(saved:string|undefined,manual:boolean,docked:string|undefined,stations:readonly StationCandidate[]){if(saved&&manual)return saved;return docked&&stations.some(s=>s.id===docked&&s.name&&s.systemId!==null&&s.typeId!==35834)?docked:undefined;}

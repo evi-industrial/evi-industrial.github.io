@@ -37,3 +37,6 @@ const tatara={id:'1000000000002',kind:'structure' as const,name:'Reaction fixtur
 
 // Existing full colonies may be reallocated in a forecast, never mistaken for physically empty slots.
 const six={...skill,interplanetaryConsolidation:5};assert.equal(effectivePIProfiles([],c,{'123':six},{},{'123':6})[0].committed,0);assert.equal(effectivePIProfiles([],c,{'123':six},{'123':6},{'123':6})[0].committed,6);
+
+import {defaultProductionStation} from './setup.ts';
+const keep={...dontSleep,id:'1000000000009',name:'HY-RWO - Keepstar',typeId:35834};assert.equal(defaultProductionStation(keep.id,false,keep.id,[keep]),undefined);assert.equal(defaultProductionStation(keep.id,false,undefined,[keep]),undefined);assert.equal(defaultProductionStation(keep.id,true,undefined,[keep]),keep.id);assert.equal(defaultProductionStation(undefined,false,st.id,[st]),st.id);
