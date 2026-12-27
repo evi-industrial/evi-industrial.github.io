@@ -40,7 +40,7 @@ export class EncryptedVault implements Vault{
    const entry=await new Promise<{key:CryptoKey;blob:EncryptedObservation}|null>((resolve,reject)=>{const tx=db.transaction('private','readonly'),s=tx.objectStore('private'),e=s.get(epochKey),k=s.get('key'),r=s.get(name);tx.oncomplete=()=>resolve(e.result===epoch&&k.result instanceof CryptoKey&&r.result?{key:k.result,blob:r.result}:null);tx.onabort=tx.onerror=()=>reject(Error('Cache read failed'));});
    if(!entry||!Number.isFinite(entry.blob.expiresAt)||entry.blob.expiresAt<=Date.now())return null;
    const value=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:entry.blob.iv,additionalData:enc.encode(name)},entry.key,entry.blob.data))) as CachedObservation<T>;
-   return value&&Number.isFinite(value.observedAt)&&value.observedAt<=Date.now()&&value.expiresAt===entry.blob.expiresAt&&value.observedAt===entry.blob.observedAt&&value.expiresAt>Date.now()&&value.expiresAt>value.observedAt?value:null;
+   return value&&Number.isFinite(value.observedAt)&&value.observedAt<=Date.now()&&value.expiresAt===entry.blob.expiresAt&&value.observedAt===entry.blob.observedAt&&value.expiresAt>Date.now()&&value.expiresAt>value.observedAt&&await this.get(epochKey)===epoch?value:null;
   }catch{return null;}
  }
  async writeCache<T>(epoch:string,id:string,value:CachedObservation<T>):Promise<void>{

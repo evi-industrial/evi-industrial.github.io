@@ -10,10 +10,10 @@ import type {BlueprintReservation} from './blueprint-reservations.ts';
 import {reserveBlueprints} from './blueprint-reservations.ts';
 import type {Revision,BlueprintRecord,IndustryJob} from '../esi-production-assets.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
-export type PortfolioInputs={now:number;allowStale?:boolean;quotes:ReadonlyMap<number,MarketQuote>;industryData:PublicIndustryData|null;blueprints?:Revision<BlueprintRecord[]>;jobs?:Revision<IndustryJob[]>};
+export type PortfolioInputs={allocations?:ReturnType<typeof activeAllocations>;now:number;allowStale?:boolean;quotes:ReadonlyMap<number,MarketQuote>;industryData:PublicIndustryData|null;blueprints?:Revision<BlueprintRecord[]>;jobs?:Revision<IndustryJob[]>};
 export function portfolio(w:Workspace,inventory:Inventory,c:CurrentCatalog,inputs:PortfolioInputs){
  const plans=w.plans.filter(p=>p.active),settings=w.settings;
- const allocations=activeAllocations(w,inventory,c);
+ const allocations=inputs.allocations??activeAllocations(w,inventory,c);
  const requests=plans.flatMap(p=>blueprintRequests(p.id,p.draft,recipeFor(p.draft,c),c,allocations.find(a=>a.id===p.id)?.graph));
  const reservations=settings.esiSelection&&settings.productionPilot?reserveBlueprints(requests,r=>stationForActivity(settings,r.recipe.activity)??'',inputs.blueprints,inputs.jobs,inputs.now,inputs.allowStale):new Map<string,BlueprintReservation>();
  const mode=settings.esiSelection?'live':settings.marketMode??'demo';

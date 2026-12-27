@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {JitaMarket,MarketQuote} from '../market.ts';
 type Status='idle'|'loading'|'ready'|'partial'|'error'|'stale';
-const statusFor=(quotes:ReadonlyMap<number,MarketQuote>,size:number):Status=>quotes.size===size?([...quotes.values()].some(q=>q.expiresAt<=Date.now())?'stale':'ready'):quotes.size?'partial':'error';
+const statusFor=(quotes:ReadonlyMap<number,MarketQuote>,size:number):Status=>[...quotes.values()].some(q=>q.expiresAt<=Date.now())?'stale':quotes.size===size?'ready':quotes.size?'partial':'error';
 // Hydrate public prices synchronously; publish completed item revisions in small batches.
 // Expiry authorizes the next explicit read, not an automatic polling loop.
 export function useMarketQuotes(market:JitaMarket,key:string,enabled:boolean,externalVersion=0){
@@ -23,6 +23,6 @@ export function useMarketQuotes(market:JitaMarket,key:string,enabled:boolean,ext
   return()=>{ctrl.abort();if(timer!==undefined)clearTimeout(timer);running.current=false;};
  },[market,key,enabled,version,externalVersion,ids]);
  const quotes=enabled?(state.key===key?state.quotes:cached):empty;
- const status=!enabled||!key?'idle':state.key===key?state.status:cached.size===ids.length?statusFor(cached,ids.length):'loading';
+ const status=!enabled||!key?'idle':state.key===key?state.status:cached.size===ids.length||[...cached.values()].some(q=>q.expiresAt<=Date.now())?statusFor(cached,ids.length):'loading';
  return {quotes,status:status as Status,stale:status==='stale',refresh:()=>{if(!running.current)refresh(x=>x+1);}};
 }

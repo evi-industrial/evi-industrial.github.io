@@ -55,7 +55,7 @@ export function fullSupplyChain(c:CurrentCatalog,root:IndustrialRecipe,chosen:re
  visiting.delete(r.id);visited.add(r.id);};visit(root);
  return {keys,ambiguous};
 }
-export function fullChainForecast(c:CurrentCatalog,root:IndustrialRecipe,d:Draft,profiles:Readonly<Record<string,Profile>>){
- try{const chain=fullSupplyChain(c,root,d.components??[]);const graph=componentPlan(c,root,{...d,components:chain.keys},profiles,{stationId:'chain-preview',status:'confirmed',quantities:{}},'chain-preview');
+export function fullChainForecast(c:CurrentCatalog,root:IndustrialRecipe,d:Draft,profiles:Readonly<Record<string,Profile>>,knownChain?:ReturnType<typeof fullSupplyChain>){
+ try{const chain=knownChain??fullSupplyChain(c,root,d.components??[]);const graph=componentPlan(c,root,{...d,components:chain.keys},profiles,{stationId:'chain-preview',status:'confirmed',quantities:{}},'chain-preview');
  return { ...chain,graph};}catch{return null;}
 }
