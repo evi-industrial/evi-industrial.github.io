@@ -5,6 +5,7 @@ import type {ColonyObservation} from './colony-monitor.ts';
 import type {AccessProvider} from './esi-transport.ts';
 import type {StationCandidate} from './esi-stations.ts';
 type ScopedAccess=(id:string,force:boolean,scope:string)=>Promise<string>;
+export const searchScope='esi-search.search_structures.v1';
 export const skillScope='esi-skills.read_skills.v1',structureScope='esi-universe.read_structures.v1';
 export const locationScope='esi-location.read_location.v1',shipScope='esi-location.read_ship_type.v1',walletScope='esi-wallet.read_character_wallet.v1',implantScope='esi-clones.read_implants.v1';
 export const overviewScopes=[locationScope,shipScope,walletScope,implantScope] as const;
@@ -50,6 +51,18 @@ export class CharacterData{
  async implants(id:string,signal?:AbortSignal){const raw=await this.get('/characters/'+this.checkedId(id)+'/implants/',signal,{id,scope:implantScope});if(!Array.isArray(raw)||!raw.every(safe))throw Error('Invalid implants');return raw as number[];}
  async colony(id:string,planetId:number,signal?:AbortSignal,systemId?:number):Promise<ColonyObservation>{if(!safe(planetId))throw Error('Invalid planet');const r=await this.request('/characters/'+this.checkedId(id)+'/planets/'+planetId+'/',signal,{id,scope:'esi-planets.manage_planets.v1'});const pins=readColonyLayout(await r.json()),observedAt=this.observations.get(r)?.observedAt??Date.now(),expires=this.observations.get(r)?.expiresAt??cacheExpiry(r.headers,observedAt);const [name,systemName]=await Promise.all([this.named('/universe/planets/'+planetId+'/',signal),safe(systemId)?this.named('/universe/systems/'+systemId+'/',signal):Promise.resolve(null)]);return {name,systemName,pins,observedAt,expiresAt:Number.isFinite(expires)?expires:observedAt+300000};}
  async systemInfo(id:number,signal?:AbortSignal){if(!safe(id))throw Error('Invalid system');const raw=await this.get('/universe/systems/'+id+'/',signal);if(typeof raw.name!=='string'||typeof raw.security_status!=='number'||!Number.isFinite(raw.security_status))throw Error('System data unavailable');return {name:raw.name,security:raw.security_status};}
+ async searchStations(id:string,query:string,signal?:AbortSignal):Promise<StationCandidate[]>{
+  const q=query.trim();if(q.length<3||q.length>100)throw Error('Invalid station query');
+  const params=new URLSearchParams({categories:'structure,station',search:q,strict:'false'});
+  const raw=await this.get('/characters/'+this.checkedId(id)+'/search/?'+params,signal,{id,scope:searchScope});
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid search response');
+  const result:StationCandidate[]=[];
+  for(const [key,kind] of [['structure','structure'],['station','station']] as const){
+   const values=raw[key]??[];if(!Array.isArray(values)||!values.every(safe))throw Error('Invalid station IDs');
+   for(const n of [...new Set<number>(values)])result.push({id:String(n),kind,characterIds:[id],name:null,systemId:null});
+  }
+  return result;
+ }
  async station(s:StationCandidate,signal?:AbortSignal):Promise<StationCandidate>{
   if(!safe(Number(s.id))||!/^\d+$/.test(s.id))throw Error('Invalid station');
   const path='/universe/'+(s.kind==='station'?'stations':'structures')+'/'+s.id+'/';

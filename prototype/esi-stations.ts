@@ -32,3 +32,17 @@ export async function loadStations(api:EsiAssets,ids:readonly string[],blueprint
  if(signal?.aborted)throw Error('Cancelled station discovery');
  return discoverStations(characters,responses,blueprints,clock());
 }
+
+// Industrial location discovery is separate from verified personal loose-hangar stock.
+export function stationCandidate(id:string,characterIds:readonly string[]=[]):StationCandidate|null{
+ const n=Number(id);if(!/^[1-9]\d*$/.test(id)||!Number.isSafeInteger(n))return null;
+ const kind=n>=1000000000000?'structure':n>=60000000&&n<64000000?'station':null;
+ return kind?{id,kind,characterIds:[...new Set(characterIds)],name:null,systemId:null}:null;
+}
+export function mergeStations(...lists:(readonly StationCandidate[])[]):StationCandidate[]{
+ const out=new Map<string,StationCandidate>();
+ for(const list of lists)for(const s of list){const previous=out.get(s.id);if(previous&&previous.kind!==s.kind)continue;
+  out.set(s.id,{...(previous??s),...(s.name&&s.systemId!==null?{name:s.name,systemId:s.systemId,typeId:s.typeId}:{}),characterIds:[...new Set([...(previous?.characterIds??[]),...s.characterIds])]});
+ }
+ return [...out.values()].sort((a,b)=>(a.name??a.id).localeCompare(b.name??b.id));
+}

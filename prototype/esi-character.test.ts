@@ -55,3 +55,6 @@ const docProjection=extractionForecast({...forecastPin,expiry:dayStart+171000000
 assert.equal(activeSkills({skills:[{skill_id:3387,active_skill_level:5},{skill_id:24625,active_skill_level:4},{skill_id:45746,active_skill_level:5},{skill_id:45748,active_skill_level:5},{skill_id:45749,active_skill_level:5}]}).manufacturingSlots,10);assert.equal(activeSkills({skills:[{skill_id:45746,active_skill_level:5},{skill_id:45748,active_skill_level:5},{skill_id:45749,active_skill_level:5}]}).reactionSlots,11);
 
 assert.equal(activeSkills({skills:[{skill_id:2406,active_skill_level:5},{skill_id:2403,active_skill_level:4}]}).advancedPlanetology,4);
+
+import {searchScope} from './esi-character.ts';
+const lookup=new CharacterData(async(id,force,scope)=>{assert.equal(scope,searchScope);return 'search-token';},async input=>{const url=new URL(String(input));assert.equal(url.pathname,'/characters/123/search/');assert.equal(url.searchParams.get('search'),'HY-RWO');assert.equal(url.searchParams.get('categories'),'structure,station');return Response.json({structure:[1000000000001,1000000000002],station:[]});});assert.deepEqual((await lookup.searchStations('123','HY-RWO')).map(s=>s.id),['1000000000001','1000000000002']);

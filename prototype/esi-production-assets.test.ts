@@ -20,3 +20,5 @@ const jobApi=new ProductionAssets(async(id,force,scope)=>{assert.equal(scope,'es
 assert.deepEqual((await jobApi.jobs('123')).data,[]);
 
 await api.blueprints('123');await api.colonies('123');assert.equal(calls,3);
+
+assert.equal(readJobs([{job_id:101,blueprint_id:2,facility_id:1000000000001,status:'active'}])[0].facilityId,1000000000001);

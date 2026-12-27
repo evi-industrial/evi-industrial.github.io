@@ -454,3 +454,5 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 
 /* Compact settings categories; subcategories retain one aligned pair and the global gap token. */
 .settings-subnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--control-gap);max-width:360px;margin:0 auto 12px}.settings-subnav button{min-height:34px;padding:6px 10px;font-size:13px;font-weight:600;line-height:1.25;border:1px solid var(--border);border-radius:5px;background:var(--result-surface);color:var(--muted)}.settings-subnav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}@media(max-width:680px){.settings-subnav button{min-height:38px;font-size:12px}}
+
+.station-lookup{margin-bottom:12px}.station-lookup-controls{display:flex;align-items:center;gap:var(--control-gap);padding:10px}.station-lookup-controls input{flex:1;min-width:0}.station-lookup-controls button{white-space:nowrap}.station-lookup .facility-note{margin:0 10px 10px}@media(max-width:680px){.station-lookup-controls{flex-wrap:wrap}.station-lookup-controls input{flex-basis:100%}}
