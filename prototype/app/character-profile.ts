@@ -1,7 +1,7 @@
 import type {CurrentCatalog} from '../current-catalog.ts';
 import type {DemoSettings} from './workspace.ts';
 import type {StationCandidate} from '../esi-stations.ts';
-import {automaticFacility,isDontSleep} from './setup.ts';
+import {automaticFacility} from './setup.ts';
 import type {SkillSummary} from '../esi-character.ts';
 import type {Profile} from './industry-profile.ts';
 import {emptyProfile} from './industry-profile.ts';
@@ -46,7 +46,7 @@ export function resolveActivityProfiles(s:DemoSettings,c:CurrentCatalog,keys:rea
  const result:Record<string,Profile>={};
  const shared={manufacturing:sharedActivityProfile(s,'manufacturing',c),reaction:sharedActivityProfile(s,'reaction',c)};
  for(const key of new Set(keys)){const r=c.recipes.get(key);if(!r)continue;const a=r.activity,stationId=stationForActivity(s,a),station=stations.find(x=>x.id===stationId);
- const p=shared[a]??s.industryProfiles?.[key];const knownDefault=a==='manufacturing'&&isDontSleep(station)&&!s.activityProfiles?.manufacturing&&(!p||!!p.preset&&p.preset.materialRig===0&&p.preset.timeRig===0);if(knownDefault){const auto=automaticFacility(r,station,undefined,pilot,p);if(auto){result[key]=auto;continue;}}if(p&&(!stationId||!p.preset?.stationId||p.preset.stationId===stationId)){result[key]=shared[a]?activityProfileForRecipe(p,r,c,pilot):{...p,efficiency:{...p.efficiency,...(p.preset&&pilot?{industry:pilot.industry,advancedIndustry:pilot.advancedIndustry,reactions:pilot.reactions}:{})}};continue;}
+ const p=shared[a]??s.industryProfiles?.[key];if(p&&(!stationId||!p.preset?.stationId||p.preset.stationId===stationId)){result[key]=shared[a]?activityProfileForRecipe(p,r,c,pilot):{...p,efficiency:{...p.efficiency,...(p.preset&&pilot?{industry:pilot.industry,advancedIndustry:pilot.advancedIndustry,reactions:pilot.reactions}:{})}};continue;}
  const auto=automaticFacility(r,station,station?.systemId==null?undefined:security[station.systemId],pilot);if(auto){result[key]=auto;continue;}
  if(pilot||station?.systemId)result[key]={...emptyProfile,systemId:station?.systemId?String(station.systemId):'',efficiency:{...emptyProfile.efficiency,...(pilot?{industry:pilot.industry,advancedIndustry:pilot.advancedIndustry,reactions:pilot.reactions}:{})}};
  }

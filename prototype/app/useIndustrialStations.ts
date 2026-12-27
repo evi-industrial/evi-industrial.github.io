@@ -34,7 +34,7 @@ export function useIndustrialStations({enabled,active,characters,assets,blueprin
   // Read saved facilities even outside Settings; broader discovery only on the industrial settings view.
   const known=new Set(stations.filter(s=>s.name&&s.systemId!==null).map(s=>s.id));
   const candidates=active?mergeStations(evidence,assets):evidence.filter(s=>saved.includes(s.id));
-  const missing=candidates.filter(s=>!known.has(s.id)&&!attempted.current.has('id:'+s.id)).slice(0,40);
+  publish(candidates);const missing=candidates.filter(s=>!known.has(s.id)&&!attempted.current.has('id:'+s.id)).slice(0,40);
   const locationPilots=characters.filter(c=>c.scopes.includes(locationScope)&&(active||c.id===pilot)&&!attempted.current.has('location:'+c.id));
   void Promise.all([mapConcurrent(missing,2,async s=>{try{const found=await resolve(s,ctrl.signal);if(!ctrl.signal.aborted){attempted.current.add('id:'+s.id);publish([found]);}}catch{if(!ctrl.signal.aborted)attempted.current.add('id:'+s.id);}}),
    mapConcurrent(locationPilots,2,async c=>{try{const loc=await characterData.location(c.id,ctrl.signal);if(ctrl.signal.aborted)return;attempted.current.add('location:'+c.id);const s=loc.stationId?stationCandidate(loc.stationId,[c.id]):null;if(s)publish([{...s,name:loc.stationName,systemId:loc.systemId,...(loc.stationTypeId?{typeId:loc.stationTypeId}:{})}]);}catch{if(!ctrl.signal.aborted)attempted.current.add('location:'+c.id);}})]).catch(()=>{});
