@@ -27,16 +27,19 @@ export class EsiBudget{
    this.lastStart=this.clock();try{this.storage?.setItem('eim.esi.last-start.v2',String(this.lastStart));}catch{}
   }));this.admission=task.catch(()=>{});await task;
  }
- fetch:typeof fetch=(input,init)=>{
+ fetch:typeof fetch=(input,init)=>this.enqueue(input,init);
+ // Network timeout starts after admission, not while waiting in the shared queue.
+ fetchTimed(input:RequestInfo|URL,init:RequestInit,timeoutMs:number){return this.enqueue(input,init,timeoutMs);}
+ private enqueue(input:RequestInfo|URL,init?:RequestInit,timeoutMs?:number){
   const signal=init?.signal??(input instanceof Request?input.signal:undefined);
   let slot=0;for(let i=1;i<this.lanes.length;i++)if(this.lanes[i].queued<this.lanes[slot].queued)slot=i;
   const lane=this.lanes[slot];lane.queued++;
   const task=lane.tail.then(()=>originLock('eim.esi.slot.v2.'+slot,this.shared,async()=>{
    await this.admit(signal);if(signal?.aborted)throw Error('ESI request cancelled');
-   const response=await this.fetcher(input,init);this.observe(response);return response;
+   const deadline=timeoutMs===undefined?undefined:AbortSignal.timeout(timeoutMs);const response=await this.fetcher(input,deadline?{...init,signal:signal?AbortSignal.any([signal,deadline]):deadline}:init);this.observe(response);return response;
   }));
   const done=()=>{lane.queued--;};lane.tail=task.then(done,done);return task;
- };
+ }
 }
 export const sharedEsiBudget=new EsiBudget(globalThis.fetch.bind(globalThis),Date.now,150,true,4);
 export const guardedEsiFetch:typeof fetch=sharedEsiBudget.fetch;
