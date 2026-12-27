@@ -226,7 +226,7 @@ test('PI and ice forecasts use shortages without crediting inventory',async({pag
  expect(await helium.locator('td').nth(1).innerText()).toBe(before);
  await page.getByRole('button',{name:'Industria Planetaria',exact:true}).click();
  await page.getByRole('button',{name:'Optimizar Producción',exact:true}).click();
- await expect(page.locator('.pi-price-status summary')).toHaveText('Precios pendientes');await page.locator('.pi-price-status summary').click();await expect(page.getByText('Precios pendientes para recomendar una ruta.',{exact:false})).toBeVisible();
+ await expect(page.locator('.pi-price-status')).toHaveCount(0);await page.locator('.data-status summary').click();const notice=page.locator('.data-status-entry').filter({hasText:'Plan planetario pendiente'});await expect(notice).toContainText('Faltan precios planetarios.');await notice.getByRole('button',{name:'Ver',exact:true}).click();await expect(page.locator('.pi-pane')).toBeVisible();
  await page.reload();
  await page.getByRole('button',{name:'Hielo',exact:true}).click();
  await expect(page.locator('.ice-recommendations tbody tr').first()).toBeVisible();
