@@ -1,0 +1,53 @@
+name: Promote approved Next snapshot 2026-12-27
+on:
+  push:
+    branches: ['develop/industry-manager-consolidation']
+    paths: ['.github/workflows/promote-approved-20261227.yml']
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e25deff50a3e6f9579509d3acf9c7492a6b50abd
+          fetch-depth: 1
+      - name: Verify and stage approved root release
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib, json, hashlib, re
+          manifest = json.loads(pathlib.Path('next/build-manifest.json').read_text())
+          assert manifest['commit'] == '39eac4c13fffb53b002acadeb362e3be92ce893b'
+          root = pathlib.Path('index.html').read_text()
+          bridge = re.search(r'<script id="eim-next-return">.*?</script>', root, re.S)
+          assert bridge
+          for f in manifest['files']:
+              p = pathlib.PurePosixPath(f['path'])
+              assert p.parts[0]=='site' and not p.is_absolute() and '..' not in p.parts
+              rel = pathlib.Path(*p.parts[1:])
+              assert str(rel) in ('index.html','catalog-current.json','FONT-LICENSE.txt') or (len(rel.parts)==2 and rel.parts[0]=='assets' and rel.suffix in ('.js','.css','.woff','.woff2'))
+              data = (pathlib.Path('next')/rel).read_bytes()
+              assert len(data)==f['bytes'] and hashlib.sha256(data).hexdigest()==f['sha256']
+              if str(rel)=='index.html':
+                  html=data.decode().replace('EVE Industry Manager — Development','EVE Industry Manager')
+                  assert '</title>' in html and 'eim-next-return' not in html
+                  data=html.replace('</title>','</title>'+bridge.group(0),1).encode()
+              rel.parent.mkdir(parents=True,exist_ok=True)
+              rel.write_bytes(data)
+          html=pathlib.Path('index.html').read_text()
+          for ref in re.findall(r'(?:src|href)="(\./assets/[^"]+)"',html):
+              assert pathlib.Path(ref).is_file()
+          pathlib.Path('build-manifest.json').write_text(json.dumps({'commit':manifest['commit'],'source':'approved next snapshot','next_manifest':manifest,'root_entry_sha256':hashlib.sha256(pathlib.Path('index.html').read_bytes()).hexdigest()},indent=2))
+          PY
+          git add -- index.html assets/ catalog-current.json FONT-LICENSE.txt build-manifest.json
+          test -n "$(git diff --cached --name-only)"
+          test -z "$(git diff --cached --name-only | grep -vE '^(assets/|index\.html$|catalog-current\.json$|FONT-LICENSE\.txt$|build-manifest\.json$)' || true)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Promote user-approved Next 39eac4c to production"
+          test "$(git rev-parse HEAD^)" = "e25deff50a3e6f9579509d3acf9c7492a6b50abd"
+          git push origin HEAD:refs/heads/release/approved-20261227-39eac4c
