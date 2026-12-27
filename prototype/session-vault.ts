@@ -13,7 +13,7 @@ export function validateSessions(raw:unknown):Session[]{
 // Isolated from the production legacy database. No implicit token migration or plain-text fallback.
 // Calls must be serialized through the account manager's browser-wide lock.
 export class EncryptedVault implements Vault{
- private dbPromise:Promise<IDBDatabase>|undefined;
+ private dbPromise:Promise<IDBDatabase>|undefined;private lastPrune=0;
  private db(){return this.dbPromise??=new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open(vaultName,1);r.onupgradeneeded=()=>r.result.createObjectStore('private');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('Vault unavailable'));r.onblocked=()=>reject(Error('Vault blocked'));});}
  private async get(key:string){const db=await this.db();return new Promise<unknown>((resolve,reject)=>{const tx=db.transaction('private','readonly'),r=tx.objectStore('private').get(key);tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(Error('Vault read failed'));});}
  async read(){const key=await this.get('key'),blob=await this.get('accounts') as {iv:Uint8Array<ArrayBuffer>;data:ArrayBuffer}|undefined;
@@ -51,7 +51,8 @@ export class EncryptedVault implements Vault{
    const name=await this.cacheKey(epoch,id),iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(name)},key,bytes);
    const db=await this.db();await new Promise<void>((resolve,reject)=>{const tx=db.transaction('private','readwrite'),s=tx.objectStore('private'),e=s.get(epochKey),old=s.get(name);
     old.onsuccess=()=>{if(e.result!==epoch||value.expiresAt<=Date.now())return;const previous=old.result as EncryptedObservation|undefined;if(!previous||previous.observedAt<=value.observedAt)s.put({iv,data,expiresAt:value.expiresAt,observedAt:value.observedAt},name);};
-    const cursor=s.openCursor(IDBKeyRange.bound(cachePrefix,cachePrefix+'\uffff'));cursor.onsuccess=()=>{const c=cursor.result;if(c){if(c.value.expiresAt<=Date.now())c.delete();c.continue();}};
+    // Avoid scanning the entire encrypted store for every colony/module write.
+    if(Date.now()-this.lastPrune>=60000){this.lastPrune=Date.now();const cursor=s.openCursor(IDBKeyRange.bound(cachePrefix,cachePrefix+'\uffff'));cursor.onsuccess=()=>{const c=cursor.result;if(c){if(c.value.expiresAt<=Date.now())c.delete();c.continue();}};}
     tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(Error('Cache write failed'));
    });
   }catch{/* Optional cache failure cannot affect verified sessions or live data. */}
