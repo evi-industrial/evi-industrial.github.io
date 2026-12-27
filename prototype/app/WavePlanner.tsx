@@ -10,14 +10,14 @@ const time=(s:number)=>Math.floor(s/86400)+'D '+Math.floor(s%86400/3600)+'H '+Ma
 function InlineValue({value,label,max,min=0,onCommit,onClick,kind='number',className='',title}:{value:number|string;label:string;max?:number;min?:number;onCommit:(s:string)=>void;onClick?:()=>void;kind?:'number'|'text';className?:string;title?:string}){
  const [edit,setEdit]=useState(false),[raw,setRaw]=useState(String(value));const timer=useRef<ReturnType<typeof setTimeout>|null>(null),cancelled=useRef(false),settled=useRef(false);
  const stop=()=>{if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}};
- useEffect(()=>()=>stop(),[]);
+ useEffect(()=>()=>stop(),[label,value]);
  const begin=()=>{stop();cancelled.current=false;settled.current=false;setRaw(String(value));setEdit(true);};
  const finish=()=>{if(settled.current)return;settled.current=true;if(!cancelled.current&&raw.trim())onCommit(raw);setEdit(false);};
  const keyboard=(e:React.KeyboardEvent<HTMLInputElement>)=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur();}if(e.key==='Escape'){e.preventDefault();cancelled.current=true;e.currentTarget.blur();}};
  if(edit)return kind==='text'?<input className={className+' wave-inline'} autoFocus aria-label={label} value={raw} onChange={e=>setRaw(e.target.value)} onFocus={e=>e.target.select()} onBlur={finish} onKeyDown={keyboard}/>:<NumberField className={className+' wave-inline'} autoFocus aria-label={label} value={raw} min={min} max={max} onRawChange={setRaw} onFocus={e=>e.target.select()} onBlur={finish} onKeyDown={keyboard}/>;
  return <button type="button" className={className} title={title??label} aria-label={label} onClick={e=>{if(!onClick)return;stop();if(e.detail===0)onClick();else if(e.detail===1)timer.current=setTimeout(()=>{timer.current=null;onClick();},360);}} onDoubleClick={e=>{e.preventDefault();begin();}} onKeyDown={e=>{if(e.key==='F2'||(!onClick&&e.key==='Enter')){e.preventDefault();begin();}}}>{typeof value==='number'?(value?formatNumber(value):'–'):value}</button>;
 }
-export function WavePlanner({recipe,target,limit,defaultJobRuns,pilots,me,te,efficiency,t,copy}:{recipe:IndustrialRecipe;target:number;limit:number;defaultJobRuns:number;pilots:WavePilot[];me:number;te:number;efficiency:Efficiency;t:T;copy:(s:string)=>void}){
+export function WavePlanner({recipe,target,limit,defaultJobRuns,pilots,me,te,efficiency,t,copy,visible}:{visible:boolean;recipe:IndustrialRecipe;target:number;limit:number;defaultJobRuns:number;pilots:WavePilot[];me:number;te:number;efficiency:Efficiency;t:T;copy:(s:string)=>void}){
  const automatic=useMemo<WaveScenario>(()=>({target,jobRuns:defaultJobRuns,pilots,waves:autoWaves(recipe,target,defaultJobRuns,pilots,me,te)??[{}]}),[recipe,target,defaultJobRuns,pilots,me,te]);
  const [manual,setManual]=useState<WaveScenario|null>(null),[page,setPage]=useState(0);const serial=useRef(0);
  const s=manual??automatic;
@@ -29,6 +29,7 @@ export function WavePlanner({recipe,target,limit,defaultJobRuns,pilots,me,te,eff
  const removePilot=(id:string)=>modify(old=>({...old,pilots:old.pilots.filter(p=>p.id!==id),waves:old.waves.map(w=>{const next={...w};delete next[id];return next;})}));
  const add=()=>{const id='manual:'+ ++serial.current;modify(old=>({...old,pilots:[...old.pilots,{id,name:t('Personaje','Character')+' '+serial.current,capacity:10,slots:10,known:false,busyKnown:false,manual:true,efficiency,copies:[]}]}));};
  const metric=(label:string,value:string,display?:string,good=false)=><div><small>{label}</small><strong className={good?'good':undefined}><Value raw={value} display={display} copy={copy}/></strong></div>;
+ if(!visible)return null;
  return <section className="wave-planner" aria-label={t('Planificador de Producción','Production Planner')}>
  <div className="wave-planner-heading"><h2>{t('Planificador de Producción','Production Planner')}{manual?' · '+t('Simulación','Simulation'):''}</h2>{manual&&<TableAction kind="reset" label={t('Restaurar cálculo automático','Restore automatic calculation')} onClick={()=>{setManual(null);setPage(0);}}/>}</div>
  <div className="wave-product"><Item id={recipe.id} name={recipe.name} size={28} copy={copy}/></div>

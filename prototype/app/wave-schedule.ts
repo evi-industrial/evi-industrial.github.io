@@ -32,6 +32,10 @@ export function autoWaves(recipe:IndustrialRecipe,target:number,limit:number,pil
  const slots=usable.reduce((n,p)=>n+p.slots,0),count=Math.ceil(target/limit);
  if(!slots||count>100000||Math.ceil(count/slots)>maxWaves)return null;
  const waves:Wave[]=[];let left=target;
+ // If the real copy pool can cover the target, use its actual remaining runs instead of inventing larger copies.
+ const pools=new Map(usable.map(p=>[p.id,p.copies.filter(n=>Number.isSafeInteger(n)&&n>0).sort((a,b)=>b-a)]));
+ const owned=[...pools.values()].reduce((sum,a)=>sum+a.reduce((n,v)=>n+v,0),0);
+ if(owned>=target){let count=0;while(left>0){if(waves.length>=maxWaves||count>=100000)return null;const wave:Wave={};let changed=false;for(const p of usable){const pool=pools.get(p.id)!,runs:number[]=[];pool.sort((a,b)=>b-a);for(let i=0;i<Math.min(p.slots,pool.length)&&left>0&&pool[i]>0;i++){const n=Math.min(left,limit,pool[i]);runs.push(n);pool[i]-=n;left-=n;count++;changed=true;}if(runs.length)wave[p.id]=runs;}if(!changed)return null;waves.push(wave);}return waves;}
  while(left>0){const wave:Wave={};for(const p of usable){const runs:number[]=[];for(let i=0;i<p.slots&&left>0;i++){const n=Math.min(left,limit);runs.push(n);left-=n;}if(runs.length)wave[p.id]=runs;}waves.push(wave);}
  return waves;
 }

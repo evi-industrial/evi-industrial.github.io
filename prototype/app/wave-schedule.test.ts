@@ -23,3 +23,5 @@ const reuse=p('x',2);reuse.copies=[200];assert.equal(evaluateWaves(r,[{x:[100,10
 const fast={...p('fast',1),efficiency:{...baseEfficiency,industry:5}};assert.equal(evaluateWaves(r,[{fast:[200]}],[fast],0,0,200).seconds,144000);
 const connected=connectedWavePilots([{id:'1',name:'Actual'},{id:'2',name:'Pending'}],{'1':{industry:5,advancedIndustry:4,reactions:0,interplanetaryConsolidation:0,manufacturingSlots:11}},{'1':{data:[{id:1,blueprintId:2,activityId:1,status:'active'},{id:2,blueprintId:3,activityId:9,status:'active'}],expiresAt:1}},{},r,undefined,0,0);
 assert.deepEqual(connected.map(p=>[p.name,p.capacity,p.slots,p.known]),[['Actual',11,10,true],['Pending',0,0,false]]);
+
+const small=p('small',2);small.copies=[80,80,80];const smallWaves=autoWaves(r,240,200,[small],0,0)!;assert.deepEqual(smallWaves,[{small:[80,80]},{small:[80]}]);assert.equal(evaluateWaves(r,smallWaves,[small],0,0,200).assumedCopies,0);
