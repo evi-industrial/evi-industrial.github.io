@@ -18,7 +18,13 @@ export const sso=new SsoClient(publicClient,callbackURL);
 const vault=new EncryptedVault();
 const accounts=new Accounts(vault,s=>sso.renew(s));
 const authorizationKey=(list:readonly {id:string;scopes:readonly string[]}[])=>list.map(c=>c.id+':'+c.scopes.join(',')).sort().join('|');
-async function cacheContext(expected:string){try{return await browserLock(async()=>{const current=await vault.read();return current.length&&authorizationKey(current)===expected?await vault.cacheEpoch():null;});}catch{return null;}}
+export async function cacheContext(expected:string){try{return await browserLock(async()=>{const current=await vault.read();return current.length&&authorizationKey(current)===expected?await vault.cacheEpoch():null;});}catch{return null;}}
+// Display-only snapshots use the existing authorization-bound encrypted vault.
+export const retainedCharacterMs=60*60*1000;
+export async function readDisplaySnapshot<T>(epoch:string|null,id:string){return epoch?await vault.readCache<T>(epoch,'display-v2:'+id):null;}
+export async function writeDisplaySnapshot<T>(epoch:string|null,id:string,value:T,observedAt:number){
+ if(epoch)await vault.writeCache(epoch,'display-v2:'+id,{value,observedAt,expiresAt:observedAt+retainedCharacterMs});
+}
 const assets=new EsiAssets((id,force)=>accounts.access(id,force));
 const productionAssets=new ProductionAssets((id,force,scope)=>accounts.access(id,force,scope));
 export const characterData=new CharacterData((id,force,scope)=>accounts.access(id,force,scope));
@@ -44,7 +50,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const [moduleAuth,setModuleAuth]=useState('');
  const [moduleErrors,setModuleErrors]=useState<Record<string,boolean>>({});
  const stationNames=useRef(new Map<string,{name:string;systemId:number;typeId?:number}>());
- const [observationAt,setObservationAt]=useState<number|null>(null);const [moduleVersion,refreshModules]=useState(0);
+ const [observationAt,setObservationAt]=useState<number|null>(null);const [moduleVersion,refreshModules]=useState(0),[manualRefreshVersion,refreshManual]=useState(0);
  const emptySkills=useMemo(()=>({} as Record<string,SkillSummary>),[]),emptyErrors=useMemo(()=>({} as Record<string,boolean>),[]),emptyStations=useMemo(()=>[] as StationCandidate[],[]);
  const bp=useMemo(()=>new Set([...catalog.recipes.values()].map(r=>r.blueprintId)),[catalog]);
  const enabled=canConnect();
@@ -129,5 +135,5 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const validBlueprints=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(blueprints).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(blueprintScope)))): {},[modulesValid,blueprints,characters]);
  const validJobs=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(jobs).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(jobScope)))): {},[modulesValid,jobs,characters]);
  const validColonies=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(colonies).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(planetScope)))): {},[modulesValid,colonies,characters]);
- return {enabled,characters,accountStatus,error,loginPending,login,remove,reload,refreshVersion:version,refresh:()=>{refresh(x=>x+1);refreshModules(x=>x+1);},status,stationNamesLoading,stations:validBatch?.stations??emptyStations,inventory,moduleErrors:modulesValid?moduleErrors:emptyErrors,skills:modulesValid?skills:emptySkills,blueprints:validBlueprints,jobs:validJobs,colonies:validColonies,scope:validBatch?'esi:'+key+':'+stationId:null,observedAt:validBatch?observationAt:null,inventoryExpiresAt:validBatch?.expiresAt??null};
+ return {enabled,characters,accountStatus,error,loginPending,login,remove,reload,refreshVersion:version,manualRefreshVersion,refresh:()=>{refreshManual(x=>x+1);refresh(x=>x+1);refreshModules(x=>x+1);},status,stationNamesLoading,stations:validBatch?.stations??emptyStations,inventory,moduleErrors:modulesValid?moduleErrors:emptyErrors,skills:modulesValid?skills:emptySkills,blueprints:validBlueprints,jobs:validJobs,colonies:validColonies,scope:validBatch?'esi:'+key+':'+stationId:null,observedAt:validBatch?observationAt:null,inventoryExpiresAt:validBatch?.expiresAt??null};
 }
