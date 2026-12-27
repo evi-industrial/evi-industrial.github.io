@@ -563,7 +563,7 @@ test('notifications close outside and Escape, clear active occurrences and keep 
  const bell=page.locator('.data-status'),badge=bell.locator('.notification-count'),summary=bell.locator('summary'),panel=bell.locator('.data-status-panel');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await page.getByLabel('Simular inventario confirmado').uncheck();await page.getByRole('button',{name:'Diseño',exact:true}).click();
  await expect(badge).toBeVisible();await summary.click();await expect(panel).toBeVisible();await expect(badge).toHaveCount(0);
- await expect(panel.getByText('Faltan datos para calcular la rentabilidad.',{exact:true})).toBeVisible();
+ await expect(panel.getByText('Faltan datos para calcular la rentabilidad.',{exact:true})).toBeVisible();await expect(panel.locator('.calculation-detail')).toBeVisible();await expect(panel.locator('.calculation-detail')).toContainText('inventario');
  await page.getByLabel('ME',{exact:true}).click();await expect(panel).toBeHidden();
  await summary.click();await expect(panel).toBeVisible();await page.keyboard.press('Escape');await expect(panel).toBeHidden();await expect(summary).toBeFocused();
  await summary.click();await panel.getByRole('button',{name:'Limpiar',exact:true}).click();await expect(panel.getByText('No hay notificaciones',{exact:true})).toBeVisible();await expect(badge).toHaveCount(0);await expect(panel.locator('.data-status-entry')).toHaveCount(0);
