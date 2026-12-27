@@ -17,11 +17,11 @@ export function PlanetCapacity({settings,profiles,esi,save,t,openPlanet,optionsC
  const counts=Object.fromEntries(Object.entries(esi.colonies).map(([id,r])=>[id,r.data.length]));
  const [name,setName]=useState(''),[max,setMax]=useState(6),[useCount,setUseCount]=useState(6),[error,setError]=useState('');
  const normalize=(s:string)=>s.trim().toLowerCase();
- const names=new Set(connected.map(c=>normalize(c.name)));
- const manualVisible=manual.filter(p=>!names.has(normalize(p.name)));
+ const connectedNames=new Set(connected.map(c=>normalize(c.name)));
+ const manualVisible=manual.filter(p=>!connectedNames.has(normalize(p.name)));
  const effective=(m:readonly PIProfile[],c:Readonly<Record<string,number>>)=>settings.esiSelection?effectivePIProfiles(m,connected,esi.skills,c,counts):m;
  const commit=(m:PIProfile[],c:Record<string,number>)=>{try{availablePlanets(m);availablePlanets(effective(m,c));save({piProfiles:m,piCommitted:c});setError('');return true;}catch{setError(t('Revisa la capacidad: nombres únicos y hasta 120 planetas disponibles.','Check capacity: unique names and up to 120 available planets.'));return false;}};
- const add=()=>{if(!name.trim()||names.has(normalize(name))||manual.some(p=>normalize(p.name)===normalize(name))){setError(t('El personaje ya existe o falta su nombre.','Character already exists or needs a name.'));return;}if(commit([...manual,{id:crypto.randomUUID(),name:name.trim(),maxPlanets:max,committed:max-useCount}],committed)){setName('');setUseCount(max);}};
+ const add=()=>{if(!name.trim()||connectedNames.has(normalize(name))||manual.some(p=>normalize(p.name)===normalize(name))){setError(t('El personaje ya existe o falta su nombre.','Character already exists or needs a name.'));return;}if(commit([...manual,{id:crypto.randomUUID(),name:name.trim(),maxPlanets:max,committed:max-useCount}],committed)){setName('');setUseCount(max);}};
  const modify=(id:string,change:(p:PIProfile)=>PIProfile)=>commit(manual.map(p=>p.id===id?change(p):p),committed);
  const rows=[...connected.map(c=>{const skill=esi.skills[c.id],p=profiles.find(p=>p.id==='esi:'+c.id),maximum=skill?1+skill.interplanetaryConsolidation:null;return {id:c.id,name:c.name,maximum,colonies:counts[c.id],planets:esi.colonies[c.id]?.data??[],used:p?p.maxPlanets-p.committed:null,manual:false};}),...manualVisible.map(p=>({id:p.id,name:p.name,maximum:p.maxPlanets,colonies:undefined,planets:[] as {planetId:number;type:string}[],used:p.maxPlanets-p.committed,manual:true}))];
  const maximum=rows.reduce((sum,r)=>sum+(r.maximum??0),0),pending=rows.filter(r=>r.used===null).length;
