@@ -1,20 +1,28 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import type {ColonyObservation} from '../colony-monitor.ts';
 import type {PIRecipe} from '../acquisition-data.ts';
 import type {PIProfile} from '../pi.ts';
+import {assignPilots} from '../pi-optimizer.ts';
 import type {DemoSettings} from './workspace.ts';
+import {characterData} from './useEsi.ts';
 import type {useEsi} from './useEsi.ts';
+import type {PlanetaryProjection} from './usePlanetaryProjection.ts';
 import {AcquisitionSettings} from './AcquisitionSettings.tsx';
+import type {PlannedPlanet} from './PlanetCapacity.tsx';
 import {PIMonitor} from './PIMonitor.tsx';
 type T=(es:string,en:string)=>string;
-export function PlanetaryPage({settings,profiles,esi,save,t,names,recipes,volumes,capacities,copy}:{settings:DemoSettings;profiles:readonly PIProfile[];esi:ReturnType<typeof useEsi>;save:(s:Partial<DemoSettings>)=>void;t:T;names:ReadonlyMap<number,string>;recipes?:ReadonlyMap<number,PIRecipe>;volumes?:ReadonlyMap<number,number>;capacities?:ReadonlyMap<number,number>;copy:(s:string)=>void}){
- const [selected,setSelected]=useState<string|null>(null);
- const returnKey=useRef<string|null>(null),returnScroll=useRef(0);
+export function PlanetaryPage({settings,profiles,esi,save,t,names,recipes,volumes,capacities,copy,plan,planName,resetPlan}:{settings:DemoSettings;profiles:readonly PIProfile[];esi:ReturnType<typeof useEsi>;save:(s:Partial<DemoSettings>)=>void;t:T;names:ReadonlyMap<number,string>;recipes?:ReadonlyMap<number,PIRecipe>;volumes?:ReadonlyMap<number,number>;capacities?:ReadonlyMap<number,number>;copy:(s:string)=>void;plan?:PlanetaryProjection['selected'];planName?:string;resetPlan:()=>void}){
+ const [tab,setTab]=useState<'capacity'|'monitor'>('capacity'),[selected,setSelected]=useState<string|null>(null),[results,setResults]=useState<Record<string,ColonyObservation|null>>({}),[revision,refresh]=useState(0),[now,setNow]=useState(Date.now());
+ const snapshots=useRef(new Map<string,ColonyObservation|null>()),returnKey=useRef<string|null>(null),returnScroll=useRef(0);
+ const fingerprint=esi.characters.map(c=>c.id+':'+c.scopes.join(',')).sort().join('|');
+ const entries=esi.characters.flatMap(c=>(esi.colonies[c.id]?.data??[]).map(p=>({c,p,key:c.id+':'+p.planetId})));
+ const entryKey=entries.map(e=>e.key+':'+e.c.scopes.join(',')).sort().join('|');
+ useEffect(()=>{snapshots.current.clear();setResults({});setSelected(null);},[fingerprint]);
+ useEffect(()=>{const ctrl=new AbortController();let cursor=0;const worker=async()=>{while(!ctrl.signal.aborted&&cursor<entries.length){const e=entries[cursor++];let result=snapshots.current.get(e.key);if(!result||result.expiresAt<=Date.now()){try{result=await characterData.colony(e.c.id,e.p.planetId,ctrl.signal,e.p.systemId);}catch{result=result??null;}}if(!ctrl.signal.aborted){snapshots.current.set(e.key,result??null);setResults(old=>({...old,[e.key]:result??null}));setNow(Date.now());}}};void Promise.all(Array.from({length:Math.min(3,entries.length)},worker));return()=>ctrl.abort();},[fingerprint,entryKey,revision]);
+ useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),60000);return()=>clearInterval(timer);},[]);
  const open=(key:string)=>{returnKey.current=key;returnScroll.current=window.scrollY;setSelected(key);window.scrollTo(0,0);};
  useEffect(()=>{if(!selected&&returnKey.current){const key=returnKey.current;returnKey.current=null;document.querySelector<HTMLElement>('[data-planet-key="'+CSS.escape(key)+'"]')?.focus({preventScroll:true});window.scrollTo(0,returnScroll.current);}},[selected]);
- const snapshots=useRef(new Map<string,ColonyObservation|null>());
- const fingerprint=esi.characters.map(c=>c.id+':'+c.scopes.join(',')).sort().join('|');
- useEffect(()=>{snapshots.current.clear();setSelected(null);},[fingerprint]);
- if(selected)return <PIMonitor esi={esi} names={names} recipes={recipes} volumes={volumes} capacities={capacities} copy={copy} t={t} snapshots={snapshots.current} initialPlanet={selected==='matrix'?undefined:selected} back={()=>setSelected(null)}/>;
- return <AcquisitionSettings mode="planetary" settings={settings} profiles={profiles} esi={esi} save={save} t={t} openPlanet={open} openMonitor={()=>open('matrix')}/>;
+ const planSlots=useMemo(()=>{if(!plan||!recipes)return undefined;const slots=new Map<string,PlannedPlanet[]>(),distributed=new Map<number,number>();for(const allocation of assignPilots(profiles,plan.jobs,recipes)){const j=plan.jobs.find(x=>x.id===allocation.id),r=recipes.get(allocation.id);if(!j||!r)continue;const prior=distributed.get(j.id)??0,items=slots.get(allocation.pilot)??[];for(let i=0;i<allocation.planets;i++){const cycles=Math.floor(j.cycles/j.planets)+(prior+i<j.cycles%j.planets?1:0);items.push({id:j.id,tier:r.tier,output:cycles*r.output.quantity,hours:plan.windows.get(j.id)??j.hours});}distributed.set(j.id,prior+allocation.planets);slots.set(allocation.pilot,items);}return slots;},[plan,profiles,recipes]);
+ const changeTab=(value:'capacity'|'monitor')=>{returnKey.current=null;setSelected(null);setTab(value);};
+ return <><nav className="planetary-nav" aria-label={t('Secciones Planetary','Planetary sections')}><button type="button" aria-pressed={tab==='capacity'&&!selected} onClick={()=>changeTab('capacity')}>{t('Capacidad Planetaria','Planetary Capacity')}</button><button type="button" data-planet-key="matrix" aria-pressed={tab==='monitor'||!!selected} onClick={()=>changeTab('monitor')}>{t('Monitor Planetario','Planetary Monitor')}</button></nav>{selected||tab==='monitor'?<PIMonitor key={selected??'matrix'} esi={esi} names={names} recipes={recipes} volumes={volumes} capacities={capacities} copy={copy} t={t} observations={results} now={now} refreshObservations={()=>{esi.refresh();refresh(v=>v+1);}} initialPlanet={selected??undefined} back={()=>{if(selected)setSelected(null);else setTab('capacity');}}/>:<AcquisitionSettings mode="planetary" settings={settings} profiles={profiles} esi={esi} save={save} t={t} openPlanet={open} observations={results} now={now} names={names} recipes={recipes} planSlots={planSlots} resetPlan={resetPlan} planName={planName}/>}</>;
 }
