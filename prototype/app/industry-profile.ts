@@ -20,8 +20,8 @@ export function validateProfile(value:unknown):Profile{
  return structuredClone(p);
 }
 export function plannedJobs(recipe:IndustrialRecipe,runs:number,me:number,te:number,p?:Profile,copyRuns?:number){
- const limit=p?.maxRuns||runs;const materials=new Map<number,Material>();let seconds=0,jobs=0,units=0;
- for(const n of blueprintRunChunks(runs,limit,copyRuns)){jobs++;const j=calculateJob(recipe,n,me,te,p?.efficiency??baseEfficiency);seconds+=j.seconds;units+=j.units;for(const m of j.materials){const q=(materials.get(m.id)?.quantity??0)+m.quantity;if(!Number.isSafeInteger(q))throw Error('Unsafe requirement');materials.set(m.id,{...m,quantity:q});}}
+ const limit=p?.maxRuns||runs;const materials=new Map<number,Material>(),calculated=new Map<number,ReturnType<typeof calculateJob>>();let seconds=0,jobs=0,units=0;
+ for(const n of blueprintRunChunks(runs,limit,copyRuns)){jobs++;let j=calculated.get(n);if(!j){j=calculateJob(recipe,n,me,te,p?.efficiency??baseEfficiency);calculated.set(n,j);}seconds+=j.seconds;units+=j.units;for(const m of j.materials){const q=(materials.get(m.id)?.quantity??0)+m.quantity;if(!Number.isSafeInteger(q))throw Error('Unsafe requirement');materials.set(m.id,{...m,quantity:q});}}
  if(!Number.isSafeInteger(seconds)||!Number.isSafeInteger(units))throw Error('Unsafe plan duration');
  return {materials:[...materials.values()],seconds,jobs,units};
 }
@@ -29,18 +29,19 @@ export function estimatedInstallation(recipe:IndustrialRecipe,runs:number,p:Prof
  if(!p||!data||(!allowStale&&data.expiresAt<=now))return null;
  const systemIndex=p.rates.systemIndex??data.systems.get(Number(p.systemId))?.get(recipe.activity)??null;
  // Calculate the estimate per job, including fee rounding. Manual job cap is not proof of blueprint ownership.
- let total=0n;const lines=new Map<string,bigint>();
- for(const n of blueprintRunChunks(runs,p.maxRuns||runs,copyRuns)){const cost=installationLedger(recipe,n,data.adjusted,{...p.rates,systemIndex});if(cost.total===null)return null;total+=cost.total;for(const l of cost.lines)lines.set(l.id,(lines.get(l.id)??0n)+l.amount);}
+ let total=0n;const lines=new Map<string,bigint>(),costs=new Map<number,ReturnType<typeof installationLedger>>();
+ for(const n of blueprintRunChunks(runs,p.maxRuns||runs,copyRuns)){let cost=costs.get(n);if(!cost){cost=installationLedger(recipe,n,data.adjusted,{...p.rates,systemIndex});costs.set(n,cost);}if(cost.total===null)return null;total+=cost.total;for(const l of cost.lines)lines.set(l.id,(lines.get(l.id)??0n)+l.amount);}
  return {total,lines:[...lines].map(([id,amount])=>({id,amount})),systemIndex};
 }
 
 // Use the exact jobs already calculated by the production graph, without splitting them again.
 export function estimatedGraphInstallation(jobs:readonly {productId:number;blueprintId:number;runs:number}[],recipes:readonly {recipe:IndustrialRecipe;profile?:Profile}[],data:PublicIndustryData|null,now:number,allowStale=false){
  if(!data||(!allowStale&&data.expiresAt<=now)||!jobs.length)return null;
- let total=0n;const lines=new Map<string,bigint>(),indices=new Set<number>();
- for(const job of jobs){const found=recipes.find(x=>x.recipe.id===job.productId&&x.recipe.blueprintId===job.blueprintId);if(!found?.profile)return null;
+ let total=0n;const lines=new Map<string,bigint>(),indices=new Set<number>(),costs=new Map<string,ReturnType<typeof installationLedger>>();
+ const byRecipe=new Map(recipes.map(x=>[x.recipe.id+':'+x.recipe.blueprintId,x]));
+ for(const job of jobs){const found=byRecipe.get(job.productId+':'+job.blueprintId);if(!found?.profile)return null;
   const {recipe,profile:p}=found,systemIndex=p.rates.systemIndex??data.systems.get(Number(p.systemId))?.get(recipe.activity)??null;
-  const cost=installationLedger(recipe,job.runs,data.adjusted,{...p.rates,systemIndex});if(cost.total===null||systemIndex===null)return null;
+  const key=job.productId+':'+job.blueprintId+':'+job.runs;let cost=costs.get(key);if(!cost){cost=installationLedger(recipe,job.runs,data.adjusted,{...p.rates,systemIndex});costs.set(key,cost);}if(cost.total===null||systemIndex===null)return null;
   total+=cost.total;indices.add(systemIndex);for(const l of cost.lines)lines.set(l.id,(lines.get(l.id)??0n)+l.amount);
  }
  return {total,lines:[...lines].map(([id,amount])=>({id,amount})),systemIndex:indices.size===1?[...indices][0]:null};

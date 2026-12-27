@@ -44,8 +44,9 @@ export function planProduction(catalog:Catalog,rootId:number,runs:number,buildId
   if(output>remaining)surplus.push({id,name,quantity:output-remaining});
   // Explicit job split respects copy boundaries and effective modifiers.
   const chunks=blueprintRunChunks(totalRuns,config.maxRunsPerJob,config.copyRuns);if(jobs.length+chunks.length>100000)throw Error('Too many jobs');
+  const calculations=new Map<number,ReturnType<typeof calculateJob>>();
   for(const n of chunks){
-   const calculated=calculateJob(r,n,config.me,config.te,config.efficiency??baseEfficiency);
+   let calculated=calculations.get(n);if(!calculated){calculated=calculateJob(r,n,config.me,config.te,config.efficiency??baseEfficiency);calculations.set(n,calculated);}
    jobs.push({productId:id,blueprintId:r.blueprintId,activity:r.activity,runs:n,output:calculated.units,baseSeconds:calculated.seconds});
    for(const m of calculated.materials)demand.set(m.id,add(demand.get(m.id)??0,m.quantity));
   }
