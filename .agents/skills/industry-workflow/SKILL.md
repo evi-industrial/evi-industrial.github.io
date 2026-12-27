@@ -71,4 +71,4 @@ Manufacturing time uses the pinned SDE maxProductionLimit (catalog legacyCopyRun
 
 When matching physical BPCs at the selected station cover the whole draft, plan their actual remaining runs and credit the blueprint type only if no other active project competes for that blueprint. Never credit fictitious or assumed copies as purchased/owned; never let the manual simulation alter finance. Existing cost ledger retains its configured job split and explicit overrides; predicted wave timing can differ when real copy lengths vary.
 
-Production Planner navigation: Settings > Planner (Planificador), a dedicated secondary category, with no new workspace tab. Preserve the simulation while changing categories and route wave-specific notices directly to it; do not alter calculations for this navigation change.
+Production Planner navigation: Settings > Production Plan (Plan de Producción), a dedicated secondary category, with no new workspace tab. Preserve the simulation while changing categories and route wave-specific notices directly to it; do not alter calculations for this navigation change.
