@@ -62,15 +62,15 @@ test('capture optimized PI with configured demonstration characters and prices',
  const expected=await page.locator('.pi-metrics .pi-metric-row').nth(1).locator('.pi-metric strong').first().innerText();
  await page.getByRole('button',{name:'Aplicar Previsión',exact:true}).click();
  await expect(page.locator('.pi-forecast-context strong').first()).toHaveText(expected);
- await expect(page.locator('.pi-forecast-context')).toContainText('Previsión aplicada');
+ await expect(page.locator('.pi-forecast-context .pi-remove')).toHaveAttribute('title','Previsión aplicada');
  await page.getByRole('button',{name:'Planetary',exact:true}).click();await expect(page.locator('.planet-applied')).toContainText('Plan aplicado');await expect(page.locator('.planet-assigned:visible').first()).toBeVisible();await page.screenshot({path:dir+'/planetary-applied-1440.png',fullPage:true,animations:'disabled'});await page.getByRole('button',{name:'Restablecer',exact:true}).click();await expect(page.locator('.planet-applied')).toHaveCount(0);await expect(page.locator('.planet-assigned')).toHaveCount(0);await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Aplicar Previsión',exact:true}).click();
- await page.getByRole('button',{name:'Resultados',exact:true}).click();await expect(page.locator('.self-source-forecast .forecast-metrics strong').nth(1)).toHaveText(expected);await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Recalcular Todo',exact:true}).click();await page.getByRole('button',{name:'Resultados',exact:true}).click();await expect(page.locator('.self-source-forecast .forecast-metrics strong').nth(1)).toHaveText(expected);await page.getByRole('button',{name:'Diseño',exact:true}).click();await expect(page.locator('.pi-forecast-context')).toContainText('Previsión aplicada');
+ await page.getByRole('button',{name:'Resultados',exact:true}).click();await expect(page.locator('.self-source-forecast .forecast-metrics strong').nth(1)).toHaveText(expected);await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.getByRole('button',{name:'Recalcular Todo',exact:true}).click();await page.getByRole('button',{name:'Resultados',exact:true}).click();await expect(page.locator('.self-source-forecast .forecast-metrics strong').nth(1)).toHaveText(expected);await page.getByRole('button',{name:'Diseño',exact:true}).click();await expect(page.locator('.pi-forecast-context .pi-remove')).toHaveAttribute('title','Previsión aplicada');
  await expect(page.locator('.pi-forecast-strip')).toHaveCount(0);
  const detailsWidth=await page.locator('.pi-plan-details').evaluate(el=>({details:el.getBoundingClientRect().width,parent:el.parentElement!.clientWidth,main:el.parentElement!.querySelector('.requirement-main')!.getBoundingClientRect().width}));expect(detailsWidth.details).toBeGreaterThan(detailsWidth.main*1.3);
  await page.getByRole('button',{name:'Materiales',exact:true}).click();
  await expect(page.locator('.pi-forecast-context')).not.toBeVisible();
  await page.getByRole('button',{name:'Industria Planetaria',exact:true}).click();
- await expect(page.locator('.pi-forecast-context')).toContainText('Previsión aplicada');
+ await expect(page.locator('.pi-forecast-context .pi-remove')).toHaveAttribute('title','Previsión aplicada');
  await page.evaluate(()=>document.fonts.ready);
  await page.evaluate(()=>window.scrollTo(0,0));
  expect(await page.locator('.design-workspace .hero').evaluate(el=>getComputedStyle(el).position)).toBe('static');
@@ -106,7 +106,7 @@ test('settings tabs have complete borders and dashboard price editing uses align
  for(const width of [1440,1024,390]){
   await page.setViewportSize({width,height:960});
   await page.getByRole('button',{name:'Ajustes',exact:true}).click();
-  const tabs=page.locator('.settings-nav button');await expect(tabs).toHaveCount(5);
+  const tabs=page.locator('.settings-nav button');await expect(tabs).toHaveCount(4);
   const geometry=await tabs.evaluateAll(nodes=>nodes.map(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return {text:n.textContent,borders:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],height:r.height,top:r.top,scroll:n.scrollHeight,client:n.clientHeight};}));
   expect(Math.max(...geometry.map(g=>g.top))-Math.min(...geometry.map(g=>g.top))).toBeLessThanOrEqual(1);
   for(const g of geometry){expect(g.borders,JSON.stringify(g)).toEqual(['1px','1px','1px','1px']);expect(g.height).toBeGreaterThanOrEqual(34);expect(g.height).toBeLessThanOrEqual(40);expect(g.scroll).toBeLessThanOrEqual(g.client+1);}
