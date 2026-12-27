@@ -23,8 +23,8 @@ export async function cacheContext(expected:string){try{return await browserLock
 // Display-only snapshots use the existing authorization-bound encrypted vault.
 export const retainedCharacterMs=60*60*1000;
 export async function readDisplaySnapshot<T>(epoch:string|null,id:string){return epoch?await vault.readCache<T>(epoch,'display-v2:'+id):null;}
-export async function writeDisplaySnapshot<T>(epoch:string|null,id:string,value:T,observedAt:number){
- if(epoch)await vault.writeCache(epoch,'display-v2:'+id,{value,observedAt,expiresAt:observedAt+retainedCharacterMs});
+export async function writeDisplaySnapshot<T>(epoch:string|null,id:string,value:T,observedAt:number,serverExpiresAt=0){
+ if(epoch)await vault.writeCache(epoch,'display-v2:'+id,{value,observedAt,expiresAt:Math.max(observedAt+retainedCharacterMs,Number.isFinite(serverExpiresAt)?serverExpiresAt:0)});
 }
 const assets=new EsiAssets((id,force)=>accounts.access(id,force));
 const productionAssets=new ProductionAssets((id,force,scope)=>accounts.access(id,force,scope));
