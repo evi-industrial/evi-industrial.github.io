@@ -22,8 +22,8 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 90); do
-            info="$(gh api repos/evi-industrial/evi-industrial.github.io/actions/runs/52055853523)"
-            test "$(jq -r '.head_sha' <<< "$info")" = "e9818dd4a360394de33b043949cdfd741b8c97df"
+            info="$(gh api repos/evi-industrial/evi-industrial.github.io/actions/runs/52057584284)"
+            test "$(jq -r '.head_sha' <<< "$info")" = "c10a088b2f4ea2066e82af8642dc1789240b8514"
             if [ "$(jq -r '.status' <<< "$info")" = completed ]; then
               test "$(jq -r '.conclusion' <<< "$info")" = success
               exit 0
@@ -35,7 +35,7 @@ jobs:
         with:
           name: eim-review-candidate
           path: ${{ runner.temp }}/verified-candidate
-          run-id: 52055853523
+          run-id: 52057584284
           github-token: ${{ github.token }}
       - name: Verify and stage exact tested files
         env:
@@ -47,7 +47,7 @@ jobs:
           source = pathlib.Path(os.environ['CANDIDATE'])
           manifest = json.loads((source/'manifest.json').read_text())
           assert manifest['format'] == 'eim-development-candidate'
-          assert manifest['commit'] == 'e9818dd4a360394de33b043949cdfd741b8c97df'
+          assert manifest['commit'] == 'c10a088b2f4ea2066e82af8642dc1789240b8514'
           declared = set()
           for f in manifest['files']:
               p = pathlib.PurePosixPath(f['path'])
@@ -71,7 +71,7 @@ jobs:
           git diff --cached --stat
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update opt-in Obsidian preview to tested e9818dd"
+          git commit -m "Update opt-in Obsidian preview to tested c10a088"
           test "$(git rev-parse HEAD^)" = "d85b83e47c06b62567126b35833a4151524f2b98"
           echo "STAGED_PREVIEW_COMMIT=$(git rev-parse HEAD)"
-          git push origin HEAD:refs/heads/preview/stage-20261226-e9818dd
+          git push origin HEAD:refs/heads/preview/stage-20261226-c10a088
