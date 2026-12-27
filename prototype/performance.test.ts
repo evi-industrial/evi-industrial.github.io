@@ -18,3 +18,7 @@ const seen:number[]=[],storage=new Map<string,string>();let network=0;
 const market=new JitaMarket(async input=>{network++;const id=Number(new URL(String(input)).searchParams.get('type_id'));await pause(id===34?10:120);return Response.json([{order_id:id,type_id:id,location_id:60003760,price:10,is_buy_order:true,volume_remain:1}],{headers:{'x-pages':'1','last-modified':new Date(now-1000).toUTCString(),expires:new Date(now+120000).toUTCString()}});},()=>now,{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{storage.set(k,v);}});
 const task=market.partialBatch([34,35,36,37],undefined,q=>seen.push(q.id));await pause(45);assert.deepEqual(seen,[34]);await task;assert.equal(network,4);assert.equal(market.retained([34,35,36,37]).size,4);
 console.log('PASS bounded ESI concurrency, cancellation, rate pause and progressive cached quotes');
+
+// A network deadline must not expire while waiting for the shared admission lane.
+const queuedBudget=new EsiBudget(async(_url,init)=>{await pause(10);if(init?.signal?.aborted)throw Error('unexpected timeout');return new Response('ok');},Date.now,90,false,1);
+await queuedBudget.fetch('https://esi.evetech.net/');assert.equal(await (await queuedBudget.fetchTimed('https://esi.evetech.net/',{},50)).text(),'ok');
