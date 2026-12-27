@@ -6,12 +6,13 @@ import {ProductionAssets,blueprintScope,planetScope,jobScope} from '../esi-produ
 import type {Revision,BlueprintRecord,Colony,IndustryJob} from '../esi-production-assets.ts';
 import {EncryptedVault} from '../session-vault.ts';
 import {EsiAssets} from '../esi-transport.ts';
-import {loadStations,snapshotFor,discoverStations} from '../esi-stations.ts';
+import {loadStations,snapshotFor,retainedStationSnapshot,discoverStations} from '../esi-stations.ts';
 import type {StationBatch,StationCandidate} from '../esi-stations.ts';
 import {CharacterData,skillScope,structureScope,overviewScopes,searchScope} from '../esi-character.ts';
 import type {SkillSummary} from '../esi-character.ts';
 import type {CurrentCatalog} from '../current-catalog.ts';
 import type {Inventory} from '../engine.ts';
+import {mapConcurrent} from '../concurrent.ts';
 export const callbackURL='https://evi-industrial.github.io/';
 const publicClient='8ff2506aaea3482e98728345619f56d2';
 export const sso=new SsoClient(publicClient,callbackURL);
@@ -50,7 +51,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const [moduleAuth,setModuleAuth]=useState('');
  const [moduleErrors,setModuleErrors]=useState<Record<string,boolean>>({});
  const stationNames=useRef(new Map<string,{name:string;systemId:number;typeId?:number}>());
- const [observationAt,setObservationAt]=useState<number|null>(null);const [moduleVersion,refreshModules]=useState(0),[manualRefreshVersion,refreshManual]=useState(0);
+ const [observationAt,setObservationAt]=useState<number|null>(null),[inventoryClock,setInventoryClock]=useState(Date.now());const previousInventoryRefresh=useRef(0);const [moduleVersion,refreshModules]=useState(0),[manualRefreshVersion,refreshManual]=useState(0);
  const emptySkills=useMemo(()=>({} as Record<string,SkillSummary>),[]),emptyErrors=useMemo(()=>({} as Record<string,boolean>),[]),emptyStations=useMemo(()=>[] as StationCandidate[],[]);
  const bp=useMemo(()=>new Set([...catalog.recipes.values()].map(r=>r.blueprintId)),[catalog]);
  const enabled=canConnect();
@@ -63,71 +64,81 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const selected=selection!==undefined;
  useEffect(()=>{
   setStationNamesLoading(false);
+  const explicit=version!==previousInventoryRefresh.current;previousInventoryRefresh.current=version;
   if(!enabled||!selected||!key||accountStatus!=='ready'){setStatus('idle');return;}
   const scopeIds=key.split(',');
   if(scopeIds.some(id=>!characters.some(c=>c.id===id&&c.scopes.includes(assetScope)))){setStatus('error');return;}
-  const ctrl=new AbortController();setStatus(batch&&batchAuth===authKey&&batch.characters.join(',')===key?'ready':'loading');
+  const ctrl=new AbortController();const existing=batch&&batchAuth===authKey&&batch.characters.join(',')===key&&observationAt!==null?{batch,observedAt:observationAt}:null;
+  setStatus(existing&&!explicit?'ready':'loading');
   void (async()=>{try{
-   const epoch=await cacheContext(authKey),cacheId='station-batch:'+catalog.release+':'+key;
+   const epoch=await cacheContext(authKey),cacheId='station-batch-v2:'+catalog.release+':'+key,legacyId='station-batch:'+catalog.release+':'+key;
    if(ctrl.signal.aborted)return;
-   let next:StationBatch|undefined,observedAt=Date.now();
-   if(epoch){const cached=await vault.readCache<StationBatch>(epoch,cacheId);if(cached){try{
-    next=discoverStations(scopeIds,cached.value.responses,bp,Date.now());if(next.expiresAt!==cached.expiresAt)throw Error('Cache revision mismatch');
-    observedAt=cached.observedAt;
+   let next=existing?.batch,observedAt=existing?.observedAt??Date.now();
+   if(epoch&&!next){const cached=await vault.readCache<StationBatch>(epoch,cacheId)??await vault.readCache<StationBatch>(epoch,legacyId);if(cached){try{
+    const validated=discoverStations(scopeIds,cached.value.responses,bp,cached.observedAt);if(validated.expiresAt!==cached.value.expiresAt)throw Error('Cache revision mismatch');
+    next=validated;observedAt=cached.observedAt;
     for(const s of cached.value.stations)if(next.stations.some(n=>n.id===s.id&&n.kind===s.kind)&&typeof s.name==='string'&&s.name&&Number.isSafeInteger(s.systemId)&&s.systemId!>0)stationNames.current.set(s.id,{name:s.name,systemId:s.systemId!,typeId:s.typeId});
    }catch{next=undefined;}}}
    if(ctrl.signal.aborted)return;
-   if(!next){next=await loadStations(assets,scopeIds,bp,ctrl.signal);observedAt=Date.now();}
-   if(ctrl.signal.aborted)return;
    const namedBatch=()=>({...next!,stations:next!.stations.map(s=>({...s,...stationNames.current.get(s.id)}))});
-   setBatchAuth(authKey);setBatch(namedBatch());setObservationAt(observedAt);setStatus('ready');
-   if(epoch)void vault.writeCache(epoch,cacheId,{value:namedBatch(),observedAt,expiresAt:next.expiresAt});
-   // Metadata and skills are optional; failure must not turn into zero skills or zero inventory.
-   setStationNamesLoading(true);
+   const publish=()=>{setBatchAuth(authKey);setBatch(namedBatch());setObservationAt(observedAt);setInventoryClock(Date.now());};
+   if(next)publish();
+   // Reuse complete observations on ordinary reload; manual refresh never bypasses CCP freshness.
+   // A retained but server-expired snapshot remains display-only until a verified replacement arrives.
+   if(!next||(next.expiresAt<=Date.now()&&(explicit||Date.now()-observedAt>=retainedCharacterMs))){
+    setStatus('loading');next=await loadStations(assets,scopeIds,bp,ctrl.signal);observedAt=Date.now();
+    if(ctrl.signal.aborted)return;publish();
+   }
+   setStatus('ready');
+   const persist=()=>{if(epoch&&next&&observedAt<next.expiresAt)void vault.writeCache(epoch,cacheId,{value:namedBatch(),observedAt,expiresAt:Math.max(next.expiresAt,observedAt+retainedCharacterMs)});};
+   persist();
    const stations=next.stations.filter(s=>!stationNames.current.has(s.id));
-   let cursor=0;
-   const resolveNames=async()=>{while(!ctrl.signal.aborted&&cursor<stations.length){const station=stations[cursor++];
-     const permitted=station.characterIds.filter(id=>characters.some(c=>c.id===id&&c.scopes.includes(structureScope)));
-     const authIds=[...new Set([...permitted,...characters.filter(c=>c.scopes.includes(structureScope)).map(c=>c.id)])];
-     if(station.kind==='structure'&&!authIds.length)continue;
-     try{const resolved=await characterData.station({...station,characterIds:station.kind==='structure'?authIds:station.characterIds},ctrl.signal);if(ctrl.signal.aborted)continue;if(resolved.name&&resolved.systemId){stationNames.current.set(resolved.id,{name:resolved.name,systemId:resolved.systemId,typeId:resolved.typeId});setBatch(b=>b?{...b,stations:b.stations.map(s=>s.id===resolved.id?{...s,name:resolved.name,systemId:resolved.systemId,typeId:resolved.typeId}:s)}:b);}}catch{}
-   }};
-   await Promise.all(Array.from({length:Math.min(4,stations.length)},resolveNames));
-   if(!ctrl.signal.aborted){setStationNamesLoading(false);if(epoch)void vault.writeCache(epoch,cacheId,{value:namedBatch(),observedAt,expiresAt:next.expiresAt});}
-
-  }catch{if(!ctrl.signal.aborted){setStatus('error');}}})();
+   if(!stations.length)return;
+   setStationNamesLoading(true);
+   await mapConcurrent(stations,2,async station=>{
+    if(ctrl.signal.aborted)return;
+    const permitted=station.characterIds.filter(id=>characters.some(c=>c.id===id&&c.scopes.includes(structureScope)));
+    const authIds=[...new Set([...permitted,...characters.filter(c=>c.scopes.includes(structureScope)).map(c=>c.id)])];
+    if(station.kind==='structure'&&!authIds.length)return;
+    try{const resolved=await characterData.station({...station,characterIds:station.kind==='structure'?authIds:station.characterIds},ctrl.signal);if(!ctrl.signal.aborted&&resolved.name&&resolved.systemId)stationNames.current.set(resolved.id,{name:resolved.name,systemId:resolved.systemId,typeId:resolved.typeId});}catch{}
+   });
+   if(!ctrl.signal.aborted){setBatch(namedBatch());setStationNamesLoading(false);persist();}
+  }catch{if(!ctrl.signal.aborted){setStatus('error');setStationNamesLoading(false);}}})();
   return()=>ctrl.abort();
  },[enabled,selected,key,authKey,accountStatus,bp,version,catalog.release]);
- // Optional reads run independently of inventory and station-name resolution.
+ // Hydrate all valid module snapshots together; only then enqueue missing revisions.
  useEffect(()=>{
   if(moduleAuth!==authKey||!selected||!enabled){setSkills({});setBlueprints({});setColonies({});setJobs({});setModuleErrors({});}setModuleAuth(authKey);
   if(!enabled||!selected||accountStatus!=='ready'||!characters.length)return;
-  const ctrl=new AbortController(),timers=new Set<ReturnType<typeof setTimeout>>();
-  const context=cacheContext(authKey);
-  const run=async<T,>(id:string,kind:string,load:()=>Promise<Revision<T>>,save:(v:Revision<T>)=>void)=>{
-   if(ctrl.signal.aborted)return;
-   try{const epoch=await context,cacheId='module:'+id+':'+kind;if(ctrl.signal.aborted)return;
-    const cached=epoch?await vault.readCache<T>(epoch,cacheId):null;if(ctrl.signal.aborted)return;
-    const value=cached?{data:cached.value,expiresAt:cached.expiresAt}:await load();if(ctrl.signal.aborted)return;
-    save(value);setModuleErrors(old=>old[id+':'+kind]===false?old:{...old,[id+':'+kind]:false});
-    if(epoch&&!cached)void vault.writeCache(epoch,cacheId,{value:value.data,expiresAt:value.expiresAt,observedAt:Date.now()});
-   }catch{if(ctrl.signal.aborted)return;setModuleErrors(old=>({...old,[id+':'+kind]:true}));}
+  const ctrl=new AbortController();const work:Array<(epoch:string|null)=>Promise<(()=>Promise<void>)|null>>=[],pending:Array<()=>void>=[];let timer:ReturnType<typeof setTimeout>|undefined;
+  const flush=()=>{if(timer!==undefined)clearTimeout(timer);timer=undefined;if(ctrl.signal.aborted)return;for(const publish of pending.splice(0))publish();};
+  const stage=(publish:()=>void)=>{if(ctrl.signal.aborted)return;pending.push(publish);if(timer===undefined)timer=setTimeout(flush,120);};
+  const add=<T,>(id:string,kind:string,load:()=>Promise<Revision<T>>,save:(v:Revision<T>)=>void)=>{
+   const key=id+':'+kind,cacheId='module:'+key;
+   const success=(v:Revision<T>)=>{save(v);setModuleErrors(old=>{if(!(key in old))return old;const next={...old};delete next[key];return next;});};
+   work.push(async epoch=>{
+    const cached=epoch?await vault.readCache<T>(epoch,cacheId):null;if(ctrl.signal.aborted)return null;
+    if(cached&&cached.expiresAt>Date.now()){pending.push(()=>success({data:cached.value,expiresAt:cached.expiresAt}));return null;}
+    return async()=>{if(ctrl.signal.aborted)return;try{
+     const value=await load();if(ctrl.signal.aborted)return;stage(()=>success(value));
+     if(epoch)void vault.writeCache(epoch,cacheId,{value:value.data,expiresAt:value.expiresAt,observedAt:Date.now()});
+    }catch{if(!ctrl.signal.aborted)stage(()=>setModuleErrors(old=>old[key]?old:{...old,[key]:true}));}};
+   });
   };
-  // Start separate lanes, each character staggered to avoid a large simultaneous burst.
-  const launch=(index:number,work:()=>void)=>{const timer=setTimeout(()=>{timers.delete(timer);if(!ctrl.signal.aborted)work();},index*150);timers.add(timer);};
-  characters.forEach((c,i)=>{
-   if(c.scopes.includes(skillScope))launch(i,()=>void run(c.id,'skills',()=>characterData.skillsRevision(c.id,ctrl.signal),v=>setSkills(old=>({...old,[c.id]:v.data}))));
-   if(c.scopes.includes(blueprintScope))launch(i,()=>void run(c.id,'blueprints',()=>productionAssets.blueprints(c.id,ctrl.signal),v=>setBlueprints(old=>({...old,[c.id]:v}))));
-   if(c.scopes.includes(jobScope))launch(i,()=>void run(c.id,'jobs',()=>productionAssets.jobs(c.id,ctrl.signal),v=>setJobs(old=>({...old,[c.id]:v}))));
-   if(c.scopes.includes(planetScope))launch(i,()=>void run(c.id,'colonies',()=>productionAssets.colonies(c.id,ctrl.signal),v=>setColonies(old=>({...old,[c.id]:v}))));
-  });
-  return()=>{ctrl.abort();for(const timer of timers)clearTimeout(timer);};
+  // Economic dependencies are enqueued before colony details and cosmetic metadata.
+  for(const c of characters)if(c.scopes.includes(skillScope))add(c.id,'skills',()=>characterData.skillsRevision(c.id,ctrl.signal),v=>setSkills(old=>({...old,[c.id]:v.data})));
+  for(const c of characters)if(c.scopes.includes(blueprintScope))add(c.id,'blueprints',()=>productionAssets.blueprints(c.id,ctrl.signal),v=>setBlueprints(old=>({...old,[c.id]:v})));
+  for(const c of characters)if(c.scopes.includes(jobScope))add(c.id,'jobs',()=>productionAssets.jobs(c.id,ctrl.signal),v=>setJobs(old=>({...old,[c.id]:v})));
+  for(const c of characters)if(c.scopes.includes(planetScope))add(c.id,'colonies',()=>productionAssets.colonies(c.id,ctrl.signal),v=>setColonies(old=>({...old,[c.id]:v})));
+  void (async()=>{const epoch=await cacheContext(authKey);if(ctrl.signal.aborted)return;const loads=await Promise.all(work.map(w=>w(epoch)));if(ctrl.signal.aborted)return;flush();await mapConcurrent(loads.filter((w):w is ()=>Promise<void>=>w!==null),4,w=>w());flush();})();
+  return()=>{ctrl.abort();if(timer!==undefined)clearTimeout(timer);pending.length=0;};
  },[enabled,selected,authKey,accountStatus,moduleVersion]);
  const validBatch=selected&&enabled&&accountStatus==='ready'&&batch&&batchAuth===authKey&&batch.characters.join(',')===key?batch:null;
  const stationId=selection?.stationId??'';
- // Re-read once the server allows a new asset snapshot; never repeatedly request within a cache window.
- useEffect(()=>{if(!validBatch||status!=='ready'||validBatch.expiresAt<=Date.now())return;const timer=setTimeout(()=>refresh(v=>v+1),Math.min(2147483647,Math.max(1000,validBatch.expiresAt-Date.now()+250)));return()=>clearTimeout(timer);},[validBatch,status]);
- const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Date.now()):{stationId,quantities:{},status:'unknown'},[validBatch?.responses,validBatch?.expiresAt,stationId,bp,observationAt,version]);
+ // Expiry invalidates verified stock locally, without scheduling another download.
+ useEffect(()=>{if(!validBatch||validBatch.expiresAt<=Date.now())return;const timer=setTimeout(()=>setInventoryClock(Date.now()),Math.min(2147483647,Math.max(50,validBatch.expiresAt-Date.now()+50)));return()=>clearTimeout(timer);},[validBatch?.expiresAt,inventoryClock]);
+ const inventory:Inventory=useMemo(()=>validBatch?snapshotFor(validBatch,stationId,bp,Date.now()):{stationId,quantities:{},status:'unknown'},[validBatch?.responses,validBatch?.expiresAt,stationId,bp,observationAt,inventoryClock]);
+ const retainedInventory:Inventory=useMemo(()=>validBatch&&observationAt!==null?retainedStationSnapshot(validBatch,stationId,bp,observationAt,Date.now()):inventory,[validBatch?.responses,validBatch?.expiresAt,stationId,bp,observationAt,inventoryClock,inventory]);
  const login=async(extraScopes:readonly string[]=[])=>{if(!enabled||loginPending)return;setLoginPending(true);setError(false);try{const destination=await sso.begin(isNext()?callbackURL:location.href,[...new Set([...scopes,blueprintScope,planetScope,jobScope,...overviewScopes,...(characters.some(c=>c.scopes.includes(searchScope))?[searchScope]:[]),...extraScopes])],sessionStorage);if(isNext()){sessionStorage.setItem('eim.next.flow.v1',new URL(destination).searchParams.get('state')!);}else sessionStorage.removeItem('eim.next.flow.v1');location.assign(destination);}catch{setError(true);setLoginPending(false);}};
  const reload=async()=>{assets.clearCache();productionAssets.clearCache();characterData.clearCache();stationNames.current.clear();setBatch(null);setSkills({});setBlueprints({});setColonies({});setJobs({});try{setCharacters(await accounts.list());refresh(x=>x+1);}catch{setError(true);setAccountStatus('error');}};
  const remove=async(id:string)=>{try{await accounts.remove(id);await reload();}catch{setError(true);}};
@@ -135,5 +146,5 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const validBlueprints=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(blueprints).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(blueprintScope)))): {},[modulesValid,blueprints,characters]);
  const validJobs=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(jobs).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(jobScope)))): {},[modulesValid,jobs,characters]);
  const validColonies=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(colonies).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(planetScope)))): {},[modulesValid,colonies,characters]);
- return {enabled,characters,accountStatus,error,loginPending,login,remove,reload,refreshVersion:version,manualRefreshVersion,refresh:()=>{refreshManual(x=>x+1);refresh(x=>x+1);refreshModules(x=>x+1);},status,stationNamesLoading,stations:validBatch?.stations??emptyStations,inventory,moduleErrors:modulesValid?moduleErrors:emptyErrors,skills:modulesValid?skills:emptySkills,blueprints:validBlueprints,jobs:validJobs,colonies:validColonies,scope:validBatch?'esi:'+key+':'+stationId:null,observedAt:validBatch?observationAt:null,inventoryExpiresAt:validBatch?.expiresAt??null};
+ return {enabled,characters,accountStatus,error,loginPending,login,remove,reload,refreshVersion:version,manualRefreshVersion,refresh:()=>{refreshManual(x=>x+1);refresh(x=>x+1);refreshModules(x=>x+1);},status,refreshInventory:()=>refresh(x=>x+1),stationNamesLoading,stations:validBatch?.stations??emptyStations,inventory,retainedInventory,moduleErrors:modulesValid?moduleErrors:emptyErrors,skills:modulesValid?skills:emptySkills,blueprints:validBlueprints,jobs:validJobs,colonies:validColonies,scope:validBatch?'esi:'+key+':'+stationId:null,observedAt:validBatch?observationAt:null,inventoryExpiresAt:validBatch?.expiresAt??null};
 }
