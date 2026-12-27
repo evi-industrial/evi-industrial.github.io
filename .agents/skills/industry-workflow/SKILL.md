@@ -85,3 +85,7 @@ Connected planet X sets allocated capacity to zero via piCommitted and never dis
 
 ## Actionable notifications only
 The bell is for genuine blockers, retrieval failures and expired programs supported by fresh observations. Routine estimates, hypothetical copies, normal refreshes and unconfirmed profiles are context in their own section, not new notifications. Group expired colonies into one alert, only from already-observed data and authorized sessions; respect snapshot expiry and do not start new ESI requests for the bell. Refresh must not rearm dismissed/read notices during transient loading; a resolved condition can recur. Preserve visible financial diagnostics and unknown values.
+
+
+## Sale markup
+A saved plan may apply a 0–100% whole-percent uplift to all six reference prices; 5% visual ticks, 1% keyboard/pointer steps. Use integer cents, round up to a cent, and recompute net sale and economic profit using the chosen channel and fees. Keep true break-even/costs immutable under markup; distinguish adjusted break-even target from actual break-even. Existing manual sale price remains exact until choosing a reference. Marked-up values are not verified market quotes. Zero restores exact prior behavior. No network fetch for the slider. Reset on product change; persist per draft/plan. Validate every reference, manual override, fees, unknown quotes, reload and responsive layout.
