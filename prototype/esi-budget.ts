@@ -2,9 +2,9 @@ import {browserStorage,originLock} from './esi-cache.ts';
 import type {PublicStorage} from './esi-cache.ts';
 // One conservative request budget for all browser ESI clients, no tokens or payloads persisted here.
 export class EsiBudget{
- private blockedUntil=0;private lastStart=-Infinity;private tail:Promise<unknown>=Promise.resolve();
+ private blockedUntil=0;private lastStart=-Infinity;private admission:Promise<unknown>=Promise.resolve();private readonly lanes:{tail:Promise<unknown>;queued:number}[];
  private readonly fetcher:typeof fetch;private readonly clock:()=>number;private readonly spacing:number;private readonly storage:PublicStorage|undefined;private readonly shared:boolean;
- constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now,spacing=150,shared=false){this.fetcher=fetcher;this.clock=clock;this.spacing=spacing;this.shared=shared;this.storage=shared?browserStorage():undefined;}
+ constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now,spacing=150,shared=false,concurrency=1){this.fetcher=fetcher;this.clock=clock;this.spacing=spacing;this.shared=shared;this.storage=shared?browserStorage():undefined;this.lanes=Array.from({length:Math.max(1,Math.min(4,Math.floor(concurrency)||1))},()=>({tail:Promise.resolve(),queued:0}));}
  retryDelay(){try{const until=Number(this.storage?.getItem('eim.esi.pause.v1')??0);if(Number.isFinite(until)&&until<=this.clock()+86400000)this.blockedUntil=Math.max(this.blockedUntil,until);}catch{}return Math.max(0,this.blockedUntil-this.clock());}
  private observe(r:Response){
   const now=this.clock(),retry=r.headers.get('retry-after'),reset=r.headers.get('x-esi-error-limit-reset');
@@ -16,18 +16,27 @@ export class EsiBudget{
   if(errors!==null&&errors.trim()!==''&&Number(errors)<=10)this.blockedUntil=Math.max(this.blockedUntil,now+Math.max(1000,seconds(reset)??60000));
   if(this.blockedUntil>now)try{this.storage?.setItem('eim.esi.pause.v1',String(this.blockedUntil));}catch{}
  }
+ private async admit(signal?:AbortSignal|null){
+  const task=this.admission.then(()=>originLock('eim.esi.admission.v2',this.shared,async()=>{
+   if(signal?.aborted)throw Error('ESI request cancelled');
+   if(this.retryDelay()>0)throw Error('ESI shared budget paused');
+   let previous=this.lastStart;try{const raw=Number(this.storage?.getItem('eim.esi.last-start.v2')??0);if(Number.isFinite(raw)&&raw<=this.clock())previous=Math.max(previous,raw);}catch{}
+   const delay=this.spacing-(this.clock()-previous);if(delay>0)await new Promise<void>(resolve=>setTimeout(resolve,delay));
+   if(signal?.aborted)throw Error('ESI request cancelled');
+   if(this.retryDelay()>0)throw Error('ESI shared budget paused');
+   this.lastStart=this.clock();try{this.storage?.setItem('eim.esi.last-start.v2',String(this.lastStart));}catch{}
+  }));this.admission=task.catch(()=>{});await task;
+ }
  fetch:typeof fetch=(input,init)=>{
   const signal=init?.signal??(input instanceof Request?input.signal:undefined);
-  const task=this.tail.then(()=>originLock('eim.esi.budget.v1',this.shared,async()=>{
-   if(signal?.aborted)throw Error('ESI request cancelled');
-   if(this.retryDelay()>0)throw Error('ESI shared budget paused');
-   const delay=this.spacing-(this.clock()-this.lastStart);if(delay>0)await new Promise<void>(resolve=>setTimeout(resolve,delay));
-   if(signal?.aborted)throw Error('ESI request cancelled');
-   if(this.retryDelay()>0)throw Error('ESI shared budget paused');
-   this.lastStart=this.clock();const r=await this.fetcher(input,init);this.observe(r);return r;
+  let slot=0;for(let i=1;i<this.lanes.length;i++)if(this.lanes[i].queued<this.lanes[slot].queued)slot=i;
+  const lane=this.lanes[slot];lane.queued++;
+  const task=lane.tail.then(()=>originLock('eim.esi.slot.v2.'+slot,this.shared,async()=>{
+   await this.admit(signal);if(signal?.aborted)throw Error('ESI request cancelled');
+   const response=await this.fetcher(input,init);this.observe(response);return response;
   }));
-  this.tail=task.catch(()=>{});return task;
+  const done=()=>{lane.queued--;};lane.tail=task.then(done,done);return task;
  };
 }
-export const sharedEsiBudget=new EsiBudget(globalThis.fetch.bind(globalThis),Date.now,150,true);
+export const sharedEsiBudget=new EsiBudget(globalThis.fetch.bind(globalThis),Date.now,150,true,4);
 export const guardedEsiFetch:typeof fetch=sharedEsiBudget.fetch;

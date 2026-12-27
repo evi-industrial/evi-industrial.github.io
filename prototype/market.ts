@@ -1,3 +1,4 @@
+import {mapConcurrent} from './concurrent.ts';
 import {cacheExpiry,browserStorage,originLock} from './esi-cache.ts';
 import type {PublicStorage} from './esi-cache.ts';
 import {guardedEsiFetch,sharedEsiBudget} from './esi-budget.ts';
@@ -28,7 +29,7 @@ export function reference(q:MarketQuote|undefined,side:Reference,now:number,allo
 }
 export class JitaMarket{
  private readonly fetcher:typeof fetch;private readonly clock:()=>number;private readonly cache=new Map<number,MarketQuote>();private blockedUntil=0;
- private readonly pending=new Map<number,Promise<MarketQuote>>();private tail:Promise<unknown>=Promise.resolve();private readonly failures=new Map<number,{count:number;until:number}>();private readonly pages=new Map<string,{orders:unknown[];count:number;stamp:string;expires:number}>();
+ private readonly pending=new Map<number,Promise<MarketQuote>>();private readonly failures=new Map<number,{count:number;until:number}>();private readonly pages=new Map<string,{orders:unknown[];count:number;stamp:string;expires:number}>();
  private readonly storage:PublicStorage|undefined;
  constructor(fetcher:typeof fetch=guardedEsiFetch,clock=Date.now,storage=fetcher===guardedEsiFetch?browserStorage():undefined){this.fetcher=fetcher;this.clock=clock;this.storage=storage;}
  private lookup(id:number):MarketQuote|undefined{const own=this.cache.get(id);try{const raw=this.storage?.getItem('eim.market.v1.'+id);if(raw){const v=JSON.parse(raw);const valid=(x:unknown)=>x===null||typeof x==='string'&&/^\d{1,30}$/.test(x);if(v.id===id&&valid(v.buy)&&valid(v.sell)&&Number.isFinite(v.observedAt)&&Number.isFinite(v.expiresAt)&&v.expiresAt>v.observedAt&&v.observedAt<=this.clock()&&v.observedAt>=this.clock()-7*86400000&&(!own||v.observedAt>own.observedAt)){const q:MarketQuote={id,buy:v.buy===null?null:BigInt(v.buy),sell:v.sell===null?null:BigInt(v.sell),observedAt:v.observedAt,expiresAt:v.expiresAt};this.cache.set(id,q);return q;}}}catch{}return own;}
@@ -49,7 +50,7 @@ export class JitaMarket{
   if(!validId(id)||signal?.aborted)throw Error('Invalid or cancelled market request');
   const existing=this.lookup(id);if(existing&&existing.expiresAt>this.clock())return existing;
   let task=this.pending.get(id);
-  if(!task){task=this.tail.then(()=>originLock('eim.market.v1.'+id,this.fetcher===guardedEsiFetch,async()=>{const cached=this.lookup(id);if(cached&&cached.expiresAt>this.clock())return cached;const previous=this.failures.get(id);if(this.clock()<this.blockedUntil||previous&&this.clock()<previous.until)throw Error('Market request paused');try{const q=await this.load(id);this.failures.delete(id);return q;}catch(e){const count=(previous?.count??0)+1;this.failures.set(id,{count,until:this.clock()+Math.min(900000,60000*2**Math.min(count-1,4))});throw e;}}));this.pending.set(id,task);this.tail=task.catch(()=>{});const done=()=>{if(this.pending.get(id)===task)this.pending.delete(id);};void task.then(done,done);}
+  if(!task){task=originLock('eim.market.v1.'+id,this.fetcher===guardedEsiFetch,async()=>{const cached=this.lookup(id);if(cached&&cached.expiresAt>this.clock())return cached;const previous=this.failures.get(id);if(this.clock()<this.blockedUntil||previous&&this.clock()<previous.until)throw Error('Market request paused');try{const q=await this.load(id);this.failures.delete(id);return q;}catch(e){const count=(previous?.count??0)+1;this.failures.set(id,{count,until:this.clock()+Math.min(900000,60000*2**Math.min(count-1,4))});throw e;}});this.pending.set(id,task);const done=()=>{if(this.pending.get(id)===task)this.pending.delete(id);};void task.then(done,done);}
   if(!signal)return task;
   return new Promise<MarketQuote>((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(Error('Market cancelled'));};signal.addEventListener('abort',stop,{once:true});if(signal.aborted)stop();void task.then(v=>{signal.removeEventListener('abort',stop);if(!signal.aborted)resolve(v);},e=>{signal.removeEventListener('abort',stop);reject(e);});});
  }
@@ -80,13 +81,12 @@ export class JitaMarket{
   const result=quoteOrders(id,orders,this.clock(),expires);this.remember(result);return result;
  }
  async partialBatch(ids:readonly number[],signal?:AbortSignal,onQuote?:(q:MarketQuote)=>void){
-  const quotes=new Map<number,MarketQuote>(),missing:number[]=[];
-  for(const id of new Set(ids)){if(signal?.aborted)throw Error('Market cancelled');try{const q=await this.get(id,signal);if(signal?.aborted)throw Error('Market cancelled');quotes.set(id,q);onQuote?.(q);}catch{if(signal?.aborted)throw Error('Market cancelled');missing.push(id);}}
+  const unique=[...new Set(ids)];
+  const results=await mapConcurrent(unique,4,async id=>{if(signal?.aborted)throw Error('Market cancelled');try{const q=await this.get(id,signal);if(signal?.aborted)throw Error('Market cancelled');onQuote?.(q);return q;}catch{if(signal?.aborted)throw Error('Market cancelled');return null;}});
+  const quotes=new Map<number,MarketQuote>(),missing:number[]=[];results.forEach((q,i)=>{if(q)quotes.set(unique[i],q);else missing.push(unique[i]);});
   return {quotes,missing};
  }
  async batch(ids:readonly number[],signal?:AbortSignal):Promise<Map<number,MarketQuote>>{
-  const out=new Map<number,MarketQuote>();
-  for(const id of new Set(ids)){if(signal?.aborted)throw Error('Market cancelled');out.set(id,await this.get(id,signal));}
-  return out;
+  const unique=[...new Set(ids)];const values=await mapConcurrent(unique,4,id=>this.get(id,signal));return new Map(unique.map((id,i)=>[id,values[i]]));
  }
 }

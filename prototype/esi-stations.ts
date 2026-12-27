@@ -1,3 +1,4 @@
+import {mapConcurrent} from './concurrent.ts';
 import {buildAssetSnapshot} from './esi-inventory.ts';
 import type {CharacterAssets} from './esi-inventory.ts';
 import type {EsiAssets} from './esi-transport.ts';
@@ -27,8 +28,7 @@ export function snapshotFor(batch:StationBatch,stationId:string,blueprints:Reado
  return buildAssetSnapshot(stationId,batch.characters,batch.responses,blueprints,now).snapshot;
 }
 export async function loadStations(api:EsiAssets,ids:readonly string[],blueprints:ReadonlySet<number>,signal?:AbortSignal,clock=Date.now){
- const characters=[...new Set(ids)].sort(),responses:CharacterAssets[]=[];
- for(const id of characters)responses.push(await api.character(id,signal));
+ const characters=[...new Set(ids)].sort(),responses=await mapConcurrent(characters,4,id=>api.character(id,signal));
  if(signal?.aborted)throw Error('Cancelled station discovery');
  return discoverStations(characters,responses,blueprints,clock());
 }

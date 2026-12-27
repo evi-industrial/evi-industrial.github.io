@@ -26,7 +26,7 @@ export class PublicIndustry{
    const expires=cacheExpiry(r.headers,this.clock());if(!Number.isFinite(expires)||expires<=this.clock())throw Error('Industry revision unknown');
    const result={data:await r.json() as unknown,expires};this.endpointCache.set(path,result);return result;
   };
-  const prices=await load('/markets/prices/'),systems=await load('/industry/systems/');
+  const [prices,systems]=await Promise.all([load('/markets/prices/'),load('/industry/systems/')]);
   const expires=Math.min(prices.expires,systems.expires);if(signal?.aborted||expires<=this.clock())throw Error('Industry revision expired');
   const data=parseIndustryData(prices.data,systems.data,expires);this.cache=data;return data;
  }
