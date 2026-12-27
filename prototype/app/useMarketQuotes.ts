@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {JitaMarket,MarketQuote} from '../market.ts';
+const priceReuseMs=15*60*1000;
 type Status='idle'|'loading'|'ready'|'partial'|'error'|'stale';
 const statusFor=(quotes:ReadonlyMap<number,MarketQuote>,size:number):Status=>[...quotes.values()].some(q=>q.expiresAt<=Date.now())?'stale':quotes.size===size?'ready':quotes.size?'partial':'error';
 // Hydrate public prices synchronously; publish completed item revisions in small batches.
@@ -12,8 +13,8 @@ export function useMarketQuotes(market:JitaMarket,key:string,enabled:boolean,ext
  const running=useRef(false),attempted=useRef(new Set<number>()),previousVersion=useRef('0:0');
  useEffect(()=>{if(!enabled||!key)return;
   const ctrl=new AbortController(),revision=version+':'+externalVersion,explicit=revision!==previousVersion.current;previousVersion.current=revision;
-  const requested=explicit?ids:ids.filter(id=>!attempted.current.has(id));
-  const snapshot=market.retained(ids);let timer:ReturnType<typeof setTimeout>|undefined;
+  const snapshot=market.retained(ids);
+  const requested=explicit?ids:ids.filter(id=>!attempted.current.has(id)&&(!snapshot.has(id)||Date.now()-snapshot.get(id)!.observedAt>=priceReuseMs));let timer:ReturnType<typeof setTimeout>|undefined;
   const publish=(finished:boolean)=>{if(ctrl.signal.aborted)return;const q=new Map(snapshot);setState({key,quotes:q,status:finished?statusFor(q,ids.length):q.size&&[...q.values()].some(v=>v.expiresAt<=Date.now())?'stale':'loading'});};
   if(!requested.length){publish(true);return;}
   if(requested.every(id=>{const q=snapshot.get(id);return q&&q.expiresAt>Date.now();})){requested.forEach(id=>attempted.current.add(id));publish(true);return;}
