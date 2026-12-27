@@ -1,0 +1,60 @@
+name: Verify deployed production and Next
+on:
+  workflow_dispatch:
+  push:
+    branches: ['develop/industry-manager-consolidation']
+    paths: ['.github/workflows/audit-live-release.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Compare local artifact hashes and public delivery
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, pathlib, hashlib, urllib.request, time, statistics, concurrent.futures
+          root=pathlib.Path('.')
+          origin='https://evi-industrial.github.io/'
+          work=[]
+          for prefix in ['', 'next/']:
+              manifest=json.loads((root/prefix/'build-manifest.json').read_text())
+              files=manifest.get('files') or manifest['next_manifest']['files']
+              print('VERSION',prefix or 'main',manifest['commit'],flush=True)
+              for f in files:
+                  rel=f['path'].removeprefix('site/')
+                  path=root/prefix/rel
+                  expected=manifest['root_entry_sha256'] if not prefix and rel=='index.html' else f['sha256']
+                  assert hashlib.sha256(path.read_bytes()).hexdigest()==expected, str(path)
+                  if rel=='index.html' or rel=='catalog-current.json' or rel.endswith(('.js','.css')):
+                      work.append((prefix+rel,expected))
+          def check(item):
+              rel,expected=item
+              runs=[]
+              for _ in range(2):
+                  start=time.monotonic()
+                  req=urllib.request.Request(origin+rel,headers={'User-Agent':'EIM release audit','Accept-Encoding':'identity'})
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      body=r.read()
+                      runs.append(round((time.monotonic()-start)*1000))
+                      valid=hashlib.sha256(body).hexdigest()==expected
+                      if not valid: return (rel,False,runs,r.headers.get('Cache-Control'),len(body))
+              return (rel,True,runs,r.headers.get('Cache-Control'),len(body))
+          errors=[]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              for future in concurrent.futures.as_completed([pool.submit(check,x) for x in work]):
+                  try:
+                      result=future.result()
+                      print('PUBLIC',json.dumps(result),flush=True)
+                      if not result[1]: errors.append(result[0])
+                  except Exception as e:
+                      print('PUBLIC ERROR',str(e),flush=True)
+                      errors.append(str(e))
+          assert not errors, errors
+          PY
