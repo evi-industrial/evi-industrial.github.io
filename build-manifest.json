@@ -1,0 +1,102 @@
+{
+  "commit": "39eac4c13fffb53b002acadeb362e3be92ce893b",
+  "source": "approved next snapshot",
+  "next_manifest": {
+    "format": "eim-development-candidate",
+    "commit": "39eac4c13fffb53b002acadeb362e3be92ce893b",
+    "sde": "/tranquility/20261217T111834Z/",
+    "files": [
+      {
+        "path": "site/FONT-LICENSE.txt",
+        "bytes": 6235,
+        "sha256": "56027070a748db90a33c074bf7b9b7f0df66dd38a8a0d3e3a951f79035f9c4a0"
+      },
+      {
+        "path": "site/assets/app-8YBGUmKm.css",
+        "bytes": 130090,
+        "sha256": "74ab44069dda7dc102fcef825ca193ce8a6e2eb3e128d2acf1ff465af21b7882"
+      },
+      {
+        "path": "site/assets/app-YgiP7YHP.js",
+        "bytes": 388760,
+        "sha256": "aab55c299d564e3b98020625732ae63c4a39c3cae85a984025e616efd6ee8e29"
+      },
+      {
+        "path": "site/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
+        "bytes": 22984,
+        "sha256": "f158417e9207b5362f9b71a2fe779ce5bb836ad972f38445c3163af39d2c998d"
+      },
+      {
+        "path": "site/assets/barlow-semi-condensed-latin-600-normal-DyOfdMBA.woff",
+        "bytes": 20028,
+        "sha256": "4b949f7e4f39840f7a80d5bd03a043a7ef9fe36e95d490188738695337df2748"
+      },
+      {
+        "path": "site/assets/barlow-semi-condensed-latin-700-normal-BMyZXq_9.woff",
+        "bytes": 19940,
+        "sha256": "1132749c992385f3be61ed778030b8a9dcada78e10cfc41b3f841c2322d16429"
+      },
+      {
+        "path": "site/assets/barlow-semi-condensed-latin-700-normal-BpqDG8I9.woff2",
+        "bytes": 23244,
+        "sha256": "fb958c8c20a05552ac8a85d925d96028d52565792650e941a5fe96b6997aa5cb"
+      },
+      {
+        "path": "site/assets/client-CV7x7gqQ.js",
+        "bytes": 209426,
+        "sha256": "a63d1285597eb4b66a538ec88886810986c8664f2681a013cade8157edcc14ba"
+      },
+      {
+        "path": "site/assets/compare-WcaqNNsd.js",
+        "bytes": 4588,
+        "sha256": "c25d9c99816cb5183cc30d3b5aca523da0ced33db896e80c5822be04c8d721b5"
+      },
+      {
+        "path": "site/assets/helium-DZElWC4m.js",
+        "bytes": 2900,
+        "sha256": "bf826196c0f48405ab0f65641af6162a23a8c88602c98689f2645618dbe97b4a"
+      },
+      {
+        "path": "site/assets/index-BQrK0G40.js",
+        "bytes": 471,
+        "sha256": "4988ff9bf9cd64a9300eed6a5b7826c6a88e75f5e5ed4aa06f697a59ef9c4055"
+      },
+      {
+        "path": "site/assets/index-CstGYLK3.js",
+        "bytes": 8054,
+        "sha256": "c419e5a47545576bf71f64e7780561d59e81e53bbadf526b28793913e9186bc5"
+      },
+      {
+        "path": "site/assets/index-CueKWi6O.js",
+        "bytes": 3971,
+        "sha256": "190dfdd9c077857a86783993d25c2714bebca674dea031f4e045ecd3668b4e4b"
+      },
+      {
+        "path": "site/assets/index-Df2B8mVZ.js",
+        "bytes": 497,
+        "sha256": "59e741992589a5c8b425084c69bc7f7523098807d474cb8cf398a7001a5bd7fe"
+      },
+      {
+        "path": "site/assets/modern-CZxKgLVB.js",
+        "bytes": 4427,
+        "sha256": "c7ac1eaabff4af7a3928f34a55e55ef5ad57e8c121434c735f4f11b789d045d2"
+      },
+      {
+        "path": "site/assets/modulepreload-polyfill-B5Qt9EMX.js",
+        "bytes": 711,
+        "sha256": "d2a32840421496e872ade591618d2fa5c33797605d1aec04301717e5a90757d0"
+      },
+      {
+        "path": "site/catalog-current.json",
+        "bytes": 2454391,
+        "sha256": "9a62f8b15bdf9138563d651e0d5e4d4cde03c752d6f5c3d632b2f222d75ae5e6"
+      },
+      {
+        "path": "site/index.html",
+        "bytes": 889,
+        "sha256": "fafc5544bdc81a553afc7e61ba2b489c8ca34854b3ed7176c953386d0bf44de6"
+      }
+    ]
+  },
+  "root_entry_sha256": "28716280f91c6c53e65e94998fca1dba9eec8d7e90d1072e26bc2beb1859d826"
+}
