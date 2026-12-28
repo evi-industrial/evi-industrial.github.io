@@ -21,6 +21,7 @@ export function NumberField({value,onRawChange,decimals=0,minFraction=0,onFocus,
  const significant=e.target.value.slice(0,e.target.selectionStart??e.target.value.length).replace(/,/g,'').length;
  caret.current=caretAfterGrouping(formatNumber(raw),significant);setDraft(raw);onRawChange(raw);}}/>;
 }
+export function PercentField(props:NumberFieldProps){return <span className="percent-control"><NumberField {...props}/><span aria-hidden="true">%</span></span>;}
 export function ItemIcon({id,size=26,blueprint=false}:{id:number;size?:number;blueprint?:boolean}){
   const [attempt,setAttempt]=useState(0);useEffect(()=>setAttempt(0),[id,blueprint]);
   return attempt>=(blueprint?2:1)?<span className="item-fallback" role="img" aria-label="Icon unavailable" style={{width:size,height:size}}>{blueprint?'▤':'◇'}</span>:<img alt="" data-item-icon={id} width={size} height={size} src={`https://images.evetech.net/types/${id}/${blueprint&&attempt===0?'bp':'icon'}?size=${size>32?64:32}`} onError={()=>setAttempt(n=>n+1)}/>;
