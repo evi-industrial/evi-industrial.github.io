@@ -162,3 +162,6 @@ PI metric and cost cards must start at the same horizontal baseline. No permanen
 
 
 PI operational layout: What to Produce occupies the left column; What to Buy and Use from Inventory share an independently stacked right column, with one standard 12px gap. Inventory starts immediately below purchases, even when production is taller. Character Plan spans the full width below both columns. On narrow screens use one column in semantic order; if no production card exists, the purchase stack uses the full width. Never insert a full-width inventory row merely because the production table is taller.
+
+
+Settings secondary navigation must accommodate its actual child count: General has three equal buttons in one row, Inventory has two. Full shared content width, no orphaned row, same neutral selected border and accent text as Materials; mobile may wrap label text but not create an orphan button. Results product context is the compact header inside the sale-price card, not an independent floating row; align its left/right edges with the card metrics, keep the product icon, quantity and plan action intact. Verify desktop and mobile geometry and computed selection colors. Do not modify financial calculations for a composition-only correction.
