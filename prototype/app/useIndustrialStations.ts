@@ -7,19 +7,23 @@ import type {CharacterClaims} from '../sso.ts';
 import type {BlueprintRecord,IndustryJob,Revision} from '../esi-production-assets.ts';
 import {mapConcurrent} from '../concurrent.ts';
 
-type Props={enabled:boolean;active:boolean;characters:readonly CharacterClaims[];assets:readonly StationCandidate[];blueprints:Readonly<Record<string,Revision<BlueprintRecord[]>>>;jobs:Readonly<Record<string,Revision<IndustryJob[]>>>;saved:readonly (string|null|undefined)[];pilot?:string;refresh:number};
-export function useIndustrialStations({enabled,active,characters,assets,blueprints,jobs,saved,pilot,refresh}:Props){
+export type FacilityActivity='manufacturing'|'reaction'|'reprocessing';
+type Props={activity:FacilityActivity;enabled:boolean;active:boolean;characters:readonly CharacterClaims[];assets:readonly StationCandidate[];blueprints:Readonly<Record<string,Revision<BlueprintRecord[]>>>;jobs:Readonly<Record<string,Revision<IndustryJob[]>>>;saved:readonly (string|null|undefined)[];pilot?:string;refresh:number};
+export function useIndustrialStations({activity,enabled,active,characters,assets,blueprints,jobs,saved,pilot,refresh}:Props){
  const auth=JSON.stringify(characters.map(c=>[c.id,[...c.scopes].sort()]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
  const [state,setState]=useState<{auth:string;stations:StationCandidate[]}>({auth:'',stations:[]});
+ const [searchResults,setSearchResults]=useState<{auth:string;byActivity:Partial<Record<FacilityActivity,StationCandidate[]>>}>({auth:'',byActivity:{}});
  const [searching,setSearching]=useState(false),[outcome,setOutcome]=useState<'idle'|'found'|'empty'|'error'|'partial'>('idle');
  const searchAbort=useRef<AbortController|null>(null),attempted=useRef(new Set<string>());
  const current=useMemo(()=>enabled&&state.auth===auth?state.stations:[],[enabled,state,auth]);
- const stations=useMemo(()=>mergeStations(assets,current),[assets,current]);
+ const scoped=useMemo(()=>enabled&&searchResults.auth===auth?searchResults.byActivity:{},[enabled,auth,searchResults]);
+ const stations=useMemo(()=>mergeStations(assets,current,...Object.values(scoped)),[assets,current,scoped]);
+ const activityStations=useMemo(()=>mergeStations(assets,current,scoped[activity]??[]),[assets,current,scoped,activity]);
  const permitted=useMemo(()=>characters.filter(c=>c.scopes.includes(structureScope)).map(c=>c.id),[characters]);
  const canSearch=characters.some(c=>c.scopes.includes(searchScope)&&c.scopes.includes(structureScope));
  const publish=useCallback((list:readonly StationCandidate[])=>{if(!list.length)return;setState(old=>({auth,stations:mergeStations(old.auth===auth?old.stations:[],list)}));},[auth]);
  const resolve=useCallback((s:StationCandidate,signal:AbortSignal)=>characterData.station({...s,characterIds:s.kind==='structure'?[...new Set([...s.characterIds.filter(id=>permitted.includes(id)),...permitted])]:s.characterIds},signal).then(result=>({...result,characterIds:s.characterIds})),[permitted]);
- useEffect(()=>{attempted.current.clear();searchAbort.current?.abort();setSearching(false);setOutcome('idle');return()=>searchAbort.current?.abort();},[auth,enabled,refresh]);
+ useEffect(()=>{attempted.current.clear();searchAbort.current?.abort();setSearching(false);setOutcome('idle');return()=>searchAbort.current?.abort();},[auth,enabled,refresh,activity]);
  const evidence=useMemo(()=>{
   const list:StationCandidate[]=[];const add=(id:string,owner?:string)=>{const s=stationCandidate(id,owner?[owner]:[]);if(s)list.push(s);};
   for(const id of saved)if(id)add(id);
@@ -56,10 +60,10 @@ export function useIndustrialStations({enabled,active,characters,assets,blueprin
    if(ctrl.signal.aborted)return;
    const truncated=candidates.length>40;let found=0;await mapConcurrent(candidates.slice(0,40),2,async s=>{
     const existing=stations.find(n=>n.id===s.id&&n.name&&n.systemId!==null);
-    try{const result=existing??await resolve(s,ctrl.signal);if(!ctrl.signal.aborted){publish([result]);found++;}}catch{failures++;}
+    try{const result=existing??await resolve(s,ctrl.signal);if(!ctrl.signal.aborted){setSearchResults(old=>({auth,byActivity:{...(old.auth===auth?old.byActivity:{}),[activity]:mergeStations(old.auth===auth?old.byActivity[activity]??[]:[],[result])}}));found++;}}catch{failures++;}
    });
    if(!ctrl.signal.aborted)setOutcome(truncated||failures?(found?'partial':'error'):found?'found':'empty');
   }catch{if(!ctrl.signal.aborted)setOutcome('error');}finally{if(!ctrl.signal.aborted)setSearching(false);}
  };
- return {stations,search,searching,outcome,canSearch};
+ return {stations,activityStations,search,searching,outcome,canSearch};
 }
