@@ -419,8 +419,8 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .requirements .reaction-plan .reaction-runs{width:70px}.requirements .reaction-plan .reaction-output{width:90px}.requirements .reaction-plan .reaction-state{width:94px}
 .requirements .reaction-plan .reaction-inputs>td{padding:8px!important;background:var(--result-surface)!important}
 .reaction-ingredient-wrap{width:100%;overflow-x:auto;min-width:0;border:1px solid var(--border);border-radius:5px}
-.requirements .reaction-plan .reaction-ingredient-table{table-layout:fixed;width:100%;min-width:510px;margin:0}
-.reaction-ingredient-table .ingredient-name{width:auto}.reaction-ingredient-table .ingredient-needed,.reaction-ingredient-table .ingredient-missing{width:70px}.reaction-ingredient-table .ingredient-status{width:94px}.reaction-ingredient-table .ingredient-price{width:106px}.reaction-ingredient-table .ingredient-shipping{width:48px}
+.requirements .reaction-plan .reaction-ingredient-table{table-layout:fixed;width:100%;min-width:560px;margin:0}
+.reaction-ingredient-table .ingredient-name{width:auto}.reaction-ingredient-table .ingredient-needed,.reaction-ingredient-table .ingredient-missing{width:82px}.reaction-ingredient-table .ingredient-status{width:94px}.reaction-ingredient-table .ingredient-price{width:106px}.reaction-ingredient-table .ingredient-shipping{width:48px}
 .requirements .reaction-ingredient-table :is(th,td){text-align:left!important;vertical-align:middle;white-space:normal;padding:6px!important}
 .requirements .reaction-ingredient-table :is(th,td):last-child{text-align:center!important}
 .requirements .reaction-ingredient-table tbody tr>td,.requirements .reaction-ingredient-table tbody tr:hover>td,.requirements .reaction-ingredient-table tbody tr:focus-within>td{background:var(--result-surface)!important}
@@ -559,3 +559,14 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
  .settings-refresh-grid{gap:var(--control-gap);padding:8px}
  .settings-refresh-grid small{overflow-wrap:normal;word-break:normal}
 }
+
+/* Shared table scroll ports keep the category title/actions fixed; only table content scrolls. */
+.eim-table-viewport{overflow-x:auto;min-width:0;max-width:100%;scrollbar-width:thin;scrollbar-color:#666 var(--result-surface)}
+.eim-table-viewport:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.eim-table-viewport .table-scroll-hint{position:sticky;left:0;display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;padding:4px 8px;color:var(--muted);font-size:12px;font-weight:500;line-height:1.3;background:var(--result-surface)}
+.material-block:has(>.eim-table-viewport){overflow:hidden}
+.material-tables{overflow:visible}
+.stock-panel .material-block table,.ledger-sales table,.ledger-installation table,.ice-missing table,.ice-summary table{min-width:0}
+.stock-panel .material-block .item>span{overflow-wrap:normal;word-break:normal}
+.requirements .reaction-ingredient-table :is(th,td){overflow-wrap:normal;word-break:normal}
+.requirements .reaction-ingredient-table :is(th,td):nth-child(2),.requirements .reaction-ingredient-table :is(th,td):nth-child(3){padding-inline:6px!important}
