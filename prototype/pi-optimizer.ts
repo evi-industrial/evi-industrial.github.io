@@ -16,8 +16,8 @@ export function deadlineWindows(assignments:readonly PIAssignment[],recipes:Read
  function depth(id:number,reverse:boolean):number{const memo=reverse?down:up;const old=memo.get(id);if(old!==undefined)return old;const linked=reverse?[...ids].filter(x=>edges.get(x)!.includes(id)):edges.get(id)!;const n=1+Math.max(0,...linked.map(x=>depth(x,reverse)));memo.set(id,n);return n;}
  const windows=new Map<number,number>();for(const id of ids){const tier=recipes.get(id)!.tier,cap=tier===1?schedule.extractHours:tier===2?schedule.p2Hours:schedule.p3Hours;windows.set(id,Math.min(cap,Math.floor(deadline/(depth(id,false)+depth(id,true)-1))));}return windows;
 }
-export function optimizePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,profiles:readonly PIProfile[],schedule:PISchedule,options:PIOptions,prices:ReadonlyMap<number,bigint>,cost:CostOptions,freeIngredients:ReadonlyMap<number,number>=new Map()){
- validateSchedule(schedule);validatePIOptions(options);if(cost.logistics!==null&&cost.logistics<0n)throw Error('Invalid PI expenses');const capacity=availablePlanets(profiles),baseline=shoppingCost(need,prices,cost.brokerBps);
+export function optimizePI(need:ReadonlyMap<number,number>,recipes:ReadonlyMap<number,PIRecipe>,profiles:readonly PIProfile[],schedule:PISchedule,options:PIOptions,prices:ReadonlyMap<number,bigint>,cost:CostOptions,freeIngredients:ReadonlyMap<number,number>=new Map(),baselinePrices:ReadonlyMap<number,bigint>=prices){
+ validateSchedule(schedule);validatePIOptions(options);if(cost.logistics!==null&&cost.logistics<0n)throw Error('Invalid PI expenses');const capacity=availablePlanets(profiles),baseline=shoppingCost(need,baselinePrices,cost.brokerBps);
  const actions=reachablePI(need,recipes).filter(id=>{const r=recipes.get(id);return r&&r.tier>=1&&r.tier<=3;}).sort((a,b)=>a-b);
  const missing=reachablePI(need,recipes).filter(id=>!prices.has(id));
  function evaluate(assignments:PIAssignment[]){const windows=deadlineWindows(assignments,recipes,schedule,options.deadlineHours),p=evaluatePI(need,recipes,assignments,schedule,capacity,prices,windows,freeIngredients);

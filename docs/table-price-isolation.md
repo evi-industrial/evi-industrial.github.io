@@ -1,0 +1,5 @@
+# Independent table price references
+
+Global Settings supplies defaults only. Each canonical Materials group and each Blueprint/Advanced/Basic formula group stores an independent plan-scoped reference. Manual overrides still take priority. All canonical costs, summaries and saved plans read the same model. A forecast-only PI purchase table uses independent alternative purchase prices while the baseline remains the actual direct material ledger. Reaction ingredient inspection and invention target tables have independent reference scenarios, not new actual expenditures. Unknown quotes render 0.00* as a display placeholder only; canonical null remains unknown and cannot establish verified profit. An explicit manual zero remains valid. A buy quote is a reference, not guaranteed procurement.
+
+Checks: changing one table cannot alter another table reference or product sale reference, global Settings, manual price, inventory, or recorded purchases. Verify exact cost delta, persistence, reset behavior, and missing quotes; verify both formula tiers and alternate route tables in browser. Release only via the exact tested candidate and next-only scope gate.
