@@ -570,3 +570,5 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .stock-panel .material-block .item>span{overflow-wrap:normal;word-break:normal}
 .requirements .reaction-ingredient-table :is(th,td){overflow-wrap:normal;word-break:normal}
 .requirements .reaction-ingredient-table :is(th,td):nth-child(2),.requirements .reaction-ingredient-table :is(th,td):nth-child(3){padding-inline:6px!important}
+
+@media(max-width:680px){.facility-picker:not(.reprocessing-picker) .facility-fields>label:has(.percent-control){grid-column:1/-1}.facility-picker .facility-fields>label:has(.percent-control) .percent-control{max-width:100%}}
