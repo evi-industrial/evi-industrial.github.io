@@ -30,13 +30,14 @@ function verify(dir,receiptPath,candidate,run,attempt){
  requireValue(typeof receipt.reviewScope==='string'&&receipt.reviewScope.trim().length>=10,'Missing review scope');
  const files=new Map(m.files.map(x=>[x.path,x]));
  requireValue(Array.isArray(receipt.screens)&&receipt.screens.length>0&&receipt.screens.every(s=>typeof s==='string'&&s.trim()),'Missing affected screens');
- requireValue(Array.isArray(receipt.coverage),'Missing coverage');
+ requireValue(new Set(receipt.screens).size===receipt.screens.length,'Duplicate screen scope');
+ requireValue(Array.isArray(receipt.coverage)&&receipt.coverage.length===receipt.screens.length*widths.length*locales.length,'Missing or extra coverage');
  const opened=new Set();
  for(const s of receipt.screens)for(const width of widths)for(const locale of locales){
   const rows=receipt.coverage.filter(x=>x.screen===s&&x.viewport===width&&x.locale===locale);
   requireValue(rows.length===1,'Missing/duplicate coverage '+s+' '+width+' '+locale);
   const row=rows[0];requireValue(typeof row.notes==='string'&&row.notes.trim().length>=10&&Array.isArray(row.screenshots)&&row.screenshots.length>0,'Missing inspection notes/screenshots');
-  for(const ref of row.screenshots){const file=files.get(ref.path);requireValue(file&&file.sha256===ref.sha256,'Invalid screenshot reference');requireValue(ref.path.includes(String(width)),'Screenshot viewport filename mismatch');opened.add(ref.path);}
+  for(const ref of row.screenshots){const file=files.get(ref.path);requireValue(file&&file.sha256===ref.sha256,'Invalid screenshot reference');const tokens=path.basename(ref.path).split(/[._-]/);requireValue(tokens.includes(String(width))&&tokens.includes(locale),'Screenshot viewport/locale filename mismatch');opened.add(ref.path);}
  }
  requireValue(Object.keys(receipt.criteria??{}).sort().join(',')===ids.join(','),'Missing/extra criteria');
  for(const id of ids){const c=receipt.criteria[id];requireValue(c.status==='PASS',id+' '+c.status);requireValue(typeof c.notes==='string'&&c.notes.trim().length>=10&&Array.isArray(c.evidence)&&c.evidence.length>0,id+' missing evidence');for(const e of c.evidence)requireValue(typeof e==='string'&&(opened.has(e)||e==='CI:'+run+':'+attempt),id+' invalid evidence reference');if(id!=='V13')requireValue(c.evidence.some(e=>opened.has(e)),id+' requires rendered evidence');}
@@ -49,7 +50,7 @@ function selfTest(){
   generate(dir,candidate,run,attempt);const r=read(path.join(dir,'review-template.json')),m=read(path.join(dir,'evidence-manifest.json'));r.base='b'.repeat(40);r.reviewer='Synthetic test reviewer';r.reviewerKind='human';r.reviewedAt='2026-12-28T00:00:00Z';r.reviewScope='Synthetic validator test only';r.screens=['Design'];r.coverage=widths.flatMap(w=>locales.map(l=>{const f=m.files.find(x=>x.path==='design-'+l+'-'+w+'.png');return {screen:'Design',viewport:w,locale:l,screenshots:[{path:f.path,sha256:f.sha256}],notes:'Synthetic test notes'};}));
   const save=()=>fs.writeFileSync(receiptPath,JSON.stringify(r));save();assert.throws(()=>verify(dir,receiptPath,candidate,run,attempt),/UNVERIFIED/);
   for(const id of ids)r.criteria[id]={status:'PASS',evidence:[m.files[0].path],notes:'Synthetic positive test only'};save();verify(dir,receiptPath,candidate,run,attempt);
-  r.criteria.V04.status='FAIL';save();assert.throws(()=>verify(dir,receiptPath,candidate,run,attempt),/V04 FAIL/);r.criteria.V04.status='PASS';const row=r.coverage.pop();save();assert.throws(()=>verify(dir,receiptPath,candidate,run,attempt),/coverage/);r.coverage.push(row);save();assert.throws(()=>verify(dir,receiptPath,candidate,'124',attempt),/Wrong candidate/);fs.appendFileSync(path.join(dir,m.files[0].path),'tamper');assert.throws(()=>verify(dir,receiptPath,candidate,run,attempt),/Screenshot bytes/);
+  r.criteria.V04.status='FAIL';save();assert.throws(()=>verify(dir,receiptPath,candidate,run,attempt),/V04 FAIL/);r.criteria.V04.status='PASS';const row=r.coverage.pop();save();assert.throws(()=>verify(dir,receiptPath,candidate,run,attempt),/coverage/);r.coverage.push(row);const wrongLocale=r.coverage[0].screenshots;r.coverage[0].screenshots=r.coverage[1].screenshots;save();assert.throws(()=>verify(dir,receiptPath,candidate,run,attempt),/viewport\/locale/);r.coverage[0].screenshots=wrongLocale;save();assert.throws(()=>verify(dir,receiptPath,candidate,'124',attempt),/Wrong candidate/);fs.appendFileSync(path.join(dir,m.files[0].path),'tamper');assert.throws(()=>verify(dir,receiptPath,candidate,run,attempt),/Screenshot bytes/);
   console.log('PASS validator rejects UNVERIFIED, FAIL, incomplete coverage, wrong run and altered screenshot');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 }

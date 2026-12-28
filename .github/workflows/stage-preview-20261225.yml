@@ -26,6 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           receipt=docs/visual-review-receipt.json
+          test "$GITHUB_REF_NAME" = develop/industry-manager-consolidation
           test -f "$receipt" || { echo 'UNVERIFIED: actual visual review receipt missing'; exit 1; }
           candidate="$(jq -er .candidate "$receipt")"
           base="$(jq -er .base "$receipt")"
@@ -38,6 +39,8 @@ jobs:
           test "$(jq -r .path <<< "$info")" = ".github/workflows/architecture-spike.yml"
           test "$(jq -r .head_branch <<< "$info")" = "develop/industry-manager-consolidation"
           test "$(jq -r .conclusion <<< "$info")" = success
+          git fetch --no-tags origin "$candidate"
+          test -z "$(git diff --name-only "$candidate" HEAD | grep -v '^docs/visual-review-receipt\.json$' || true)"
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
           printf 'candidate=%s\nbase=%s\nrun=%s\nattempt=%s\n' "$candidate" "$base" "$run" "$attempt" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
