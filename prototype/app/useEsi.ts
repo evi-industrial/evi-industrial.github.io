@@ -51,7 +51,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const [moduleAuth,setModuleAuth]=useState('');
  const [moduleErrors,setModuleErrors]=useState<Record<string,boolean>>({});
  const stationNames=useRef(new Map<string,{name:string;systemId:number;typeId?:number}>());
- const [observationAt,setObservationAt]=useState<number|null>(null),[inventoryClock,setInventoryClock]=useState(Date.now());const previousInventoryRefresh=useRef(0);const [moduleVersion,refreshModules]=useState(0),[manualRefreshVersion,refreshManual]=useState(0);
+ const [observationAt,setObservationAt]=useState<number|null>(null),[inventoryClock,setInventoryClock]=useState(Date.now());const previousInventoryRefresh=useRef(0);const [industryVersion,refreshIndustryModules]=useState(0),[colonyListVersion,refreshColonyList]=useState(0),[manualRefreshVersion,refreshManual]=useState(0),[characterRefreshVersion,refreshCharacterVersion]=useState(0),[planetaryRefreshVersion,refreshPlanetaryVersion]=useState(0);
  const emptySkills=useMemo(()=>({} as Record<string,SkillSummary>),[]),emptyErrors=useMemo(()=>({} as Record<string,boolean>),[]),emptyStations=useMemo(()=>[] as StationCandidate[],[]);
  const bp=useMemo(()=>new Set([...catalog.recipes.values()].map(r=>r.blueprintId)),[catalog]);
  const enabled=canConnect();
@@ -62,9 +62,11 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const ids=selection?(selection.characterIds??characters.filter(c=>c.scopes.includes(assetScope)).map(c=>c.id)):[],key=[...new Set(ids)].sort().join(',');
  const authKey=authorizationKey(characters);
  const selected=selection!==undefined;
+ const inventoryTarget=JSON.stringify([selection?.characterIds===null?'all':selection?.characterIds?[...selection.characterIds].sort():null,selection?.stationId??null]);
+ const previousInventoryTarget=useRef(inventoryTarget);
  useEffect(()=>{
   setStationNamesLoading(false);
-  const explicit=version!==previousInventoryRefresh.current;previousInventoryRefresh.current=version;
+  const explicit=version!==previousInventoryRefresh.current||inventoryTarget!==previousInventoryTarget.current;previousInventoryRefresh.current=version;previousInventoryTarget.current=inventoryTarget;
   if(!enabled||!selected||!key||accountStatus!=='ready'){setStatus('idle');return;}
   const scopeIds=key.split(',');
   if(scopeIds.some(id=>!characters.some(c=>c.id===id&&c.scopes.includes(assetScope)))){setStatus('error');return;}
@@ -105,10 +107,10 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
    if(!ctrl.signal.aborted){setBatch(namedBatch());setStationNamesLoading(false);persist();}
   }catch{if(!ctrl.signal.aborted){setStatus('error');setStationNamesLoading(false);}}})();
   return()=>ctrl.abort();
- },[enabled,selected,key,authKey,accountStatus,bp,version,catalog.release]);
- // Hydrate all valid module snapshots together; only then enqueue missing revisions.
- useEffect(()=>{
-  if(moduleAuth!==authKey||!selected||!enabled){setSkills({});setBlueprints({});setColonies({});setJobs({});setModuleErrors({});}setModuleAuth(authKey);
+ },[enabled,selected,key,authKey,accountStatus,bp,version,catalog.release,inventoryTarget]);
+ // Clear only when authorization changes, not when a section requests its own revision.
+ useEffect(()=>{if(moduleAuth!==authKey||!selected||!enabled){setSkills({});setBlueprints({});setColonies({});setJobs({});setModuleErrors({});}setModuleAuth(authKey);},[authKey,selected,enabled]);
+ const syncModules=(group:'industry'|'planetary')=>{
   if(!enabled||!selected||accountStatus!=='ready'||!characters.length)return;
   const ctrl=new AbortController();const work:Array<(epoch:string|null)=>Promise<(()=>Promise<void>)|null>>=[],pending:Array<()=>void>=[];let timer:ReturnType<typeof setTimeout>|undefined;
   const flush=()=>{if(timer!==undefined)clearTimeout(timer);timer=undefined;if(ctrl.signal.aborted)return;for(const publish of pending.splice(0))publish();};
@@ -126,13 +128,15 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
    });
   };
   // Economic dependencies are enqueued before colony details and cosmetic metadata.
-  for(const c of characters)if(c.scopes.includes(skillScope))add(c.id,'skills',()=>characterData.skillsRevision(c.id,ctrl.signal),v=>setSkills(old=>({...old,[c.id]:v.data})));
-  for(const c of characters)if(c.scopes.includes(blueprintScope))add(c.id,'blueprints',()=>productionAssets.blueprints(c.id,ctrl.signal),v=>setBlueprints(old=>({...old,[c.id]:v})));
-  for(const c of characters)if(c.scopes.includes(jobScope))add(c.id,'jobs',()=>productionAssets.jobs(c.id,ctrl.signal),v=>setJobs(old=>({...old,[c.id]:v})));
-  for(const c of characters)if(c.scopes.includes(planetScope))add(c.id,'colonies',()=>productionAssets.colonies(c.id,ctrl.signal),v=>setColonies(old=>({...old,[c.id]:v})));
+  if(group==='industry')for(const c of characters)if(c.scopes.includes(skillScope))add(c.id,'skills',()=>characterData.skillsRevision(c.id,ctrl.signal),v=>setSkills(old=>({...old,[c.id]:v.data})));
+  if(group==='industry')for(const c of characters)if(c.scopes.includes(blueprintScope))add(c.id,'blueprints',()=>productionAssets.blueprints(c.id,ctrl.signal),v=>setBlueprints(old=>({...old,[c.id]:v})));
+  if(group==='industry')for(const c of characters)if(c.scopes.includes(jobScope))add(c.id,'jobs',()=>productionAssets.jobs(c.id,ctrl.signal),v=>setJobs(old=>({...old,[c.id]:v})));
+  if(group==='planetary')for(const c of characters)if(c.scopes.includes(planetScope))add(c.id,'colonies',()=>productionAssets.colonies(c.id,ctrl.signal),v=>setColonies(old=>({...old,[c.id]:v})));
   void (async()=>{const epoch=await cacheContext(authKey);if(ctrl.signal.aborted)return;const loads=await Promise.all(work.map(w=>w(epoch)));if(ctrl.signal.aborted)return;flush();await mapConcurrent(loads.filter((w):w is ()=>Promise<void>=>w!==null),4,w=>w());flush();})();
   return()=>{ctrl.abort();if(timer!==undefined)clearTimeout(timer);pending.length=0;};
- },[enabled,selected,authKey,accountStatus,moduleVersion]);
+ };
+ useEffect(()=>syncModules('industry'),[enabled,selected,authKey,accountStatus,industryVersion]);
+ useEffect(()=>syncModules('planetary'),[enabled,selected,authKey,accountStatus,colonyListVersion]);
  const validBatch=selected&&enabled&&accountStatus==='ready'&&batch&&batchAuth===authKey&&batch.characters.join(',')===key?batch:null;
  const stationId=selection?.stationId??'';
  // Expiry invalidates verified stock locally, without scheduling another download.
@@ -146,5 +150,5 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const validBlueprints=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(blueprints).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(blueprintScope)))): {},[modulesValid,blueprints,characters]);
  const validJobs=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(jobs).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(jobScope)))): {},[modulesValid,jobs,characters]);
  const validColonies=useMemo(()=>modulesValid?Object.fromEntries(Object.entries(colonies).filter(([id,r])=>characters.some(c=>c.id===id&&c.scopes.includes(planetScope)))): {},[modulesValid,colonies,characters]);
- return {enabled,characters,accountStatus,error,loginPending,login,remove,reload,refreshVersion:version,manualRefreshVersion,refresh:()=>{refreshManual(x=>x+1);refresh(x=>x+1);refreshModules(x=>x+1);},status,refreshInventory:()=>refresh(x=>x+1),stationNamesLoading,stations:validBatch?.stations??emptyStations,inventory,retainedInventory,moduleErrors:modulesValid?moduleErrors:emptyErrors,skills:modulesValid?skills:emptySkills,blueprints:validBlueprints,jobs:validJobs,colonies:validColonies,scope:validBatch?'esi:'+key+':'+stationId:null,observedAt:validBatch?observationAt:null,inventoryExpiresAt:validBatch?.expiresAt??null};
+ return {enabled,characters,accountStatus,error,loginPending,login,remove,reload,refreshVersion:version,manualRefreshVersion,characterRefreshVersion,planetaryRefreshVersion,refresh:()=>{refreshManual(x=>x+1);refresh(x=>x+1);refreshIndustryModules(x=>x+1);refreshColonyList(x=>x+1);refreshCharacterVersion(x=>x+1);refreshPlanetaryVersion(x=>x+1);},refreshCharacters:()=>{refreshCharacterVersion(x=>x+1);refreshIndustryModules(x=>x+1);refreshColonyList(x=>x+1);},refreshIndustry:()=>refreshIndustryModules(x=>x+1),refreshPlanetary:()=>{refreshColonyList(x=>x+1);refreshPlanetaryVersion(x=>x+1);},status,refreshInventory:()=>refresh(x=>x+1),stationNamesLoading,stations:validBatch?.stations??emptyStations,inventory,retainedInventory,moduleErrors:modulesValid?moduleErrors:emptyErrors,skills:modulesValid?skills:emptySkills,blueprints:validBlueprints,jobs:validJobs,colonies:validColonies,scope:validBatch?'esi:'+key+':'+stationId:null,observedAt:validBatch?observationAt:null,inventoryExpiresAt:validBatch?.expiresAt??null};
 }

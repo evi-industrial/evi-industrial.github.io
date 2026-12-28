@@ -14,7 +14,8 @@ export function useIndustrialStations({activity,enabled,active,characters,assets
  const [state,setState]=useState<{auth:string;stations:StationCandidate[]}>({auth:'',stations:[]});
  const [searchResults,setSearchResults]=useState<{auth:string;byActivity:Partial<Record<FacilityActivity,StationCandidate[]>>}>({auth:'',byActivity:{}});
  const [searching,setSearching]=useState(false),[outcome,setOutcome]=useState<'idle'|'found'|'empty'|'error'|'partial'>('idle');
- const searchAbort=useRef<AbortController|null>(null),attempted=useRef(new Set<string>());
+ const searchAbort=useRef<AbortController|null>(null),pullAbort=useRef<AbortController|null>(null),attempted=useRef(new Set<string>());
+ const [pulling,setPulling]=useState(false),[pullError,setPullError]=useState(false);
  const current=useMemo(()=>enabled&&state.auth===auth?state.stations:[],[enabled,state,auth]);
  const scoped=useMemo(()=>enabled&&searchResults.auth===auth?searchResults.byActivity:{},[enabled,auth,searchResults]);
  const stations=useMemo(()=>mergeStations(assets,current,...Object.values(scoped)),[assets,current,scoped]);
@@ -23,7 +24,7 @@ export function useIndustrialStations({activity,enabled,active,characters,assets
  const canSearch=characters.some(c=>c.scopes.includes(searchScope)&&c.scopes.includes(structureScope));
  const publish=useCallback((list:readonly StationCandidate[])=>{if(!list.length)return;setState(old=>({auth,stations:mergeStations(old.auth===auth?old.stations:[],list)}));},[auth]);
  const resolve=useCallback((s:StationCandidate,signal:AbortSignal)=>characterData.station({...s,characterIds:s.kind==='structure'?[...new Set([...s.characterIds.filter(id=>permitted.includes(id)),...permitted])]:s.characterIds},signal).then(result=>({...result,characterIds:s.characterIds})),[permitted]);
- useEffect(()=>{attempted.current.clear();searchAbort.current?.abort();setSearching(false);setOutcome('idle');return()=>searchAbort.current?.abort();},[auth,enabled,refresh,activity]);
+ useEffect(()=>{attempted.current.clear();searchAbort.current?.abort();pullAbort.current?.abort();setSearching(false);setPulling(false);setPullError(false);setOutcome('idle');return()=>{searchAbort.current?.abort();pullAbort.current?.abort();};},[auth,enabled,refresh,activity]);
  const evidence=useMemo(()=>{
   const list:StationCandidate[]=[];const add=(id:string,owner?:string)=>{const s=stationCandidate(id,owner?[owner]:[]);if(s)list.push(s);};
   for(const id of saved)if(id)add(id);
@@ -65,5 +66,10 @@ export function useIndustrialStations({activity,enabled,active,characters,assets
    if(!ctrl.signal.aborted)setOutcome(truncated||failures?(found?'partial':'error'):found?'found':'empty');
   }catch{if(!ctrl.signal.aborted)setOutcome('error');}finally{if(!ctrl.signal.aborted)setSearching(false);}
  };
- return {stations,activityStations,search,searching,outcome,canSearch};
+ const pullStation=async(id:string|undefined)=>{
+  if(!enabled||!id||pulling)return;const candidate=stations.find(s=>s.id===id)??stationCandidate(id);if(!candidate)return;
+  pullAbort.current?.abort();const ctrl=new AbortController();pullAbort.current=ctrl;setPulling(true);setPullError(false);
+  try{const result=await resolve(candidate,ctrl.signal);if(!ctrl.signal.aborted)publish([result]);}catch{if(!ctrl.signal.aborted)setPullError(true);}finally{if(!ctrl.signal.aborted)setPulling(false);}
+ };
+ return {stations,activityStations,search,searching,outcome,canSearch,pullStation,pulling,pullError};
 }
