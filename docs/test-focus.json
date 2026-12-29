@@ -1,5 +1,5 @@
 {
-  "reason": "Actual rendered ES 1440 reaction ingredient shipping header clips; mobile reaction names wrap excessively. Fix shared table geometry and run new regression plus original Finance and open-state checks.",
+  "reason": "Actual candidate 5fc6a7b mobile Appearance screenshot shows fixed 48px header wrapping into cache metrics. Correct wrapping headers and add independent containment regression; keep four existing targeted regressions.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
@@ -7,7 +7,8 @@
         "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls",
         "capture open menus and detailed interface states ES",
         "capture open menus and detailed interface states EN",
-        "expanded reaction ingredients preserve readable names and shipping header without desktop scroll"
+        "expanded reaction ingredients preserve readable names and shipping header without desktop scroll",
+        "wrapping card headers contain their actions without overlapping content"
       ]
     }
   ],

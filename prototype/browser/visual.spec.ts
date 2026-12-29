@@ -190,3 +190,11 @@ test('expanded reaction ingredients preserve readable names and shipping header 
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);await page.locator('.requirements').screenshot({path:'visual-review/reactions-readable-'+lang+'-'+width+'.png',animations:'disabled'});
  }}
 });
+
+
+test('wrapping card headers contain their actions without overlapping content',async({page})=>{
+ test.setTimeout(60000);await seedDemo(page);await page.goto('/app.html');
+ for(const lang of ['ES','EN']){const es=lang==='ES';await page.locator('.language-toggle').getByRole('button',{name:lang,exact:true}).click();await page.getByRole('button',{name:es?'Ajustes':'Settings',exact:true}).click();await page.locator('.settings-nav').getByRole('button',{name:'General',exact:true}).click();
+ for(const width of [1440,1024,390]){await page.setViewportSize({width,height:960});const card=page.locator('.settings-refresh-policy');await expect(card).toBeVisible();const geometry=await card.evaluate(e=>{const header=e.querySelector('.material-block-head')!,grid=e.querySelector('.settings-refresh-grid')!,h=header.getBoundingClientRect(),g=grid.getBoundingClientRect();return {header:{top:h.top,bottom:h.bottom,left:h.left,right:h.right,height:h.height},gridTop:g.top,children:[...header.querySelectorAll('h3,button')].map(c=>{const r=c.getBoundingClientRect();return {text:c.textContent,top:r.top,bottom:r.bottom,left:r.left,right:r.right};})};});expect(geometry.header.height).toBeGreaterThanOrEqual(48);expect(geometry.gridTop+1).toBeGreaterThanOrEqual(geometry.header.bottom);for(const c of geometry.children){expect(c.top+1,JSON.stringify(c)).toBeGreaterThanOrEqual(geometry.header.top);expect(c.bottom-1,JSON.stringify(c)).toBeLessThanOrEqual(geometry.header.bottom);expect(c.left+1).toBeGreaterThanOrEqual(geometry.header.left);expect(c.right-1).toBeLessThanOrEqual(geometry.header.right);}expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);await card.screenshot({path:'visual-review/refresh-header-'+lang+'-'+width+'.png',animations:'disabled'});
+ }}
+});
