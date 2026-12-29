@@ -575,3 +575,36 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 
 /* Preserve ingredient identity and shipping header; scroll the parent table only when expanded content needs extra space. */
 .requirements .reaction-plan>.material-block>.table-wrap>table:has(.reaction-inputs){min-width:620px}.requirements .reaction-ingredient-table .item>span,.requirements .reaction-plan .reaction-expand .item>span{overflow-wrap:normal;word-break:normal}.requirements .reaction-ingredient-table th:last-child{white-space:nowrap}
+
+/* Capacity-first planetary workspace, shared tokens and no duplicate matrix. */
+.pi-capacity-heading{margin:8px 0 0}.pi-capacity-heading h2{margin:0}
+.pi-capacity-actions,.planet-applied{display:flex;align-items:center;gap:var(--control-gap);flex-wrap:wrap;min-width:0}.pi-capacity-actions{justify-content:flex-end}.pi-capacity-actions>.table-action,.pi-detail-heading .table-action{width:34px;min-width:34px;height:34px;min-height:34px;opacity:1}
+.planet-identity{display:grid;gap:3px}.planet-identity-name,.pi-detail-name{display:flex;align-items:center;gap:7px;min-width:0}.planet-identity-name strong{min-width:0}.pi-freshness{display:inline-block;width:8px;height:8px;flex:none;border-radius:50%;background:#777}.pi-freshness-green{background:#73c99a}.pi-freshness-orange{background:#e2a24d}.pi-freshness-red{background:#ef6262}
+.planet-character-actions .action-remove{opacity:0;pointer-events:none}.planet-character-card:hover .action-remove,.planet-character-card:focus-within .action-remove,.planet-character-actions .action-remove:focus-visible{opacity:1;pointer-events:auto}.planet-character-actions .action-plus{opacity:1}
+.planet-character-body .planet-slot-strip .planet-slot{height:auto;min-height:128px;justify-content:flex-start;padding:7px 5px;gap:4px}.planet-slot-name{max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.planet-slot-product{display:flex;align-items:center;justify-content:center;gap:3px;max-width:100%;color:#ddd;min-width:0}.planet-slot-product>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.planet-slot-product img{flex:none}.planet-slot-timer{margin-top:auto}.planet-slot-strip .planet-program-expired{border-color:#b95555}.planet-slot-strip button.planet-slot:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pi-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.pi-detail-identity{display:flex;align-items:center;gap:12px;min-width:0;flex:1}.pi-detail-identity>div{min-width:0}.pi-detail-name h2{margin:0;overflow-wrap:anywhere}.pi-detail-facts{display:block;color:var(--muted);margin-top:4px}.pi-detail-heading .plan-row-actions{flex:none;align-items:center}.pi-detail-heading .plan-row-actions>button{min-height:34px}.pi-monitor .monitor-facilities-list{margin-top:12px}
+@media(max-width:680px){.pi-detail-heading .plan-row-actions{flex-basis:100%;justify-content:flex-start}.pi-capacity-actions{max-width:100%}.planet-character-body>.planet-slot-strip{min-width:720px}}
+@media(hover:none){.planet-character-actions .action-remove{opacity:0;pointer-events:auto}.planet-character-card:focus-within .action-remove{opacity:1}}
+/* Slider centers and ruler ticks share the same usable track, including both endpoints. */
+.sale-markup-track{--sale-thumb:16px}.sale-markup-track input[type=range]{appearance:none;-webkit-appearance:none;box-sizing:border-box;background:transparent}.sale-markup-track input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--control)}.sale-markup-track input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:var(--sale-thumb);height:var(--sale-thumb);border-radius:50%;background:var(--accent);border:0;margin-top:calc((6px - var(--sale-thumb))/2)}.sale-markup-track input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--control)}.sale-markup-track input[type=range]::-moz-range-thumb{width:var(--sale-thumb);height:var(--sale-thumb);border:0;border-radius:50%;background:var(--accent)}.sale-markup-ticks{display:block;margin-inline:calc(var(--sale-thumb)/2);height:18px;padding-top:0}.sale-markup-ticks span{position:absolute;top:3px;transform:translateX(-50%);left:calc(var(--tick)*5%)}
+.sale-markup-ticks span:nth-child(1){--tick:0}
+.sale-markup-ticks span:nth-child(2){--tick:1}
+.sale-markup-ticks span:nth-child(3){--tick:2}
+.sale-markup-ticks span:nth-child(4){--tick:3}
+.sale-markup-ticks span:nth-child(5){--tick:4}
+.sale-markup-ticks span:nth-child(6){--tick:5}
+.sale-markup-ticks span:nth-child(7){--tick:6}
+.sale-markup-ticks span:nth-child(8){--tick:7}
+.sale-markup-ticks span:nth-child(9){--tick:8}
+.sale-markup-ticks span:nth-child(10){--tick:9}
+.sale-markup-ticks span:nth-child(11){--tick:10}
+.sale-markup-ticks span:nth-child(12){--tick:11}
+.sale-markup-ticks span:nth-child(13){--tick:12}
+.sale-markup-ticks span:nth-child(14){--tick:13}
+.sale-markup-ticks span:nth-child(15){--tick:14}
+.sale-markup-ticks span:nth-child(16){--tick:15}
+.sale-markup-ticks span:nth-child(17){--tick:16}
+.sale-markup-ticks span:nth-child(18){--tick:17}
+.sale-markup-ticks span:nth-child(19){--tick:18}
+.sale-markup-ticks span:nth-child(20){--tick:19}
+.sale-markup-ticks span:nth-child(21){--tick:20}

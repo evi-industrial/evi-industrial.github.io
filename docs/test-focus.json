@@ -1,17 +1,19 @@
 {
-  "reason": "Exact 8c826df screenshots at 390px show clipped Settings last tab and mixed heights in same-row requirement/plan actions. Fix shared responsive composition; preserve previous regressions and add one containment/alignment test.",
+  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
       "titles": [
-        "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls",
-        "capture open menus and detailed interface states ES",
-        "capture open menus and detailed interface states EN",
-        "expanded reaction ingredients preserve readable names and shipping header without desktop scroll",
-        "wrapping card headers contain their actions without overlapping content",
-        "settings tabs have complete borders and dashboard price editing uses aligned responsive groups",
+        "planet capacity uses planner composition and persistent editable manual rows",
         "primary and secondary navigation share their respective states and page geometry",
-        "mobile peer navigation and plan actions fit and align within every row"
+        "capture optimized PI with configured demonstration characters and prices"
+      ]
+    },
+    {
+      "file": "browser/esi.spec.ts",
+      "titles": [
+        "isolated mocked production-origin SSO, encrypted vault, station and reload",
+        "isolated mocked alternate-path SSO, encrypted vault, station and reload"
       ]
     }
   ],
