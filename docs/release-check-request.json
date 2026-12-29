@@ -1,0 +1,6 @@
+{
+  "focusedCommit": "9ebe7090728d8ef21ff40185ff893faf58a39e5d",
+  "focusedRun": "52451301228",
+  "focusedAttempt": "1",
+  "reason": "All three original failed tests passed unchanged in focused CI; verify exact full release candidate and generate visual review evidence."
+}
