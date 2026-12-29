@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "aeaab77382e9dc72c5b9d12b07729dd077955d7e",
-  "focusedRun": "52486884239",
+  "focusedCommit": "b94df32f49513f5221cb58a5891121850ac2e126",
+  "focusedRun": "52488721016",
   "focusedAttempt": "1",
-  "reason": "Five focused browser checks passed without skipped/flaky tests; validate all 73 tests and capture exact candidate visual evidence."
+  "reason": "Eight focused checks passed without skipped/flaky tests. Freeze scope at 74 existing tests and request final exact release validation; no additional tests."
 }
