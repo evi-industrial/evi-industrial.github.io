@@ -1,0 +1,14 @@
+{
+  "reason": "Reconfirm the three original Finance selector failures after the code-only accessible-name fix; validate focused CI without changing test expectations.",
+  "browser": [
+    {
+      "file": "browser/visual.spec.ts",
+      "titles": [
+        "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls",
+        "capture open menus and detailed interface states ES",
+        "capture open menus and detailed interface states EN"
+      ]
+    }
+  ],
+  "engine": []
+}

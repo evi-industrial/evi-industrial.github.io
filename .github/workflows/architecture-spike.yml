@@ -1,10 +1,12 @@
 name: Architecture spike (no deployment)
 on:
+  workflow_dispatch:
   push:
     branches: ['develop/industry-manager-consolidation']
-    paths: ['prototype/**', '.github/workflows/architecture-spike.yml', '.agents/skills/visual-composition/SKILL.md', 'AGENTS.md']
+    paths: ['docs/release-check-request.json']
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -16,6 +18,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact successful focused run before full release checks
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = develop/industry-manager-consolidation
+          request=docs/release-check-request.json
+          test -f "$request"
+          source="$(jq -er .focusedCommit "$request")"
+          run="$(jq -er .focusedRun "$request")"
+          attempt="$(jq -er .focusedAttempt "$request")"
+          [[ "$source" =~ ^[a-f0-9]{40}$ && "$run" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]]
+          info="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run")"
+          test "$(jq -r .head_sha <<< "$info")" = "$source"
+          test "$(jq -r .run_attempt <<< "$info")" = "$attempt"
+          test "$(jq -r .head_branch <<< "$info")" = develop/industry-manager-consolidation
+          test "$(jq -r .path <<< "$info")" = .github/workflows/focused-checks.yml
+          test "$(jq -r .conclusion <<< "$info")" = success
+          git merge-base --is-ancestor "$source" HEAD
+          test -z "$(git diff --name-only "$source" HEAD | grep -v '^docs/release-check-request\.json$' || true)"
+          echo "Focused run $run attempt $attempt verified for $source; full release candidate $GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
