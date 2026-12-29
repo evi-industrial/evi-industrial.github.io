@@ -419,14 +419,14 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .requirements .reaction-plan .reaction-runs{width:70px}.requirements .reaction-plan .reaction-output{width:90px}.requirements .reaction-plan .reaction-state{width:94px}
 .requirements .reaction-plan .reaction-inputs>td{padding:8px!important;background:var(--result-surface)!important}
 .reaction-ingredient-wrap{width:100%;overflow-x:auto;min-width:0;border:1px solid var(--border);border-radius:5px}
-.requirements .reaction-plan .reaction-ingredient-table{table-layout:fixed;width:100%;min-width:560px;margin:0}
-.reaction-ingredient-table .ingredient-name{width:auto}.reaction-ingredient-table .ingredient-needed,.reaction-ingredient-table .ingredient-missing{width:82px}.reaction-ingredient-table .ingredient-status{width:94px}.reaction-ingredient-table .ingredient-price{width:106px}.reaction-ingredient-table .ingredient-shipping{width:48px}
+.requirements .reaction-plan .reaction-ingredient-table{table-layout:fixed;width:100%;min-width:600px;margin:0}
+.reaction-ingredient-table .ingredient-name{width:auto}.reaction-ingredient-table .ingredient-needed,.reaction-ingredient-table .ingredient-missing{width:82px}.reaction-ingredient-table .ingredient-status{width:94px}.reaction-ingredient-table .ingredient-price{width:106px}.reaction-ingredient-table .ingredient-shipping{width:68px}
 .requirements .reaction-ingredient-table :is(th,td){text-align:left!important;vertical-align:middle;white-space:normal;padding:6px!important}
 .requirements .reaction-ingredient-table :is(th,td):last-child{text-align:center!important}
 .requirements .reaction-ingredient-table tbody tr>td,.requirements .reaction-ingredient-table tbody tr:hover>td,.requirements .reaction-ingredient-table tbody tr:focus-within>td{background:var(--result-surface)!important}
 .requirements .reaction-ingredient-table tbody tr:last-child>td{border-bottom:0}
 .requirements .reaction-ingredient-table .value:hover{color:var(--accent)}
-@media(max-width:680px){.requirements .materials-pane .material-block table{min-width:530px}.requirements .blueprint-pane .material-block table{min-width:490px}.requirements .reaction-plan>.material-block>.table-wrap>table{min-width:420px}.requirements .reaction-ingredient-wrap{max-width:100%;overflow-x:auto}}
+@media(max-width:680px){.requirements .materials-pane .material-block table{min-width:530px}.requirements .blueprint-pane .material-block table{min-width:490px}.requirements .reaction-plan>.material-block>.table-wrap>table{min-width:510px}.requirements .reaction-ingredient-wrap{max-width:100%;overflow-x:auto}}
 
 .faq-page{padding:24px;max-width:100%;}.faq-intro{max-width:780px;margin-bottom:22px}.faq-page .faq-title{font-size:clamp(26px,3vw,36px);line-height:1.1}.faq-page .faq-intro>p,.faq-page .faq-answer{font-size:16px;line-height:1.65;color:#d0d0d0;font-weight:400}.faq-index{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 24px}.faq-index button{background:transparent;border-color:var(--border);min-height:38px}.faq-category{border-top:1px solid var(--border);padding:20px 0 4px;scroll-margin-top:90px}.faq-category>h2{font-size:22px;margin:0 0 8px}.faq-entry{padding:15px 0;border-bottom:1px solid var(--border)}.faq-entry:last-child{border-bottom:0}.faq-entry h3{font-size:19px;line-height:1.4;margin:0 0 6px}.faq-entry .faq-answer{margin:0;max-width:82ch}.faq-link{background:none;border:0;padding:0;min-height:0;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}.faq-link:hover:not(:disabled){background:none;color:#eee}.faq-example{color:#73c99a;font-weight:600}.character-tool-buttons p{padding:0 2px 4px}.account-panel .station-controls{grid-template-columns:minmax(0,1fr)}@media(max-width:680px){.faq-page{padding:16px}.faq-page .faq-answer,.faq-page .faq-intro>p{font-size:15px}.workspace-nav button{font-size:11px;min-width:0;white-space:normal}.faq-entry h3{font-size:17px}}
 
@@ -572,3 +572,6 @@ tbody tr:hover>td,tbody tr:focus-within>td{background:color-mix(in srgb,var(--ac
 .requirements .reaction-ingredient-table :is(th,td):nth-child(2),.requirements .reaction-ingredient-table :is(th,td):nth-child(3){padding-inline:6px!important}
 
 @media(max-width:680px){.facility-picker:not(.reprocessing-picker) .facility-fields>label:has(.percent-control){grid-column:1/-1}.facility-picker .facility-fields>label:has(.percent-control) .percent-control{max-width:100%}}
+
+/* Preserve ingredient identity and shipping header; scroll the parent table only when expanded content needs extra space. */
+.requirements .reaction-plan>.material-block>.table-wrap>table:has(.reaction-inputs){min-width:620px}.requirements .reaction-ingredient-table .item>span,.requirements .reaction-plan .reaction-expand .item>span{overflow-wrap:normal;word-break:normal}.requirements .reaction-ingredient-table th:last-child{white-space:nowrap}

@@ -1,12 +1,13 @@
 {
-  "reason": "Reconfirm the three original Finance selector failures after the code-only accessible-name fix; validate focused CI without changing test expectations.",
+  "reason": "Actual rendered ES 1440 reaction ingredient shipping header clips; mobile reaction names wrap excessively. Fix shared table geometry and run new regression plus original Finance and open-state checks.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
       "titles": [
         "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls",
         "capture open menus and detailed interface states ES",
-        "capture open menus and detailed interface states EN"
+        "capture open menus and detailed interface states EN",
+        "expanded reaction ingredients preserve readable names and shipping header without desktop scroll"
       ]
     }
   ],

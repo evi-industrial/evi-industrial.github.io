@@ -178,3 +178,15 @@ for(const locale of ['ES','EN'] as const)test('capture open menus and detailed i
   await page.locator('.requirement-tabs').getByRole('button',{name:es?'Reacciones':'Reactions',exact:true}).click();const chain=page.locator('.reaction-plan');for(const material of ['Reinforced Carbon Fiber','Carbon Fiber']){const trigger=chain.getByRole('button',{name:(es?'Ingredientes de ':'Ingredients of ')+material,exact:true});if(await trigger.getAttribute('aria-expanded')!=='true')await trigger.click();}await expect(chain.locator('.reaction-inputs')).toHaveCount(2);await page.locator('.requirements').screenshot({path:'visual-review/reactions-expanded-'+locale+'-'+width+'.png',animations:'disabled'});await search.fill('Helium Fuel Block');await page.locator('.product-option').filter({hasText:'Helium Fuel Block'}).first().click();
  }
 });
+
+
+test('expanded reaction ingredients preserve readable names and shipping header without desktop scroll',async({page})=>{
+ test.setTimeout(60000);await seedDemo(page);await page.goto('/app.html');await page.getByRole('textbox',{name:'Buscar Producto'}).fill('Auto-Integrity Preservation Seal');await page.locator('.product-option').filter({hasText:'Auto-Integrity Preservation Seal'}).first().click();
+ const chain=page.locator('.reaction-plan');await page.locator('.requirement-tabs').getByRole('button',{name:'Reacciones',exact:true}).click();for(const name of ['Reinforced Carbon Fiber','Carbon Fiber'])await chain.getByRole('button',{name:'Ingredientes de '+name,exact:true}).click();
+ const ports=chain.locator('.reaction-ingredient-wrap'),outer=chain.locator('.material-block > .table-wrap');await expect(ports).toHaveCount(2);
+ for(const lang of ['ES','EN']){await page.locator('.language-toggle').getByRole('button',{name:lang,exact:true}).click();for(const width of [1440,1024,390]){await page.setViewportSize({width,height:960});
+  const cells=await ports.evaluateAll(els=>els.map(e=>{const table=e.querySelector('table')!,name=table.querySelector('thead th')!,ship=table.querySelector('thead th:last-child')!;return {nameWidth:name.getBoundingClientRect().width,shipWidth:ship.getBoundingClientRect().width,shipScroll:ship.scrollWidth,shipClient:ship.clientWidth,portScroll:e.scrollWidth-e.clientWidth};}));for(const c of cells){expect(c.nameWidth,JSON.stringify(c)).toBeGreaterThanOrEqual(160);expect(c.shipWidth).toBeGreaterThanOrEqual(60);expect(c.shipScroll-c.shipClient,JSON.stringify(c)).toBeLessThanOrEqual(1);expect(c.portScroll,JSON.stringify(c)).toBeLessThanOrEqual(1);}
+  if(width===1440)await expect(outer).not.toHaveAttribute('data-overflow','true');if(width===390){await expect(outer).toHaveAttribute('data-overflow','true');await outer.focus();await outer.press('End');expect(await outer.evaluate(e=>e.scrollLeft)).toBeGreaterThan(0);await outer.press('Home');expect(await outer.evaluate(e=>e.scrollLeft)).toBe(0);}
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);await page.locator('.requirements').screenshot({path:'visual-review/reactions-readable-'+lang+'-'+width+'.png',animations:'disabled'});
+ }}
+});
