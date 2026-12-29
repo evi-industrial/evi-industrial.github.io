@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "9ebe7090728d8ef21ff40185ff893faf58a39e5d",
-  "focusedRun": "52451301228",
+  "focusedCommit": "eaeac4b73859066a2b54cd4b669e46d1cd7df8e6",
+  "focusedRun": "52484379953",
   "focusedAttempt": "1",
-  "reason": "All three original failed tests passed unchanged in focused CI; verify exact full release candidate and generate visual review evidence."
+  "reason": "Four focused browser checks passed without skipped/flaky tests; validate all 72 tests and capture exact candidate visual evidence."
 }
