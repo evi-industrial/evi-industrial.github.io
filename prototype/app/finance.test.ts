@@ -39,3 +39,12 @@ const both=materialCouriers(two,vv,pp,[34,35]);assert.equal(both.cost,2200000000
 assert.equal(materialCouriers(two,vv,new Map([[34,101n]]),[34]).cost,1100000000n);assert.equal(materialCouriers(two,vv,new Map([[34,101n]]),[34,35]).cost,null);
 
 assert.equal(resolveTradingFinance(undefined,0).finance.salesTaxBps,750);assert.equal(resolveTradingFinance(undefined,4).finance.salesTaxBps,420);assert.equal(resolveTradingFinance(undefined,5).finance.salesTaxBps,337);assert.equal(resolveTradingFinance(financeDefaults,0).finance.salesTaxBps,337);assert.equal(resolveTradingFinance({...financeDefaults,taxMode:'auto'},undefined).finance.salesTaxBps,337);assert.equal(validateFinance({...financeDefaults,taxMode:'auto'}).taxMode,'auto');
+
+// Private procurement contracts: issuer pays the configured total once, recipient and direct trade pay none.
+const issued=validateFinance({...financeDefaults,purchaseChannel:'private-contract'});
+assert.equal(procurementExpenses(rows,{34:10000n},issued).expenses[0].amount,1000000n);
+assert.equal(procurementExpenses([...rows,{...rows[0],id:35}],{34:10000n,35:10000n},issued).expenses.length,1);
+assert.equal(procurementExpenses(rows,{34:10000n},validateFinance({...issued,purchaseContractFee:'20000'})).expenses[0].amount,2000000n);
+assert.equal(procurementExpenses(rows,{34:10000n},validateFinance({...issued,purchaseChannel:'received-contract'})).expenses.length,0);
+assert.equal(procurementExpenses([{...rows[0],remaining:0}],{34:10000n},issued).expenses.length,0);
+assert.equal(procurementExpenses([{...rows[0],remaining:null}],{34:10000n},issued).complete,false);

@@ -2,16 +2,16 @@ import {parseISK} from '../interactions.ts';
 import type {Expense} from '../accounting.ts';
 import {saleLedger} from '../engine.ts';
 import type {Requirement,SaleChannel} from '../engine.ts';
-export type FinanceSettings={taxMode?:'auto'|'manual';salesTaxBps:number;salesBrokerBps:number;privateContractFee:string;purchaseChannel:'direct'|'instant-market'|'buy-order';purchaseBrokerBps:number;freight:string;other:string};
+export type FinanceSettings={taxMode?:'auto'|'manual';salesTaxBps:number;salesBrokerBps:number;privateContractFee:string;purchaseChannel:'direct'|'instant-market'|'buy-order'|'private-contract'|'received-contract';purchaseContractFee?:string;purchaseBrokerBps:number;freight:string;other:string};
 export const financeDefaults:FinanceSettings={salesTaxBps:337,salesBrokerBps:150,privateContractFee:'10000',purchaseChannel:'direct',purchaseBrokerBps:150,freight:'0',other:'0'};
 const bps=(n:unknown)=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<=10000;
 export function validateFinance(raw:unknown):FinanceSettings{
  if(!raw||typeof raw!=='object')throw Error('Invalid finance settings');
  const f=raw as FinanceSettings;
  if(f.taxMode!==undefined&&f.taxMode!=='auto'&&f.taxMode!=='manual')throw Error('Invalid tax mode');
- if(![f.salesTaxBps,f.salesBrokerBps,f.purchaseBrokerBps].every(bps)||!['direct','instant-market','buy-order'].includes(f.purchaseChannel)||[f.privateContractFee,f.freight,f.other].some(x=>typeof x!=='string'))throw Error('Invalid financial inputs');
- for(const v of [f.privateContractFee,f.freight,f.other])parseISK(v);
- return {...(f.taxMode===undefined?{}:{taxMode:f.taxMode}),salesTaxBps:f.salesTaxBps,salesBrokerBps:f.salesBrokerBps,privateContractFee:f.privateContractFee,purchaseChannel:f.purchaseChannel,purchaseBrokerBps:f.purchaseBrokerBps,freight:f.freight,other:f.other};
+ if(![f.salesTaxBps,f.salesBrokerBps,f.purchaseBrokerBps].every(bps)||!['direct','instant-market','buy-order','private-contract','received-contract'].includes(f.purchaseChannel)||[f.privateContractFee,f.freight,f.other].some(x=>typeof x!=='string'))throw Error('Invalid financial inputs');
+ for(const v of [f.privateContractFee,f.freight,f.other])parseISK(v);if(f.purchaseContractFee!==undefined){if(typeof f.purchaseContractFee!=='string')throw Error('Invalid purchase contract fee');parseISK(f.purchaseContractFee);}
+ return {...(f.taxMode===undefined?{}:{taxMode:f.taxMode}),salesTaxBps:f.salesTaxBps,salesBrokerBps:f.salesBrokerBps,privateContractFee:f.privateContractFee,purchaseChannel:f.purchaseChannel,...(f.purchaseContractFee===undefined?{}:{purchaseContractFee:f.purchaseContractFee}),purchaseBrokerBps:f.purchaseBrokerBps,freight:f.freight,other:f.other};
 }
 // CCP: 7.5% base, Accounting reduces by 11% per active level. Retain existing basis-point display precision; estimates, no standings/venue inferred.
 export function resolveTradingFinance(value:FinanceSettings|undefined,level:number|undefined){const f=value??financeDefaults,mode=value?.taxMode??(value?'manual':'auto'),accounting=level!==undefined&&Number.isInteger(level)&&level>=0&&level<=5?level:undefined;return {mode,accounting:mode==='auto'?accounting:undefined,finance:mode==='auto'&&accounting!==undefined?{...f,salesTaxBps:Math.floor(750*(100-11*accounting)/100)}:f};}
@@ -26,6 +26,7 @@ export function procurementExpenses(rows:readonly Requirement[],prices:Readonly<
    expenses.push({id:'buy-broker:'+r.id,label:r.name,amount:fee<10000n?10000n:fee,paid:false});
   }
  }
+ if(f.purchaseChannel==='private-contract'){if(rows.some(r=>r.remaining===null))complete=false;else if(rows.some(r=>(r.remaining??0)>0)){const amount=parseISK(f.purchaseContractFee??'10000');if(amount>0n)expenses.push({id:'purchase-contract',label:'Private purchase contract',amount,paid:false});}}
  for(const [id,v,label] of [['freight',includeManualFreight?f.freight:'0','Freight'],['other',f.other,'Other expenses']] as const){const amount=parseISK(v);if(amount>0n)expenses.push({id,label,amount,paid:false});}
  return {expenses,complete};
 }

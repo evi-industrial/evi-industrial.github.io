@@ -1,8 +1,6 @@
 import type {Reference} from '../market.ts';
-export type PriceHeaderProps={side:Reference;live:boolean;onToggle:()=>void;t:(es:string,en:string)=>string};
-export function PriceReferenceHeader({side,live,onToggle,t}:PriceHeaderProps){
+export type PriceHeaderProps={side:Reference;live:boolean;t:(es:string,en:string)=>string};
+export function PriceReferenceHeader({side,live,t}:PriceHeaderProps){
  const label=side==='jita-buy'?'Jita Buy':side==='jita-sell'?'Jita Sell':side==='fiko-split'?'Fiko Split':'Jita Split';
- if(!live)return <span title={t('Precios de demostración, no cotizaciones de Jita.','Demo prices, not Jita quotes.')}>{t('Precio U','Unit Price')}</span>;
- const next=side==='jita-buy'?'Jita Sell':'Jita Buy';
- return <button type="button" className="price-reference-toggle" title={t('Cambiar referencia de compra a ','Change purchase reference to ')+next+'. '+t('Solo esta tabla. Conserva precios manuales.','This table only. Keeps manual prices.')} aria-label={label+' — '+t('Cambiar a ','Switch to ')+next} onClick={onToggle}>{label}<svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h10l-2-2m2 8H3l2 2"/></svg></button>;
+ return <span className="price-reference-label" data-reference={live?side:undefined} title={live?t('Referencia configurada en Finanzas','Reference configured in Finance')+' · '+label:t('Precios de demostración, no cotizaciones de Jita.','Demo prices, not Jita quotes.')}>{live?label:t('Precio U','Unit Price')}</span>;
 }
