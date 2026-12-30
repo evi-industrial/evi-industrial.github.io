@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "1be82749565a343bc380d6d27bd4d5cc3af0f58e",
-  "focusedRun": "52660848708",
+  "focusedCommit": "4196336b49a4b07d7dbcd47730e09917bfc3844c",
+  "focusedRun": "52675363763",
   "focusedAttempt": "1",
-  "reason": "Exact focused run verified via run metadata and logs; no skipped or flaky tests. Final full release gate for consolidated changes including large material quantities. No bypass."
+  "reason": "Two previously failing existing navigation cases passed focused CI; preserve all financial assertions. Request exact full release checks."
 }
