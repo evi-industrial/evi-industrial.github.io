@@ -1,16 +1,10 @@
 {
-  "reason": "Full run 52665757883: 72/74 pass; two obsolete navigation steps after explicitly approved collapsed manual prices and Finance shortcut. Correct only navigation to reach same controls, retain all original financial, persistence and allocation assertions. Re-run only the two failed existing cases before final release.",
+  "reason": "Complete missing bilingual three-viewport visual evidence for the existing mocked Next PI capacity and colony expanded/collapsed states. Capture-only additions and overflow/state checks; no application change, no existing assertion or timeout changed. Run only existing affected scenario first.",
   "browser": [
     {
-      "file": "browser/app.spec.ts",
+      "file": "browser/esi.spec.ts",
       "titles": [
-        "Settings persists and active projects share one station allocation"
-      ]
-    },
-    {
-      "file": "browser/visual.spec.ts",
-      "titles": [
-        "grouped settings retain direct navigation and secondary active states"
+        "isolated mocked alternate-path SSO, encrypted vault, station and reload"
       ]
     }
   ],
