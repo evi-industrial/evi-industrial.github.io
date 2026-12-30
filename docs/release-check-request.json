@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "f4c8d9f05b8b9f1e4ca05bae3c9a4d57b80daa09",
-  "focusedRun": "52659070156",
-  "focusedAttempt": "undefined",
-  "reason": "Focused checks successful for consolidated user-approved patch. Freeze scope and run existing final release gates. New mining forecast queued separately."
+  "focusedCommit": "1be82749565a343bc380d6d27bd4d5cc3af0f58e",
+  "focusedRun": "52660848708",
+  "focusedAttempt": "1",
+  "reason": "Exact focused run verified via run metadata and logs; no skipped or flaky tests. Final full release gate for consolidated changes including large material quantities. No bypass."
 }
