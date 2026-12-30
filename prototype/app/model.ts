@@ -142,10 +142,17 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   return {recipe,blueprint,blueprintRows,graph,scheduledJobs,componentCost,purchases,courier,cargo,breakEven,saleOptions,recommendedSale,selectedSale,rows,units,durationSeconds,jobCount:graph?.status==='confirmed'?graph.jobs.length:jobPlan?.jobs??1,sale,salePrice,installation,calculatedInstallation: d.installation===undefined?calculatedInstallation:null,ledger,copy:hasComponents?(graph?.copy??null):shoppingCopy(rows),complete:rows.filter(r=>r.remaining===0).length};
 }
 
-// Presentation-only financial summary. No material rows, purchase lists, or reservation state escape.
+// Presentation-only ledger grouping. No material rows, purchase lists, or reservation state escape.
+export type FinancialBreakdownKey='owned'|'recorded'|'materials'|'installation'|'blueprints'|'shipping'|'other';
+export type FinancialBreakdown=readonly {key:FinancialBreakdownKey;amount:bigint}[];
+function financialBreakdown(lines:ReturnType<typeof buildModel>['ledger']['lines'],pendingOnly:boolean):FinancialBreakdown{
+ const totals=new Map<FinancialBreakdownKey,bigint>();for(const line of lines){if(pendingOnly&&(line.paid||line.kind==='owned')||line.amount===0n)continue;
+ const key:FinancialBreakdownKey=line.kind==='owned'?'owned':line.kind==='recorded'?'recorded':line.kind==='pending'?'materials':line.key==='expense:installation'?'installation':line.key.startsWith('expense:blueprint:')||line.key==='expense:additional-blueprints'?'blueprints':line.key==='expense:courier'?'shipping':'other';totals.set(key,(totals.get(key)??0n)+line.amount);}
+ return (['owned','recorded','materials','installation','blueprints','shipping','other'] as const).flatMap(key=>totals.has(key)?[{key,amount:totals.get(key)!}]:[]);
+}
 export function financialSummary(model:ReturnType<typeof buildModel>){
  const {cash,costs,totals}=model.ledger,revenue=model.sale?.net??null;
- return {profit:totals?.economicProfit??null,pending:cash?.pending??null,revenue,cost:costs?.economicCost??null,cashLeft:revenue!==null&&cash?revenue-cash.cashCost:null,spent:cash?.spent??null,afterSale:revenue!==null&&cash?revenue-cash.pending:null,roi:totals?.roiBps??null};
+ return {profit:totals?.economicProfit??null,pending:cash?.pending??null,pendingBreakdown:cash?financialBreakdown(model.ledger.lines,true):null,revenue,cost:costs?.economicCost??null,costBreakdown:costs?financialBreakdown(model.ledger.lines,false):null,cashLeft:revenue!==null&&cash?revenue-cash.cashCost:null,spent:cash?.spent??null,afterSale:revenue!==null&&cash?revenue-cash.pending:null,roi:totals?.roiBps??null};
 }
 export function estimateFromRetainedStock(retained:Inventory,stationId:string,calculate:(assumed:Inventory)=>ReturnType<typeof buildModel>){
  if(retained.status!=='stale'||!stationId||retained.stationId!==stationId)return null;
