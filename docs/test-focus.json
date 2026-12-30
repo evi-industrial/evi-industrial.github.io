@@ -1,12 +1,15 @@
 {
-  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache. Also prioritize selected inventory station name lookup, reuse exact matched industrial metadata, preserve unresolved inventory locations separately and keep industrial dropdown clean; no changes to confirmed stock. Explain actual pending-cash and economic-cost ledger categories in existing headline metrics; explicit user-requested cost label change in existing dashboard assertion. No accounting formula change. Add per-material reference overrides using existing persisted table reference infrastructure; existing model/cache test extended, no new independent tests or fetches.",
+  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache. Also prioritize selected inventory station name lookup, reuse exact matched industrial metadata, preserve unresolved inventory locations separately and keep industrial dropdown clean; no changes to confirmed stock. Explain actual pending-cash and economic-cost ledger categories in existing headline metrics; explicit user-requested cost label change in existing dashboard assertion. No accounting formula change. Add per-material reference overrides using existing persisted table reference infrastructure; existing model/cache test extended, no new independent tests or fetches. Finance defaults visible from Setup shortcut and ordinary controls; manual fields collapsed, preserve functional checks with explicit disclosure opening. Compact red installation note retains complete accounting.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
       "titles": [
         "planet capacity uses planner composition and persistent editable manual rows",
         "primary and secondary navigation share their respective states and page geometry",
-        "capture optimized PI with configured demonstration characters and prices"
+        "capture optimized PI with configured demonstration characters and prices",
+        "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls",
+        "capture open menus and detailed interface states ES",
+        "capture open menus and detailed interface states EN"
       ]
     },
     {
@@ -20,7 +23,9 @@
       "file": "browser/app.spec.ts",
       "titles": [
         "dashboard uses shared profit and material table headers, including narrow project cards",
-        "market prices stay cached through navigation and repeated manual refresh"
+        "market prices stay cached through navigation and repeated manual refresh",
+        "Finance settings apply only applicable fees and persist",
+        "global reference price uses the same requirements and respects per-plan override"
       ]
     }
   ],
