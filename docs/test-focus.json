@@ -1,18 +1,11 @@
 {
-  "reason": "Prior focused run 52748590622: 9 cases passed; both ESI cases failed only at ambiguous Planetary button locator. Distinguish actual accessible action by character and exercise it. Fix known obsolete Backup navigation and hidden-scope geometry selector; verify bilingual baseline and contract engine without rerunning nine passing cases.",
+  "reason": "First financial dashboard tranche: canonical economic/cash summary and direct-input counterfactual; user approved new dashboard labels/count. Verify existing dashboard and cash distinction tests plus financial engine; later product/shipping/ledger changes are separately queued.",
   "browser": [
     {
-      "file": "browser/esi.spec.ts",
+      "file": "browser/app.spec.ts",
       "titles": [
-        "isolated mocked alternate-path SSO, encrypted vault, station and reload",
-        "isolated mocked production-origin SSO, encrypted vault, station and reload"
-      ]
-    },
-    {
-      "file": "browser/visual.spec.ts",
-      "titles": [
-        "capture bilingual baseline evidence ES",
-        "capture bilingual baseline evidence EN"
+        "dashboard uses shared profit and material table headers, including narrow project cards",
+        "home and profile navigation preserve draft, cash and economic values are distinguished"
       ]
     }
   ],

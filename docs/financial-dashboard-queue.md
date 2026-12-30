@@ -1,0 +1,27 @@
+# Financial dashboard redesign — user-approved queue, 2026-12-30
+
+Reference: user's Widow spreadsheet screenshot and Core Temperature Regulator example. Build on Characters/Settings patch c2df21d (focused run 52749135332 passed); Next remains bc47e78. Freeze this release scope; no production edits.
+
+## A. Design and Results hero (implemented in first tranche; validation pending)
+- Equal shared headline type/size on Design and Results; no italic text, Obsidian tokens, symmetry, responsive layout.
+- Design: estimated economic profit and ROI; replace lower sale/pending metrics with cost buying all direct components, economic cost of selected mixed route, total installation. Compare using same recipe/runs/ME/TE, facility, pricing references and canonical ledger; no physical stock for direct purchase baseline. Keep owned material opportunity value in selected cost, recorded acquisition value where known. No assumed universal advantage for raw production. Unknown alternate-route fees or route-wide manual overrides must not become zero.
+- Follow-up: explicit raw-material-only full-chain reference where supported, unit cost comparison, and savings delta; retain distinct scope and actual feasible schedule; do not invent unavailable upstream recipes, prices, or charges. Use existing graph and quote cache, avoid additional requests and expensive recalculation outside Design.
+- Results: estimated economic profit = net sale proceeds - economic cost; cash profit = net proceeds - all paid and pending cash costs. Four metrics: economic project cost, net proceeds, cash project cost (remaining-to-invest context), installation already included. Label last recorded inventory estimates. PI forecasts separate until applied/confirmed by existing workflow, no fictional stock or double deduction.
+
+## B. Product and sales disclosure (pending)
+- Center product icon/name prominently, quantity 50 Units etc. Visible gross price/unit and gross price/lot; break-even inside default-collapsed Sale Settings, with comparison references, exact taxes/fees and markup. Preserve persisted manual sale price and choices. Adjusting references/markup refreshes all Results totals from canonical model. Design remains an estimate with same source. No plan label or visible disclosure chevron.
+
+## C. Remove redundant price panel (pending)
+- Remove Results Edit Prices duplicate material list. Keep material/blueprint prices in Design and Finance; relocate unique manual installation and additional blueprint expense editors to appropriate Design context; retain manual unit sale price in Sale Settings. Preserve edit/restore/copy, saved plan data and backups.
+
+## D. Shipping (pending)
+- One compact SIGMA Freight header; two balanced columns with selected cargo volume and shipping cost versus unshipped volume and selected Jita Sell collateral. Unknown vs not applied distinct. Remove cargo detail disclosure from Results; retain canonical selection controls in Design, manual freight alternative, exact volume/cost/rounding and collateral calculation. No loss of choice persistence.
+
+## E. Final accounting ledger (pending)
+- Purchase records remain optional, collapsed if practical; preserve reconciliation and actual costs.
+- Final default-collapsed large Cost/Revenue Ledger with income, gross/net, sales tax, broker and contracts; materials owned/recorded/pending, blueprint and job charges (system index, facility, SCC, Alpha where applicable), freight and other expenses; totals economic and cash profit, paid and remaining. No double count. Preserve all detailed tables and unknown warnings. Header/title/empty header area toggles via accessible native disclosure, no arrow. Apply same disclosure style to sale/settings-related Result sections.
+- ES/EN, desktop/tablet/mobile, full-width aligned tables with local overflow, keyboard/focus accessible, no duplicate controls.
+
+## Gates
+- Earlier Settings/Characters changes remain in candidate and must pass full release suite. Targeted-first: validate shared hero, cost comparison (direct vs selected mixed route, manual overrides, owned/zero/unknown inventory, purchase fees), ledger and responsive behavior, then final full suite and exact visual evidence once candidate stable. Existing tests for changed UX update only their explicitly superseded presentation assertions, preserve calculation/state/coverage. No Next publication before full gates and exact visual inspection.
+- Remaining earlier queue: genuinely per-character refresh, market broker standings/venue automation, real ESI user acceptance. Do not silently claim completed.
