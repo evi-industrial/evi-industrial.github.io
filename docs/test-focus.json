@@ -1,12 +1,17 @@
 {
-  "reason": "Full run 52756769887: 74/75 browser tests, engine/typecheck/build passed. SCC exists both in new approved collapsed installation disclosure and final ledger; original unscoped text locator strictly matches both. Preserve original visible ledger assertion with scoped locator; add check that header breakdown is initially closed and its exact SCC value equals ledger. No application change or weakened assertion.",
+  "reason": "Restore the previously removed Design price reference interaction in the same canonical plan scope; keep Settings, caching, persistence and independent references. Reuse exact existing live market regressions with added direct click/keyboard checks.",
   "browser": [
     {
       "file": "browser/app.spec.ts",
       "titles": [
-        "Settings industrial profile changes shared material quantities, job time and fee ledger"
+        "market prices stay cached through navigation and repeated manual refresh",
+        "blueprint and each formula tier retain independent market references",
+        "global reference price uses the same requirements and respects per-plan override",
+        "shipping has its own column and never appears in inventory status"
       ]
     }
   ],
-  "engine": []
+  "engine": [
+    "app/finance.test.ts"
+  ]
 }
