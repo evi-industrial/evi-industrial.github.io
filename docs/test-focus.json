@@ -1,5 +1,5 @@
 {
-  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache.",
+  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache. Also prioritize selected inventory station name lookup, reuse exact matched industrial metadata, preserve unresolved inventory locations separately and keep industrial dropdown clean; no changes to confirmed stock.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",

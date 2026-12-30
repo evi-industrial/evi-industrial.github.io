@@ -50,7 +50,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const [batchAuth,setBatchAuth]=useState('');
  const [moduleAuth,setModuleAuth]=useState('');
  const [moduleErrors,setModuleErrors]=useState<Record<string,boolean>>({});
- const stationNames=useRef(new Map<string,{name:string;systemId:number;typeId?:number}>());
+ const stationNames=useRef(new Map<string,{name:string;systemId:number;typeId?:number}>()),stationNameAuth=useRef('');
  const [observationAt,setObservationAt]=useState<number|null>(null),[inventoryClock,setInventoryClock]=useState(Date.now());const previousInventoryRefresh=useRef(0);const [industryVersion,refreshIndustryModules]=useState(0),[colonyListVersion,refreshColonyList]=useState(0),[manualRefreshVersion,refreshManual]=useState(0),[characterRefreshVersion,refreshCharacterVersion]=useState(0),[planetaryRefreshVersion,refreshPlanetaryVersion]=useState(0);
  const emptySkills=useMemo(()=>({} as Record<string,SkillSummary>),[]),emptyErrors=useMemo(()=>({} as Record<string,boolean>),[]),emptyStations=useMemo(()=>[] as StationCandidate[],[]);
  const bp=useMemo(()=>new Set([...catalog.recipes.values()].map(r=>r.blueprintId)),[catalog]);
@@ -66,6 +66,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
  const previousInventoryTarget=useRef(inventoryTarget);
  useEffect(()=>{
   setStationNamesLoading(false);
+  if(stationNameAuth.current!==authKey){stationNameAuth.current=authKey;stationNames.current.clear();}
   const explicit=version!==previousInventoryRefresh.current||inventoryTarget!==previousInventoryTarget.current;previousInventoryRefresh.current=version;previousInventoryTarget.current=inventoryTarget;
   if(!enabled||!selected||!key||accountStatus!=='ready'){setStatus('idle');return;}
   const scopeIds=key.split(',');
@@ -94,16 +95,20 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
    setStatus('ready');
    const persist=()=>{if(epoch&&next&&observedAt<next.expiresAt)void vault.writeCache(epoch,cacheId,{value:namedBatch(),observedAt,expiresAt:Math.max(next.expiresAt,observedAt+retainedCharacterMs)});};
    persist();
-   const stations=next.stations.filter(s=>!stationNames.current.has(s.id));
+   const stations=next.stations.filter(s=>!stationNames.current.has(s.id)).sort((a,b)=>Number(b.id===selection?.stationId)-Number(a.id===selection?.stationId));
    if(!stations.length)return;
    setStationNamesLoading(true);
-   await mapConcurrent(stations,2,async station=>{
+   const resolveName=async (station:StationCandidate)=>{
     if(ctrl.signal.aborted)return;
     const permitted=station.characterIds.filter(id=>characters.some(c=>c.id===id&&c.scopes.includes(structureScope)));
     const authIds=[...new Set([...permitted,...characters.filter(c=>c.scopes.includes(structureScope)).map(c=>c.id)])];
     if(station.kind==='structure'&&!authIds.length)return;
     try{const resolved=await characterData.station({...station,characterIds:station.kind==='structure'?authIds:station.characterIds},ctrl.signal);if(!ctrl.signal.aborted&&resolved.name&&resolved.systemId)stationNames.current.set(resolved.id,{name:resolved.name,systemId:resolved.systemId,typeId:resolved.typeId});}catch{}
-   });
+   };
+   // Publish the selected location before the slower tail. No new endpoint or polling.
+   const priority=stations[0]?.id===selection?.stationId?stations.shift():undefined;
+   if(priority){await resolveName(priority);if(ctrl.signal.aborted)return;setBatch(namedBatch());persist();}
+   await mapConcurrent(stations,2,resolveName);
    if(!ctrl.signal.aborted){setBatch(namedBatch());setStationNamesLoading(false);persist();}
   }catch{if(!ctrl.signal.aborted){setStatus('error');setStationNamesLoading(false);}}})();
   return()=>ctrl.abort();
