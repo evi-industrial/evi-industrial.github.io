@@ -1,10 +1,21 @@
 {
-  "reason": "Run 52753185044 passed 12 functional and one visual test; the other visual test timed out because its row locator required .price, which becomes .price-editor during a successful edit (error-context shows active textbox in Robotics row). Pin exact same row by stable item type ID, retain every existing value/geometry/edit/reset assertion and timeout. Rerun only that test and finance engine not reached in previous run.",
+  "reason": "Final user-approved Results polish; two stale locators in full run 52754480911 (73/75). Preserve numerical/saved-plan assertions and exact break-even. Verify collapsed panels and header actions; Markets deferred.",
   "browser": [
+    {
+      "file": "browser/app.spec.ts",
+      "titles": [
+        "Design ME/TE, icons, Dashboard and Settings share the same model",
+        "Settings persists and active projects share one station allocation",
+        "dashboard exposes physical cargo and break-even without silently charging freight",
+        "sale markup has one-percent steps, updates target and keeps break-even fixed on reload",
+        "financial cards reconcile exact sale lot, economic and cash results without double charging installation"
+      ]
+    },
     {
       "file": "browser/visual.spec.ts",
       "titles": [
-        "settings tabs have complete borders and dashboard price editing uses aligned responsive groups"
+        "settings tabs have complete borders and dashboard price editing uses aligned responsive groups",
+        "settings subnavigation stays in one row and product context belongs to pricing card"
       ]
     }
   ],

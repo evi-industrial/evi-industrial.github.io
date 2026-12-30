@@ -114,7 +114,7 @@ test('settings tabs have complete borders and dashboard price editing uses align
   await page.screenshot({path:dir+'/settings-tabs-'+width+'.png',fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Resultados',exact:true}).click();
   await expect(page.locator('.dashboard-price-panel')).toHaveCount(0);
-  await page.locator('.sale-adjustments>summary').click();await expect(page.locator('.sale-adjustment-values .dashboard-price-entry')).toHaveCount(2);
+  await expect(page.locator('.sale-adjustments .sale-markup')).toBeHidden();await expect(page.locator('.sale-header-actions .sale-markup-value')).toBeVisible();await page.locator('.sale-adjustments>summary').click();await expect(page.locator('.sale-adjustment-values')).toHaveCount(0);await expect(page.locator('.margin-review-metrics .price')).toBeVisible();
   await page.screenshot({path:dir+'/dashboard-prices-'+width+'.png',fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Diseño',exact:true}).click();await page.locator('.design-cost-adjustments>summary').click();
   await expect(page.locator('.design-cost-adjustments .dashboard-price-entry')).toHaveCount(2);
