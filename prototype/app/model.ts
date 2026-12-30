@@ -152,7 +152,7 @@ function financialBreakdown(lines:ReturnType<typeof buildModel>['ledger']['lines
 }
 export function financialSummary(model:ReturnType<typeof buildModel>){
  const {cash,costs,totals}=model.ledger,revenue=model.sale?.net??null;
- return {profit:totals?.economicProfit??null,pending:cash?.pending??null,pendingBreakdown:cash?financialBreakdown(model.ledger.lines,true):null,revenue,cost:costs?.economicCost??null,costBreakdown:costs?financialBreakdown(model.ledger.lines,false):null,cashLeft:revenue!==null&&cash?revenue-cash.cashCost:null,spent:cash?.spent??null,afterSale:revenue!==null&&cash?revenue-cash.pending:null,roi:totals?.roiBps??null};
+ return {profit:totals?.economicProfit??null,pending:cash?.pending??null,materialsPending:model.rows.some(r=>r.remaining===null||r.remaining>0&&r.price.value===null)?null:model.rows.reduce((sum,r)=>sum+BigInt(r.remaining??0)*(r.price.value??0n),0n),pendingBreakdown:cash?financialBreakdown(model.ledger.lines,true):null,revenue,cost:costs?.economicCost??null,costBreakdown:costs?financialBreakdown(model.ledger.lines,false):null,cashLeft:revenue!==null&&cash?revenue-cash.cashCost:null,spent:cash?.spent??null,afterSale:revenue!==null&&cash?revenue-cash.pending:null,roi:totals?.roiBps??null};
 }
 export function estimateFromRetainedStock(retained:Inventory,stationId:string,calculate:(assumed:Inventory)=>ReturnType<typeof buildModel>){
  if(retained.status!=='stale'||!stationId||retained.stationId!==stationId)return null;

@@ -458,7 +458,7 @@ test('material summary uses the same shortages and canonical list as the tables'
  await expect(summary.locator('.complete-list')).toContainText('Liquid Ozone');
  await summary.getByRole('button',{name:'Copiar Lista',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toContain('Helium Isotopes 21000');
- expect(await page.evaluate(()=>navigator.clipboard.readText())).not.toContain('Liquid Ozone');
+ expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('Liquid Ozone 1');
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Simular inventario confirmado').uncheck();
