@@ -1,41 +1,18 @@
 {
-  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache. Also prioritize selected inventory station name lookup, reuse exact matched industrial metadata, preserve unresolved inventory locations separately and keep industrial dropdown clean; no changes to confirmed stock. Explain actual pending-cash and economic-cost ledger categories in existing headline metrics; explicit user-requested cost label change in existing dashboard assertion. No accounting formula change. Add per-material reference overrides using existing persisted table reference infrastructure; existing model/cache test extended, no new independent tests or fetches. Finance defaults visible from Setup shortcut and ordinary controls; manual fields collapsed, preserve functional checks with explicit disclosure opening. Compact red installation note retains complete accounting. User explicitly requested material-only investment headline, preserving all fees in ledger, and clipboard quantity minimum one for stocked visible items; actual required purchases/report untouched; existing clipboard assertion updated to new intended behavior. Freeze scope: move inherited price references into disclosure, retain current manual fees, derive Accounting tax from valid existing skill data only. Broker rates remain explicit reference/manual estimates pending actual venue and standings; no new fetches. Existing tests extended. Final user-approved dashboard consolidation: 3 KPIs and ROI, cash flow retained in ledger disclosure; pricing card keeps target/break-even only. No accounting changes or new tests. Fix reported large material quantities wrapping: shared content-derived column width and exact non-wrapping quantities, local table scroll. Extend existing shipping/geometry test; preserve full release gate.",
+  "reason": "Full run 52665757883: 72/74 pass; two obsolete navigation steps after explicitly approved collapsed manual prices and Finance shortcut. Correct only navigation to reach same controls, retain all original financial, persistence and allocation assertions. Re-run only the two failed existing cases before final release.",
   "browser": [
-    {
-      "file": "browser/visual.spec.ts",
-      "titles": [
-        "planet capacity uses planner composition and persistent editable manual rows",
-        "primary and secondary navigation share their respective states and page geometry",
-        "capture optimized PI with configured demonstration characters and prices",
-        "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls",
-        "capture open menus and detailed interface states ES",
-        "capture open menus and detailed interface states EN"
-      ]
-    },
-    {
-      "file": "browser/esi.spec.ts",
-      "titles": [
-        "isolated mocked production-origin SSO, encrypted vault, station and reload",
-        "isolated mocked alternate-path SSO, encrypted vault, station and reload"
-      ]
-    },
     {
       "file": "browser/app.spec.ts",
       "titles": [
-        "dashboard uses shared profit and material table headers, including narrow project cards",
-        "market prices stay cached through navigation and repeated manual refresh",
-        "Finance settings apply only applicable fees and persist",
-        "global reference price uses the same requirements and respects per-plan override",
-        "material summary uses the same shortages and canonical list as the tables",
-        "home and profile navigation preserve draft, cash and economic values are distinguished",
-        "sale markup has one-percent steps, updates target and keeps break-even fixed on reload",
-        "shipping has its own column and never appears in inventory status"
+        "Settings persists and active projects share one station allocation"
+      ]
+    },
+    {
+      "file": "browser/visual.spec.ts",
+      "titles": [
+        "grouped settings retain direct navigation and secondary active states"
       ]
     }
   ],
-  "engine": [
-    "app/model.test.ts",
-    "app/finance.test.ts",
-    "esi-character.test.ts"
-  ]
+  "engine": []
 }

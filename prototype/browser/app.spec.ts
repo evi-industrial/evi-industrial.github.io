@@ -79,7 +79,9 @@ test('Settings persists and active projects share one station allocation',async(
  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();
  await page.getByLabel('Estación de inventario').selectOption('demo');
  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await page.locator('.settings-subnav').getByRole('button',{name:'Finanzas',exact:true}).click();
- await page.getByRole('button',{name:'120.00',exact:true}).dblclick();
+ await expect(page.locator('.finance-reference-details')).not.toHaveAttribute('open','');
+ await page.locator('.finance-reference-details>summary').click();
+ await page.locator('.settings-prices').getByRole('button',{name:'120.00',exact:true}).dblclick();
  await page.getByRole('textbox',{name:'Precio manual'}).fill('140.00');
  await page.getByRole('textbox',{name:'Precio manual'}).press('Enter');
  await page.getByRole('button',{name:'Diseño',exact:true}).click();
