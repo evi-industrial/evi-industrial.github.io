@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "0d6d24e9496572c0c270b9fb673276dc09a8a437",
-  "focusedRun": "52755809746",
+  "focusedCommit": "87f3f59fdbe9b139ba9b91e30d5f5d6a335b154d",
+  "focusedRun": "52780673075",
   "focusedAttempt": "1",
-  "reason": "Final user-approved Results polish and corrected full-suite navigation locators. All seven selected browser cases, finance checks, typecheck and build succeeded with zero skips or flaky results. Request exact full release gate. Keep Markets deferred and production unchanged."
+  "reason": "Previous full run 52756769887 passed 74 of 75 browser tests. Last failure was ambiguous SCC locator after approved installation disclosure; scope and verify both installation and ledger with exact values. Focused run passed. Request final full validation and candidate-bound visual evidence; no application code changed since previous full run. Markets deferred."
 }
