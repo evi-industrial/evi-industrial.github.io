@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "4196336b49a4b07d7dbcd47730e09917bfc3844c",
-  "focusedRun": "52675363763",
+  "focusedCommit": "15108acd40b0d332997be2c911c8f90e264417f6",
+  "focusedRun": "52706791757",
   "focusedAttempt": "1",
-  "reason": "Two previously failing existing navigation cases passed focused CI; preserve all financial assertions. Request exact full release checks."
+  "reason": "Existing mocked Next scenario passed with added bilingual connected PI capacity and colony captures. No application code changed; request mandatory exact-candidate release checks and bound visual artifact before staging. New character/settings redesign is separate and deferred."
 }
