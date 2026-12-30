@@ -26,7 +26,7 @@ import type {MarketQuote,Reference} from '../market.ts';
 import {resolvePrice,parseISK} from '../interactions.ts';
 import type {Overrides} from '../interactions.ts';
 import type {Inventory,SaleChannel,Requirement} from '../engine.ts';
-import {materialGroup,blueprintGroup,tableSide,validateTableReferences,type TableReferences} from './table-prices.ts';
+import {materialGroup,blueprintGroup,tableSide,materialSide,validateTableReferences,type TableReferences} from './table-prices.ts';
 export type SalePriceChoice=Reference|'break-even'|'minimum-profit';
 export type Draft={blank?:true;tableReferences?:TableReferences;salePriceChoice?:SalePriceChoice;saleMarkupPct?:number;courierIds?:number[];transport?:'courier'|'manual';runs:number;me:number;te:number;manual:Overrides;materialExcluded?:number[];piPurchaseExcluded?:number[];recipeKey?:string;salePrice?:string;installation?:string;blueprintRemoved?:number[];blueprintPrices?:Overrides;additionalBlueprintCost?:string|null;legacyCopyRuns?:number;components?:string[];purchases?:Purchase[];piStrategy?:'best'|'easy';inventionAssumptions?:InventionAssumptions};
 const fallback:IndustrialRecipe={...helium,name:'Helium Fuel Block',blueprintName:'Helium Fuel Block Blueprint',activity:'manufacturing',baseSeconds:900,legacyCopyRuns:null};
@@ -89,7 +89,7 @@ export function buildModel(d:Draft,inventory:Inventory,channel:SaleChannel,conte
   const recipe=recipeFor(d,context?.catalog);const fixture=recipe.id===4247&&recipe.blueprintId===4315&&context?.market?.mode!=='live';
   const market=context?.market;
   const requirementsRows=context?.rows??allocate(demandFor(d,context?.catalog,context?.profile),inventory,'demo');
-  const quotes:Overrides=fixture?automatic:market?.mode==='live'?Object.fromEntries(requirementsRows.flatMap(m=>{const p=reference(market.quotes.get(m.id),tableSide(d.tableReferences,'materials:'+materialGroup(context?.catalog,m.id),market.buy),market.now,market.allowStale);return p===undefined?[]:[[m.id,p]];})):{};
+  const quotes:Overrides=fixture?automatic:market?.mode==='live'?Object.fromEntries(requirementsRows.flatMap(m=>{const p=reference(market.quotes.get(m.id),materialSide(d.tableReferences,m.id,tableSide(d.tableReferences,'materials:'+materialGroup(context?.catalog,m.id),market.buy)),market.now,market.allowStale);return p===undefined?[]:[[m.id,p]];})):{};
   const rows=requirementsRows.map(r=>({...r,price:resolvePrice(r.id,d.manual,context?.settingsPrices??settingsPrices,quotes)}));
   const prices=Object.fromEntries(rows.filter(r=>r.price.value!==null).map(r=>[r.id,r.price.value!]));
   const units=d.runs*recipe.output;

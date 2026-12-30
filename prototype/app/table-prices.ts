@@ -18,12 +18,13 @@ export function materialGroup(c:CurrentCatalog|undefined,id:number):MaterialGrou
 }
 export function blueprintGroup(c:CurrentCatalog|undefined,activity:string,productId:number){return activity==='reaction'?(c?reactionTier(index(c).reactions,productId):'basic'):'manufacturing';}
 export function tableSide(refs:TableReferences|undefined,key:string,fallback:Reference):Reference{return refs?.[key]??fallback;}
+export function materialSide(refs:TableReferences|undefined,id:number,fallback:Reference):Reference{return refs?.['material:'+id]??fallback;}
 export function validateTableReferences(raw:unknown):TableReferences|undefined{
  if(raw===undefined)return undefined;
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Invalid table references');
  const entries=Object.entries(raw);
  if(entries.length>10000)throw Error('Too many table references');
  const out:TableReferences={};
- for(const [key,side] of entries){if(![...materialGroups.map(g=>'materials:'+g),'blueprints:manufacturing','blueprints:advanced','blueprints:basic','pi:purchases'].includes(key)&&!/^((reaction|invention):[1-9][0-9]*)$/.test(key))throw Error('Invalid table reference key');if(!['jita-buy','jita-sell','jita-split','fiko-split'].includes(side as string))throw Error('Invalid table reference side');out[key]=side as Reference;}
+ for(const [key,side] of entries){if(![...materialGroups.map(g=>'materials:'+g),'blueprints:manufacturing','blueprints:advanced','blueprints:basic','pi:purchases'].includes(key)&&!/^((reaction|invention|material):[1-9][0-9]*)$/.test(key))throw Error('Invalid table reference key');if(!['jita-buy','jita-sell','jita-split','fiko-split'].includes(side as string))throw Error('Invalid table reference side');out[key]=side as Reference;}
  return out;
 }

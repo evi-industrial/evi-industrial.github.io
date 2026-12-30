@@ -1,5 +1,5 @@
 {
-  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache. Also prioritize selected inventory station name lookup, reuse exact matched industrial metadata, preserve unresolved inventory locations separately and keep industrial dropdown clean; no changes to confirmed stock. Explain actual pending-cash and economic-cost ledger categories in existing headline metrics; explicit user-requested cost label change in existing dashboard assertion. No accounting formula change.",
+  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache. Also prioritize selected inventory station name lookup, reuse exact matched industrial metadata, preserve unresolved inventory locations separately and keep industrial dropdown clean; no changes to confirmed stock. Explain actual pending-cash and economic-cost ledger categories in existing headline metrics; explicit user-requested cost label change in existing dashboard assertion. No accounting formula change. Add per-material reference overrides using existing persisted table reference infrastructure; existing model/cache test extended, no new independent tests or fetches.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
@@ -19,7 +19,8 @@
     {
       "file": "browser/app.spec.ts",
       "titles": [
-        "dashboard uses shared profit and material table headers, including narrow project cards"
+        "dashboard uses shared profit and material table headers, including narrow project cards",
+        "market prices stay cached through navigation and repeated manual refresh"
       ]
     }
   ],
