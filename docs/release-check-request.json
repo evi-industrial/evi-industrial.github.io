@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "15108acd40b0d332997be2c911c8f90e264417f6",
-  "focusedRun": "52706791757",
+  "focusedCommit": "aa409b721a7ae82d77891970c8fbb7be43fdd5d1",
+  "focusedRun": "52753906247",
   "focusedAttempt": "1",
-  "reason": "Existing mocked Next scenario passed with added bilingual connected PI capacity and colony captures. No application code changed; request mandatory exact-candidate release checks and bound visual artifact before staging. New character/settings redesign is separate and deferred."
+  "reason": "Frozen Characters, Settings and financial dashboard patch: all earlier selected functional tests passed and final visual edit locator/finance engine checks passed. Request mandatory full candidate verification. Future Markets scope explicitly deferred."
 }
