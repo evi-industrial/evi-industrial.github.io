@@ -1,552 +1,50 @@
 {
   "version": 1,
-  "candidate": "a190886bdb322f5cdbca2971d9c78b40aa661ba0",
-  "run": "52708037915",
+  "candidate": "4864a12aa7b34cf631a01aa2509840009cbe2b34",
+  "run": "52790398417",
   "attempt": "1",
-  "manifestSha256": "fe96c02cb49cdce929d5cdf87b6d253a0543ea43c283cd6634f7259cf45f8a43",
-  "base": "0963836327e0193d0d96be8aa8563dc5f56b2f23",
-  "reviewer": "ChatGPT internal render review",
+  "manifestSha256": "fddc0a8bcb22b70f2eef0288c8745e19d85eb30a151a54e82816f83d29e86f55",
+  "base": "bc47e78c8daa2ab7f7bff5ffb7f11c3a4e4692df",
+  "reviewer": "ChatGPT internal rendered-candidate reviewer",
   "reviewerKind": "internal-render-reviewer",
-  "reviewedAt": "2026-12-30T09:01:00Z",
-  "reviewScope": "Frozen patch only. Exact candidate 31 bilingual states at three widths inspected as contact sheets and targeted closeups. 268 evidence hashes verified; 250 paired prior captures compared, material differences inspected; 18 added PI captures inspected. All 18 packaged site files byte-identical to preceding reviewed build. Connected data mocked, no real ESI session or CCP icon availability verified. Character/Settings redesign explicitly deferred. Not independent or full WCAG audit.",
+  "reviewedAt": "2026-12-30T17:26:37.160795+00:00",
+  "reviewScope": "33 bilingual screenshot groups (198 views); supplemental Spanish connected character cards at three widths. Internal render review; no independent or live ESI audit. Existing exact purchase decimals retained; percentage/reset right of centered Sale Settings header.",
   "screens": [
-    "appearance",
-    "backup",
-    "blueprints",
-    "characters",
-    "connected-capacity",
-    "connected-colony-collapsed",
-    "connected-colony-expanded",
     "dashboard",
+    "dashboard-sale-expanded",
+    "dashboard-ledger-expanded",
     "design",
-    "faq",
+    "characters",
     "finance",
     "finance-expanded",
-    "formula-chain",
-    "ice",
-    "invention",
+    "appearance",
+    "backup",
+    "stock",
     "manual-inventory",
-    "notifications",
-    "pi",
-    "planetary",
-    "planner",
-    "plans",
-    "product-search",
-    "reactions-expanded",
-    "reactions-readable",
-    "refresh-header",
-    "station-advanced",
-    "station-search",
     "stations-manufacturing",
     "stations-reaction",
     "stations-reprocessing",
-    "stock"
+    "station-advanced",
+    "station-search",
+    "plans",
+    "planner",
+    "product-search",
+    "refresh-header",
+    "notifications",
+    "faq",
+    "blueprints",
+    "formula-chain",
+    "reactions-readable",
+    "reactions-expanded",
+    "invention",
+    "ice",
+    "pi",
+    "planetary",
+    "connected-capacity",
+    "connected-colony-collapsed",
+    "connected-colony-expanded"
   ],
   "coverage": [
-    {
-      "screen": "appearance",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "appearance-ES-1440.png",
-          "sha256": "bb8a727aa2c9c9375493dc389b5c504d25fdcb806f795e710cda9a6bd2638864"
-        }
-      ],
-      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "appearance",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "appearance-EN-1440.png",
-          "sha256": "8f020ebbd94378b223c6c258e0c3847befcdeef27e368a0dcfcb8e7b573b75e1"
-        }
-      ],
-      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "appearance",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "appearance-ES-1024.png",
-          "sha256": "e46c70bbd22e45952d3b15e2efc243b25a2f91847fd9615f491ff8b559e65839"
-        }
-      ],
-      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "appearance",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "appearance-EN-1024.png",
-          "sha256": "4c9671cfee0a28273698e9e9ce3b5e840be60a9eaf8172e9e6a4577743ea4448"
-        }
-      ],
-      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "appearance",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "appearance-ES-390.png",
-          "sha256": "1b01511c75d7ddd262da6c6f4f2d46ca60ec057eea2547f20635a05cfb3f4e0c"
-        }
-      ],
-      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Mobile composition inspected."
-    },
-    {
-      "screen": "appearance",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "appearance-EN-390.png",
-          "sha256": "2975475da5ca0dd67a4e6bcedde6ac94b1b3496ee3cbfacfb69034d3a1e146aa"
-        }
-      ],
-      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Mobile composition inspected."
-    },
-    {
-      "screen": "backup",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "backup-ES-1440.png",
-          "sha256": "04a66dd3ffce4cfdd4151c29392cb88da399795f76c131ef18ff2119c7b4861a"
-        }
-      ],
-      "notes": "Import and export controls separate; responsive stacking. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "backup",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "backup-EN-1440.png",
-          "sha256": "b4a1079c5cc6f2c5f63143d9fca9cc4d66e89b1d49d07dcd8f18afeeab5e5c77"
-        }
-      ],
-      "notes": "Import and export controls separate; responsive stacking. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "backup",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "backup-ES-1024.png",
-          "sha256": "71db02acdf04b8e58a1b345cf81e730fb74b792ddf4c34504493c755dc59c305"
-        }
-      ],
-      "notes": "Import and export controls separate; responsive stacking. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "backup",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "backup-EN-1024.png",
-          "sha256": "f458e2cef67a7a6551c736511537bba1e3e30f79644cc97f3cfc87e33c09416b"
-        }
-      ],
-      "notes": "Import and export controls separate; responsive stacking. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "backup",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "backup-ES-390.png",
-          "sha256": "704b0c1854eaae62b43d94a2d074c46c553e2b311afb84b6d1662bfa29dd67b3"
-        }
-      ],
-      "notes": "Import and export controls separate; responsive stacking. Mobile composition inspected."
-    },
-    {
-      "screen": "backup",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "backup-EN-390.png",
-          "sha256": "61475767922d9a39d316d9d81a55d2a7152e09eded99952d747cf68f89fa0fa3"
-        }
-      ],
-      "notes": "Import and export controls separate; responsive stacking. Mobile composition inspected."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "blueprints-ES-1440.png",
-          "sha256": "a203ec16cb8e285431fb28d6dacd25f0e60a9481bfac084db3d392f4216bac1c"
-        }
-      ],
-      "notes": "Blueprint and summary panels align; local mobile scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "blueprints-EN-1440.png",
-          "sha256": "7ce6e65d73be5e6f4280ebb9f5f8c0665b8ae9a00304cdf0f904623520735fbe"
-        }
-      ],
-      "notes": "Blueprint and summary panels align; local mobile scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "blueprints-ES-1024.png",
-          "sha256": "2b7bca21185a4195809538d60d5de23bc2f3f1854a8ec86467f535880f1783e6"
-        }
-      ],
-      "notes": "Blueprint and summary panels align; local mobile scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "blueprints-EN-1024.png",
-          "sha256": "c4b355755cdb3364727f4fcdbac864b336e423e08bb072dfabc3f0f75b558097"
-        }
-      ],
-      "notes": "Blueprint and summary panels align; local mobile scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "blueprints-ES-390.png",
-          "sha256": "15e9082eb4a62e29b2a7b6ee60eb58d026c0e83e6cfbab53168aa1d8d3fa79b2"
-        }
-      ],
-      "notes": "Blueprint and summary panels align; local mobile scroll. Mobile composition inspected."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "blueprints-EN-390.png",
-          "sha256": "424707755c8b04077c54556064a699cbdf6d349a609ff1c28fda9e84af6f4879"
-        }
-      ],
-      "notes": "Blueprint and summary panels align; local mobile scroll. Mobile composition inspected."
-    },
-    {
-      "screen": "characters",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "characters-ES-1440.png",
-          "sha256": "39ffc4c3c52ac5144f947ebe920a2ad9b38b10fa98fb50762ad025c9d176fbda"
-        }
-      ],
-      "notes": "Empty character settings; sidebar redesign explicitly deferred. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "characters",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "characters-EN-1440.png",
-          "sha256": "42c82fcacba6366f85e897c58031ae21407f63bfeaeba4e0a4da6f13db3436c9"
-        }
-      ],
-      "notes": "Empty character settings; sidebar redesign explicitly deferred. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "characters",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "characters-ES-1024.png",
-          "sha256": "613b0912a446794a5eed8fa474d50c0197b5cb030308dabdce590def16463675"
-        }
-      ],
-      "notes": "Empty character settings; sidebar redesign explicitly deferred. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "characters",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "characters-EN-1024.png",
-          "sha256": "eedd7bc46d5083cf1bd2d28b7a97224a06e6c5329b543ab361b72d29cac5bdf0"
-        }
-      ],
-      "notes": "Empty character settings; sidebar redesign explicitly deferred. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "characters",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "characters-ES-390.png",
-          "sha256": "9cb4ca9b470bf4d02f9dc7f941d1cea60bed160d1b852dcc607c209446509d56"
-        }
-      ],
-      "notes": "Empty character settings; sidebar redesign explicitly deferred. Mobile composition inspected."
-    },
-    {
-      "screen": "characters",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "characters-EN-390.png",
-          "sha256": "f47f0f5081c75bd5c4a76728f9517d86f3a9aceb31f124348870dc008ed248fa"
-        }
-      ],
-      "notes": "Empty character settings; sidebar redesign explicitly deferred. Mobile composition inspected."
-    },
-    {
-      "screen": "connected-capacity",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-capacity-ES-1440.png",
-          "sha256": "6476ca572ec4163d8501139f9ac98faca2867ba776493e17fdd76838155a48df"
-        }
-      ],
-      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-capacity",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-capacity-EN-1440.png",
-          "sha256": "87d71715f927d13609eda516cea7beb8b8668efb6f1240c0711cb31d1cff8fb6"
-        }
-      ],
-      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-capacity",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-capacity-ES-1024.png",
-          "sha256": "7fdfc7f4e926e0806e4de4f48a4f2411e44eda6af24e5717e22e9f76b315f67f"
-        }
-      ],
-      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-capacity",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-capacity-EN-1024.png",
-          "sha256": "ae07080fd97416adc82b4e7c786908346f0b07450fc18331a38f8c9fb2b11c0d"
-        }
-      ],
-      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-capacity",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-capacity-ES-390.png",
-          "sha256": "cabdd6561dc5ce9280b53436290b902099023f3310f154b6265e70cc65dffe40"
-        }
-      ],
-      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Mobile composition inspected."
-    },
-    {
-      "screen": "connected-capacity",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-capacity-EN-390.png",
-          "sha256": "7c9a3c1260f02777fa2dd085addd158b896c9fcbfb75c705e884fd9926642c65"
-        }
-      ],
-      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Mobile composition inspected."
-    },
-    {
-      "screen": "connected-colony-collapsed",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-colony-collapsed-ES-1440.png",
-          "sha256": "1cf12aba3b8ab2f2111ed8a87bc4105ba995a71b50d17620565da9ffef25e053"
-        }
-      ],
-      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-colony-collapsed",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-colony-collapsed-EN-1440.png",
-          "sha256": "af3c56e30473b81e5f619d9ee5e267ce7f227d510033f88ad03270e317542783"
-        }
-      ],
-      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-colony-collapsed",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-colony-collapsed-ES-1024.png",
-          "sha256": "373682b55c764e7f654c2bc21611f8387cd62316546821de5d712dcdc9fb070e"
-        }
-      ],
-      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-colony-collapsed",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-colony-collapsed-EN-1024.png",
-          "sha256": "3ae213dfed5ab20931079b056144e50027ef9e94fbbac40bfd9d8eb2164c21d9"
-        }
-      ],
-      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-colony-collapsed",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-colony-collapsed-ES-390.png",
-          "sha256": "1ca29c85d07bb1b9df4a96fcfe90d1c9f3cfd8affaf7861c133b6cde1d20675a"
-        }
-      ],
-      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Mobile composition inspected."
-    },
-    {
-      "screen": "connected-colony-collapsed",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-colony-collapsed-EN-390.png",
-          "sha256": "2db940d8238fcada1cc57a0f72c3c7321dc7119052bcca4daa36b9ca3b52de13"
-        }
-      ],
-      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Mobile composition inspected."
-    },
-    {
-      "screen": "connected-colony-expanded",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-colony-expanded-ES-1440.png",
-          "sha256": "ad29e1bb0299bc862551c531b5fec4f495596d2d2b25edfbf6d01be517bc64cb"
-        }
-      ],
-      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-colony-expanded",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-colony-expanded-EN-1440.png",
-          "sha256": "917a1c234ac48cc8d597bb118b851faed12d3ca7b1f680f04a20f9f955422228"
-        }
-      ],
-      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-colony-expanded",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-colony-expanded-ES-1024.png",
-          "sha256": "a045b5c250d561365d7b6528fb3679e3222889b8c50178745a5ad8a16d01f82c"
-        }
-      ],
-      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-colony-expanded",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-colony-expanded-EN-1024.png",
-          "sha256": "352e8f369e9b06deae86f6099537f1350fb8f52a200658f7b5358912321c2ffa"
-        }
-      ],
-      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "connected-colony-expanded",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "connected-colony-expanded-ES-390.png",
-          "sha256": "bfb70df7512aeb29e41b778961fa7273f298435523909f885b1b1a9a217555d6"
-        }
-      ],
-      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Mobile composition inspected."
-    },
-    {
-      "screen": "connected-colony-expanded",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "connected-colony-expanded-EN-390.png",
-          "sha256": "5894d660523bb4722334760b2749838499975cc00278b707d86f9673e6b6d1e2"
-        }
-      ],
-      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Mobile composition inspected."
-    },
     {
       "screen": "dashboard",
       "viewport": 1440,
@@ -554,22 +52,10 @@
       "screenshots": [
         {
           "path": "dashboard-ES-1440.png",
-          "sha256": "b01427bf6cccc2ab136baaa2073efd4856796b440f3c237e5478b8d8157049a8"
+          "sha256": "ca4edaa759190a806953492802fbbe554a7af954dfae64b89c38514aa021b8f4"
         }
       ],
-      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "dashboard",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "dashboard-EN-1440.png",
-          "sha256": "b96843050de0a154a188dc3eb43dae74c03c7ca4c20293a3557e5c2ea55fb632"
-        }
-      ],
-      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Desktop/tablet composition inspected."
+      "notes": "Two distinct profit headings; four cost columns; red installation; three product metrics; mobile 2x2 expense and shipping layout. ES at 1440px."
     },
     {
       "screen": "dashboard",
@@ -578,22 +64,10 @@
       "screenshots": [
         {
           "path": "dashboard-ES-1024.png",
-          "sha256": "2e33f7f007d8d7de6709aaf3b2deecf80aa832240d6c1f33c99336a123fd71a0"
+          "sha256": "65196878f12558ee03a69a503e43b1511e1ee5dfc064cfd2358357cd5a1dc924"
         }
       ],
-      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "dashboard",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "dashboard-EN-1024.png",
-          "sha256": "313e0954549b5a43ea822acef3b8b20117b8470e3ca22eed5f67179f94bade0b"
-        }
-      ],
-      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Desktop/tablet composition inspected."
+      "notes": "Two distinct profit headings; four cost columns; red installation; three product metrics; mobile 2x2 expense and shipping layout. ES at 1024px."
     },
     {
       "screen": "dashboard",
@@ -602,10 +76,34 @@
       "screenshots": [
         {
           "path": "dashboard-ES-390.png",
-          "sha256": "28eaf5992b704e2fabcced1464b8bc927031648ca90c205b41860b4242e856ef"
+          "sha256": "1e5c8526a9a6b15a4e27d2d32f76a15d096e76a9ffca114068fb988e979d1508"
         }
       ],
-      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Mobile composition inspected."
+      "notes": "Two distinct profit headings; four cost columns; red installation; three product metrics; mobile 2x2 expense and shipping layout. ES at 390px."
+    },
+    {
+      "screen": "dashboard",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "dashboard-EN-1440.png",
+          "sha256": "2d52ac594e33c36b5a67edaa9a3ae9e57c3e696f5e8517a09b450aaddbf66c17"
+        }
+      ],
+      "notes": "Two distinct profit headings; four cost columns; red installation; three product metrics; mobile 2x2 expense and shipping layout. EN at 1440px."
+    },
+    {
+      "screen": "dashboard",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "dashboard-EN-1024.png",
+          "sha256": "b38974db2e5d02e1f6bcc69dab1494fbde6ae5e58cc65b7d71b75f365ba5b6ed"
+        }
+      ],
+      "notes": "Two distinct profit headings; four cost columns; red installation; three product metrics; mobile 2x2 expense and shipping layout. EN at 1024px."
     },
     {
       "screen": "dashboard",
@@ -614,10 +112,154 @@
       "screenshots": [
         {
           "path": "dashboard-EN-390.png",
-          "sha256": "f2eae246270e78f5ec89baece5095eb6007368eb8b23ae48bfaa12d3a08c8519"
+          "sha256": "0acb2c43cad117a87832335fc9383579f3bfdf79fbcd5d7c392f5971dd7a54a3"
         }
       ],
-      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Mobile composition inspected."
+      "notes": "Two distinct profit headings; four cost columns; red installation; three product metrics; mobile 2x2 expense and shipping layout. EN at 390px."
+    },
+    {
+      "screen": "dashboard-sale-expanded",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "dashboard-sale-expanded-ES-1440.png",
+          "sha256": "b59aad0f303d98510586d4189a76429384cc4d4b2f79f261e4af33c12fb27bf6"
+        }
+      ],
+      "notes": "Slider and comparison rows without duplicate price fields or explanatory footer; mobile local table scrolling. ES at 1440px."
+    },
+    {
+      "screen": "dashboard-sale-expanded",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "dashboard-sale-expanded-ES-1024.png",
+          "sha256": "0199b86e1724dfc90197c387682e4e2981530dcf3573736f31936289ef0f5657"
+        }
+      ],
+      "notes": "Slider and comparison rows without duplicate price fields or explanatory footer; mobile local table scrolling. ES at 1024px."
+    },
+    {
+      "screen": "dashboard-sale-expanded",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "dashboard-sale-expanded-ES-390.png",
+          "sha256": "7722023e9d39a353e38ea1b5cd018a26cea06fa8b559911b0d0d8a1f3ed2efc3"
+        }
+      ],
+      "notes": "Slider and comparison rows without duplicate price fields or explanatory footer; mobile local table scrolling. ES at 390px."
+    },
+    {
+      "screen": "dashboard-sale-expanded",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "dashboard-sale-expanded-EN-1440.png",
+          "sha256": "bb3a1157f3f59b4e86edd22b6d6c6946503a7c106c8c0c33ca64cb634e47c895"
+        }
+      ],
+      "notes": "Slider and comparison rows without duplicate price fields or explanatory footer; mobile local table scrolling. EN at 1440px."
+    },
+    {
+      "screen": "dashboard-sale-expanded",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "dashboard-sale-expanded-EN-1024.png",
+          "sha256": "3f2a03d036765e6e53fe6de174f1a4cb3cb4f07355f933f424cc0560427a91a2"
+        }
+      ],
+      "notes": "Slider and comparison rows without duplicate price fields or explanatory footer; mobile local table scrolling. EN at 1024px."
+    },
+    {
+      "screen": "dashboard-sale-expanded",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "dashboard-sale-expanded-EN-390.png",
+          "sha256": "430d1186370c685b416470c5e1298c9b71543bb8d0240620a258264d3b39c255"
+        }
+      ],
+      "notes": "Slider and comparison rows without duplicate price fields or explanatory footer; mobile local table scrolling. EN at 390px."
+    },
+    {
+      "screen": "dashboard-ledger-expanded",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "dashboard-ledger-expanded-ES-1440.png",
+          "sha256": "9f264d9f735fe8c6dcfa9ee6a366a8973551e4aa9428c7f86518b251826b2afe"
+        }
+      ],
+      "notes": "Sales, expenses, materials and final balances; paired revenue/expenses desktop; stacked mobile and local scrolling. ES at 1440px."
+    },
+    {
+      "screen": "dashboard-ledger-expanded",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "dashboard-ledger-expanded-ES-1024.png",
+          "sha256": "d518464434b25a08687f4feb8c855e3e28f4878ba2c5025e6b4e5491173fbca5"
+        }
+      ],
+      "notes": "Sales, expenses, materials and final balances; paired revenue/expenses desktop; stacked mobile and local scrolling. ES at 1024px."
+    },
+    {
+      "screen": "dashboard-ledger-expanded",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "dashboard-ledger-expanded-ES-390.png",
+          "sha256": "e9bc7a48d0a190ff2b8ffa0db61d2c79c61acdd079dae63d0030284893d8439b"
+        }
+      ],
+      "notes": "Sales, expenses, materials and final balances; paired revenue/expenses desktop; stacked mobile and local scrolling. ES at 390px."
+    },
+    {
+      "screen": "dashboard-ledger-expanded",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "dashboard-ledger-expanded-EN-1440.png",
+          "sha256": "1c8a23c0705c04eea5857bb5b8747d23932739415d0f12a30731ba8f74edf39a"
+        }
+      ],
+      "notes": "Sales, expenses, materials and final balances; paired revenue/expenses desktop; stacked mobile and local scrolling. EN at 1440px."
+    },
+    {
+      "screen": "dashboard-ledger-expanded",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "dashboard-ledger-expanded-EN-1024.png",
+          "sha256": "ac9be54e2c4ec8f11f96a17c14d4479aa98f64dd04b7bcde7e81434a1237cb47"
+        }
+      ],
+      "notes": "Sales, expenses, materials and final balances; paired revenue/expenses desktop; stacked mobile and local scrolling. EN at 1024px."
+    },
+    {
+      "screen": "dashboard-ledger-expanded",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "dashboard-ledger-expanded-EN-390.png",
+          "sha256": "a986709274c0787603ee3dca31d7668773dceaefc9a11014f686c8eb275f6548"
+        }
+      ],
+      "notes": "Sales, expenses, materials and final balances; paired revenue/expenses desktop; stacked mobile and local scrolling. EN at 390px."
     },
     {
       "screen": "design",
@@ -626,22 +268,10 @@
       "screenshots": [
         {
           "path": "design-ES-1440.png",
-          "sha256": "6dc41d32e9621a75176b3c7037294c5adf50125073f1b490506b20704e2d4396"
+          "sha256": "687263691f85dd19075addf73dc008d9fb048f1127d36d68261257b83567e030"
         }
       ],
-      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "design",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "design-EN-1440.png",
-          "sha256": "b93f1c20b0347a55450df8836f7c1d610e9ca38c8b91f33bdeaca945500be61a"
-        }
-      ],
-      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Desktop/tablet composition inspected."
+      "notes": "Product search, runs, ME/TE, cost comparison and material summary; responsive controls and local table scrolling. ES at 1440px."
     },
     {
       "screen": "design",
@@ -650,22 +280,10 @@
       "screenshots": [
         {
           "path": "design-ES-1024.png",
-          "sha256": "be41292e891a18862a5202fd7030aac75b4d08e6480fb5860eacc507a79e27ce"
+          "sha256": "70553ee4f33d682293f4ae4f5a239b49b1ba9de0c82025c4bd8b1ad75f36ae16"
         }
       ],
-      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "design",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "design-EN-1024.png",
-          "sha256": "687b51fbab395fcff496ea087ba6ed434b4ebf0f84330853aad9ca211858bee8"
-        }
-      ],
-      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Desktop/tablet composition inspected."
+      "notes": "Product search, runs, ME/TE, cost comparison and material summary; responsive controls and local table scrolling. ES at 1024px."
     },
     {
       "screen": "design",
@@ -674,10 +292,34 @@
       "screenshots": [
         {
           "path": "design-ES-390.png",
-          "sha256": "5f2f1fbba5c272f25d1cd647f84f8d93ed5b86b5507064b648f9b3c621c2f0f5"
+          "sha256": "ce9554b73b84fe541671d14deb2bd4697dbab33ee6e37728ac6b52d23931edbc"
         }
       ],
-      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Mobile composition inspected."
+      "notes": "Product search, runs, ME/TE, cost comparison and material summary; responsive controls and local table scrolling. ES at 390px."
+    },
+    {
+      "screen": "design",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "design-EN-1440.png",
+          "sha256": "09897348f63d9c30fb36cc7d4a0c5fed688b52a3a1ec5d9ae2fda646c5ed3bec"
+        }
+      ],
+      "notes": "Product search, runs, ME/TE, cost comparison and material summary; responsive controls and local table scrolling. EN at 1440px."
+    },
+    {
+      "screen": "design",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "design-EN-1024.png",
+          "sha256": "178d8c7a62559fbef6d910e85766e7dd1dd84f37319d34d0c859f91600db4414"
+        }
+      ],
+      "notes": "Product search, runs, ME/TE, cost comparison and material summary; responsive controls and local table scrolling. EN at 1024px."
     },
     {
       "screen": "design",
@@ -686,82 +328,82 @@
       "screenshots": [
         {
           "path": "design-EN-390.png",
-          "sha256": "817a449504fb30c9d58402c8169d2d8ab7919dfb45e682107a80bb55be33d9f5"
+          "sha256": "4efbfde61f65f0411d46865c4de2d0237b54eb0416df514022bcad9249fbeeb0"
         }
       ],
-      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Mobile composition inspected."
+      "notes": "Product search, runs, ME/TE, cost comparison and material summary; responsive controls and local table scrolling. EN at 390px."
     },
     {
-      "screen": "faq",
+      "screen": "characters",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "faq-ES-1440.png",
-          "sha256": "5fb20e483d5b18aa1cbe763b8b057628b27ca55defc7bc4c3c3ceb78fd1d5d02"
+          "path": "characters-ES-1440.png",
+          "sha256": "9b86f103344171e0626985722c47af4c0d5cfac0e3efd0b7b17917ad1ae65068"
         }
       ],
-      "notes": "Text hierarchy and responsive wrapping retained. Desktop/tablet composition inspected."
+      "notes": "Six Settings tabs, desktop row and mobile 3x2; explicit sign-in state; supplemental Spanish fixture character cards reviewed, not live SSO. ES at 1440px."
     },
     {
-      "screen": "faq",
+      "screen": "characters",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "characters-ES-1024.png",
+          "sha256": "a865df4d891a7202ddff638d043e1de92025ed6e5ae1e61f001f6e8af31b1b70"
+        }
+      ],
+      "notes": "Six Settings tabs, desktop row and mobile 3x2; explicit sign-in state; supplemental Spanish fixture character cards reviewed, not live SSO. ES at 1024px."
+    },
+    {
+      "screen": "characters",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "characters-ES-390.png",
+          "sha256": "c1ccf478a3465df5e15e0c4b35d4327a3c88ec30ade9cc601b8fde1f85d8c8b7"
+        }
+      ],
+      "notes": "Six Settings tabs, desktop row and mobile 3x2; explicit sign-in state; supplemental Spanish fixture character cards reviewed, not live SSO. ES at 390px."
+    },
+    {
+      "screen": "characters",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "faq-EN-1440.png",
-          "sha256": "5ff0387cd025b5cd63472d35bc8f3a15180b7d26c7012f8ae66129db7e7e4e23"
+          "path": "characters-EN-1440.png",
+          "sha256": "74bf41dbd2ddd260e8a5b21faa8a781fc8fcdedbb1b2f63920d559e166e6c0c1"
         }
       ],
-      "notes": "Text hierarchy and responsive wrapping retained. Desktop/tablet composition inspected."
+      "notes": "Six Settings tabs, desktop row and mobile 3x2; explicit sign-in state; supplemental Spanish fixture character cards reviewed, not live SSO. EN at 1440px."
     },
     {
-      "screen": "faq",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "faq-ES-1024.png",
-          "sha256": "5aa2438f1e61d700c4db1e2f40459c3902ef4493cf9fb54e41e996347878d74c"
-        }
-      ],
-      "notes": "Text hierarchy and responsive wrapping retained. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "faq",
+      "screen": "characters",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "faq-EN-1024.png",
-          "sha256": "62828e1bfc215e04abd1597d4846cfae403a47a8b0350cccdeaa42d514ce89d7"
+          "path": "characters-EN-1024.png",
+          "sha256": "77f799f63accf7ef52e1c16c6ad5653e9ca995a16cdce95bedfdca505e646853"
         }
       ],
-      "notes": "Text hierarchy and responsive wrapping retained. Desktop/tablet composition inspected."
+      "notes": "Six Settings tabs, desktop row and mobile 3x2; explicit sign-in state; supplemental Spanish fixture character cards reviewed, not live SSO. EN at 1024px."
     },
     {
-      "screen": "faq",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "faq-ES-390.png",
-          "sha256": "5d3cb6a22f2629efc105375a6b6b7c1844ca64031dc8d5690da3e0f44af78753"
-        }
-      ],
-      "notes": "Text hierarchy and responsive wrapping retained. Mobile composition inspected."
-    },
-    {
-      "screen": "faq",
+      "screen": "characters",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "faq-EN-390.png",
-          "sha256": "53c11bb94024a905bf6de158476ac973c5fdd5302f2dd17c46fbc98732b4d863"
+          "path": "characters-EN-390.png",
+          "sha256": "256b6ad8c16a8f2cb32ace5158dd16381dbf2ccefbd43deeb5a6b5a574fbe923"
         }
       ],
-      "notes": "Text hierarchy and responsive wrapping retained. Mobile composition inspected."
+      "notes": "Six Settings tabs, desktop row and mobile 3x2; explicit sign-in state; supplemental Spanish fixture character cards reviewed, not live SSO. EN at 390px."
     },
     {
       "screen": "finance",
@@ -770,22 +412,10 @@
       "screenshots": [
         {
           "path": "finance-ES-1440.png",
-          "sha256": "bccc419ed8e2f30b807602a161689913837c50a9e20f4d8c08d7383b8ae025db"
+          "sha256": "164e3e90f2bd4cd60d7e9d9dff410892e948d38266ae75a0be8e2931f03552af"
         }
       ],
-      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "finance",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-EN-1440.png",
-          "sha256": "4ce253838c5d7635972e36bb305e87a65826305f313db00a4b30c3b94eeea345"
-        }
-      ],
-      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Desktop/tablet composition inspected."
+      "notes": "Source and sale channel above references; purchase method and separate fee summaries; fields remain contained. ES at 1440px."
     },
     {
       "screen": "finance",
@@ -794,22 +424,10 @@
       "screenshots": [
         {
           "path": "finance-ES-1024.png",
-          "sha256": "af72f9df6e3d1aad9075d2564bdce17762817b5af5bb261de4f583aa9b3aa413"
+          "sha256": "3cef3814c7569d3bc2aeb176a8b6c496dc50772b260aca4b8612b895b70c2336"
         }
       ],
-      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "finance",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-EN-1024.png",
-          "sha256": "a034fd13ea66b78eecb0916a730cb75fb2849e1e3be7bfd8fdbf0332e88ee1cc"
-        }
-      ],
-      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Desktop/tablet composition inspected."
+      "notes": "Source and sale channel above references; purchase method and separate fee summaries; fields remain contained. ES at 1024px."
     },
     {
       "screen": "finance",
@@ -818,10 +436,34 @@
       "screenshots": [
         {
           "path": "finance-ES-390.png",
-          "sha256": "95f42a44f066ba0b3352028f64aebc5c00e329e388703e86a340cc9eae13fafd"
+          "sha256": "f97f4a36256ce62ef0e33f187c6a1423aa24fe32f5c49f8aa151ecc0bc3a0fd9"
         }
       ],
-      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Mobile composition inspected."
+      "notes": "Source and sale channel above references; purchase method and separate fee summaries; fields remain contained. ES at 390px."
+    },
+    {
+      "screen": "finance",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "finance-EN-1440.png",
+          "sha256": "68b5f6060e425b583f7652f1b3b18515b2aad756d625c52993ee4903d16e8c60"
+        }
+      ],
+      "notes": "Source and sale channel above references; purchase method and separate fee summaries; fields remain contained. EN at 1440px."
+    },
+    {
+      "screen": "finance",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "finance-EN-1024.png",
+          "sha256": "62201d2a7762d81a0166de7c74f93c3741382ebba6dd07fb7075c69e4ea88407"
+        }
+      ],
+      "notes": "Source and sale channel above references; purchase method and separate fee summaries; fields remain contained. EN at 1024px."
     },
     {
       "screen": "finance",
@@ -830,10 +472,10 @@
       "screenshots": [
         {
           "path": "finance-EN-390.png",
-          "sha256": "2d7c11bb08618be356240a1a78af2bd419a913035b3ea28103c02f40be56359f"
+          "sha256": "ff04379b61cbf9caba7d546cec0ef2f1e325683229baf2fbc1dbe9089f406195"
         }
       ],
-      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Mobile composition inspected."
+      "notes": "Source and sale channel above references; purchase method and separate fee summaries; fields remain contained. EN at 390px."
     },
     {
       "screen": "finance-expanded",
@@ -842,22 +484,10 @@
       "screenshots": [
         {
           "path": "finance-expanded-ES-1440.png",
-          "sha256": "8a61f16dfbeb4b0498b852e41c1c66f695b23decc08f7f8078b6f93d36a194b9"
+          "sha256": "f3182980bbf69aad7e500d8f79f7edb7056084c72defad296d4c74dafad55ad2"
         }
       ],
-      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "finance-expanded",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-expanded-EN-1440.png",
-          "sha256": "c5b9a494ae4481e1e4c6cf51b4d3592d366aab8cd0a08d2511fe629ae008218a"
-        }
-      ],
-      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Desktop/tablet composition inspected."
+      "notes": "Distinct sale and purchase fields; apply/reset pairing. Desktop sticky header captured at scroll position; mobile uninterrupted form. ES at 1440px."
     },
     {
       "screen": "finance-expanded",
@@ -866,22 +496,10 @@
       "screenshots": [
         {
           "path": "finance-expanded-ES-1024.png",
-          "sha256": "964b20dcd3e8bff5445545ccb2db3d3ab1eb93bcdf238d0a5f4b086954fd9d7a"
+          "sha256": "204b073716467b9ed6a2001bd0495a291e48df7521bbdb837070bb3df63b70b1"
         }
       ],
-      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "finance-expanded",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-expanded-EN-1024.png",
-          "sha256": "2ecd869092995ea84eeadbbc43a698886fbbb31fb4851083001dd9c864aa45aa"
-        }
-      ],
-      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Desktop/tablet composition inspected."
+      "notes": "Distinct sale and purchase fields; apply/reset pairing. Desktop sticky header captured at scroll position; mobile uninterrupted form. ES at 1024px."
     },
     {
       "screen": "finance-expanded",
@@ -890,10 +508,34 @@
       "screenshots": [
         {
           "path": "finance-expanded-ES-390.png",
-          "sha256": "f763d1f897cbca15ef560330a53a503b4ac098392ad551ebd01eb0a42804f89e"
+          "sha256": "827396773a25febe7b088070be6bc24e5296a54fc9f9bfd7be0998f8efb4866f"
         }
       ],
-      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Mobile composition inspected."
+      "notes": "Distinct sale and purchase fields; apply/reset pairing. Desktop sticky header captured at scroll position; mobile uninterrupted form. ES at 390px."
+    },
+    {
+      "screen": "finance-expanded",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "finance-expanded-EN-1440.png",
+          "sha256": "c5861748068ce981a78d1f462fd0f07fe56bc19d12ab4d1842f7c2642859148c"
+        }
+      ],
+      "notes": "Distinct sale and purchase fields; apply/reset pairing. Desktop sticky header captured at scroll position; mobile uninterrupted form. EN at 1440px."
+    },
+    {
+      "screen": "finance-expanded",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "finance-expanded-EN-1024.png",
+          "sha256": "1cbfab034dfb4994d56e98a5d922c4cd90f23bcfe311948158fb3ea9517ac13d"
+        }
+      ],
+      "notes": "Distinct sale and purchase fields; apply/reset pairing. Desktop sticky header captured at scroll position; mobile uninterrupted form. EN at 1024px."
     },
     {
       "screen": "finance-expanded",
@@ -902,226 +544,226 @@
       "screenshots": [
         {
           "path": "finance-expanded-EN-390.png",
-          "sha256": "ae7255e5cedc0116ab85ee71edc1a68edcc22396b9cd776f7868bb4b46a226b9"
+          "sha256": "c6e0d71c3ebf561af1046bc6f610a3d82e0d071613885c3deecfcee1697e8557"
         }
       ],
-      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Mobile composition inspected."
+      "notes": "Distinct sale and purchase fields; apply/reset pairing. Desktop sticky header captured at scroll position; mobile uninterrupted form. EN at 390px."
     },
     {
-      "screen": "formula-chain",
+      "screen": "appearance",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "formula-chain-ES-1440.png",
-          "sha256": "e734bcef10ac8ec3d8d3acccda508da2032ffbebd3c57844b0fc4685aaf06f96"
+          "path": "appearance-ES-1440.png",
+          "sha256": "76b18b82d4028740d070ac2273f7499985dc51157e0551bd2db1495ec8edf177"
         }
       ],
-      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Desktop/tablet composition inspected."
+      "notes": "Accent/reset, Plans action, refresh header and three cache values; narrow controls wrap. ES at 1440px."
     },
     {
-      "screen": "formula-chain",
+      "screen": "appearance",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "appearance-ES-1024.png",
+          "sha256": "344a51139269bdd3b5824cb0347ee1968c756a8f206918e8728f8a581cafe5cf"
+        }
+      ],
+      "notes": "Accent/reset, Plans action, refresh header and three cache values; narrow controls wrap. ES at 1024px."
+    },
+    {
+      "screen": "appearance",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "appearance-ES-390.png",
+          "sha256": "1e4aaee51df7cdfc6bff20e17000a50b1320bbd4b7851a04459aa13e948c96e4"
+        }
+      ],
+      "notes": "Accent/reset, Plans action, refresh header and three cache values; narrow controls wrap. ES at 390px."
+    },
+    {
+      "screen": "appearance",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "formula-chain-EN-1440.png",
-          "sha256": "49c58f852cc606f5a4010a865ed9211edfe36f089afe08c587c2403f3047426c"
+          "path": "appearance-EN-1440.png",
+          "sha256": "f46670dc2e350c569871c454708e6ae4015bc8e16543c385d40097b397e26ec1"
         }
       ],
-      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Desktop/tablet composition inspected."
+      "notes": "Accent/reset, Plans action, refresh header and three cache values; narrow controls wrap. EN at 1440px."
     },
     {
-      "screen": "formula-chain",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "formula-chain-ES-1024.png",
-          "sha256": "ad9862977ffb1cafbd97b6f5cf5c256ec645ce85e997ff8d89e0f152e629b24c"
-        }
-      ],
-      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "formula-chain",
+      "screen": "appearance",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "formula-chain-EN-1024.png",
-          "sha256": "60ba4cd5ac3fdcd1aaed363c36112c5eb7ca8b798a4def1bcfbf1a320e525c7f"
+          "path": "appearance-EN-1024.png",
+          "sha256": "ba4663d417098280435ebbcdc24314e10d2ecd2f9e9169a28a45f319cb1c32cf"
         }
       ],
-      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Desktop/tablet composition inspected."
+      "notes": "Accent/reset, Plans action, refresh header and three cache values; narrow controls wrap. EN at 1024px."
     },
     {
-      "screen": "formula-chain",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "formula-chain-ES-390.png",
-          "sha256": "55bebea8dddbbd9f0a160b5fdc2c05a75a3d64e9bc5e97cf5e2d5feb19441155"
-        }
-      ],
-      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Mobile composition inspected."
-    },
-    {
-      "screen": "formula-chain",
+      "screen": "appearance",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "formula-chain-EN-390.png",
-          "sha256": "a99baf698b10c4d086d2265ffca6665b4d162e78c3411f0bbf8f7002e394c389"
+          "path": "appearance-EN-390.png",
+          "sha256": "cc5279bfa35c2aceb3e6dd640472f31b8212fd6465fc1007a49ea8cbe94dca6f"
         }
       ],
-      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Mobile composition inspected."
+      "notes": "Accent/reset, Plans action, refresh header and three cache values; narrow controls wrap. EN at 390px."
     },
     {
-      "screen": "ice",
+      "screen": "backup",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "ice-ES-1440.png",
-          "sha256": "2330137ce1656230590eb7caf32febadcf73e478f37fc919262dcb474e608079"
+          "path": "backup-ES-1440.png",
+          "sha256": "febe1cbac81f821fb56a145955504154aa82bc6220212e9fd87f0bb138ea1549"
         }
       ],
-      "notes": "Material/forecast layout and reprocessing inputs grouped. Desktop/tablet composition inspected."
+      "notes": "Backup export and file selector; explanatory text wraps inside panel. ES at 1440px."
     },
     {
-      "screen": "ice",
+      "screen": "backup",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "backup-ES-1024.png",
+          "sha256": "c72afac1622dc2aa51ce3cde5fdc515cb5e408bfcb72b96c713cc0d753a9820d"
+        }
+      ],
+      "notes": "Backup export and file selector; explanatory text wraps inside panel. ES at 1024px."
+    },
+    {
+      "screen": "backup",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "backup-ES-390.png",
+          "sha256": "3ab942b97885adcdb3afc4e0aae26c1100cfe904c1e21ef4c3466e0a6067d23b"
+        }
+      ],
+      "notes": "Backup export and file selector; explanatory text wraps inside panel. ES at 390px."
+    },
+    {
+      "screen": "backup",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "ice-EN-1440.png",
-          "sha256": "bc6e0d9c4bfb061b5bc38ee1e4364597bc5f716867969f6a462d38f310d16d93"
+          "path": "backup-EN-1440.png",
+          "sha256": "03cf30d4acd11f29164ffb6cc334852d74a13ac45e46125012ac9dff17dc6ee4"
         }
       ],
-      "notes": "Material/forecast layout and reprocessing inputs grouped. Desktop/tablet composition inspected."
+      "notes": "Backup export and file selector; explanatory text wraps inside panel. EN at 1440px."
     },
     {
-      "screen": "ice",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "ice-ES-1024.png",
-          "sha256": "0d24aa8058211545d465b07c10b9831f4b480cf06dc1eaa0d62e7358738309d5"
-        }
-      ],
-      "notes": "Material/forecast layout and reprocessing inputs grouped. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "ice",
+      "screen": "backup",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "ice-EN-1024.png",
-          "sha256": "da1dddcbc85ad1c088dd77433dcf116257e8547d0dbb2654cadf6e8501fe43d2"
+          "path": "backup-EN-1024.png",
+          "sha256": "dd4058b2414667647246fd45e61e1304f4d61a3a9ed4c4f0d62b88c2a3586fe3"
         }
       ],
-      "notes": "Material/forecast layout and reprocessing inputs grouped. Desktop/tablet composition inspected."
+      "notes": "Backup export and file selector; explanatory text wraps inside panel. EN at 1024px."
     },
     {
-      "screen": "ice",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "ice-ES-390.png",
-          "sha256": "a59bb9fd6ba89000877927edf7592065ea27d9dfc30e308e796386cd8d352b94"
-        }
-      ],
-      "notes": "Material/forecast layout and reprocessing inputs grouped. Mobile composition inspected."
-    },
-    {
-      "screen": "ice",
+      "screen": "backup",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "ice-EN-390.png",
-          "sha256": "9faf2b8a45b42f86b2d630db3a02796a8957ff04ac83e0b656dfa48caa356a7b"
+          "path": "backup-EN-390.png",
+          "sha256": "1966940f66be8eefac0f3b2008b15b4c1261271fb31fe5832c925afed124daa7"
         }
       ],
-      "notes": "Material/forecast layout and reprocessing inputs grouped. Mobile composition inspected."
+      "notes": "Backup export and file selector; explanatory text wraps inside panel. EN at 390px."
     },
     {
-      "screen": "invention",
+      "screen": "stock",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "invention-ES-1440.png",
-          "sha256": "a88416dfce1da7bd27614c0242252324a13c21338c9b182cd2fc90e516039490"
+          "path": "stock-ES-1440.png",
+          "sha256": "8023a2b4f98a6fd8eaafc7f84f944ffa5238a42553c69c042edcd4b29f483506"
         }
       ],
-      "notes": "Peer cards and grouped inputs; responsive stacking. Desktop/tablet composition inspected."
+      "notes": "Search and quantity axes; manual import and station preferences; mobile row wrapping. ES at 1440px."
     },
     {
-      "screen": "invention",
+      "screen": "stock",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "stock-ES-1024.png",
+          "sha256": "16f7fece69d6d97ec709a9676610db6a506f8119fd44895ec7be83a64e1248bf"
+        }
+      ],
+      "notes": "Search and quantity axes; manual import and station preferences; mobile row wrapping. ES at 1024px."
+    },
+    {
+      "screen": "stock",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "stock-ES-390.png",
+          "sha256": "6326cc194119babc80b2a67ef6d3638bdc2a6caabdc6c80ad4352451283a97c6"
+        }
+      ],
+      "notes": "Search and quantity axes; manual import and station preferences; mobile row wrapping. ES at 390px."
+    },
+    {
+      "screen": "stock",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "invention-EN-1440.png",
-          "sha256": "fe1230956c4b7f0482c2487874b58da31c0cd80d769eba40115b6507e65e7714"
+          "path": "stock-EN-1440.png",
+          "sha256": "04d3748a13e38c3c7322d246b879f97d82993011c5822a0dfc9056fa6b86eca2"
         }
       ],
-      "notes": "Peer cards and grouped inputs; responsive stacking. Desktop/tablet composition inspected."
+      "notes": "Search and quantity axes; manual import and station preferences; mobile row wrapping. EN at 1440px."
     },
     {
-      "screen": "invention",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "invention-ES-1024.png",
-          "sha256": "e571a5625415904ba49140a2ff47f1c64a08c7c87234095c877ba06a755e776e"
-        }
-      ],
-      "notes": "Peer cards and grouped inputs; responsive stacking. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "invention",
+      "screen": "stock",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "invention-EN-1024.png",
-          "sha256": "b8289a9f79ec8727f7f4af3bb8ea822e54f01fb7de486633c08f68471f501419"
+          "path": "stock-EN-1024.png",
+          "sha256": "083e69b9d4fea70cfa820aa33e171afcf0a37c603f78aef03e60fb105782486b"
         }
       ],
-      "notes": "Peer cards and grouped inputs; responsive stacking. Desktop/tablet composition inspected."
+      "notes": "Search and quantity axes; manual import and station preferences; mobile row wrapping. EN at 1024px."
     },
     {
-      "screen": "invention",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "invention-ES-390.png",
-          "sha256": "fb06a7e68883de206fa160893c78cec23f382a8ee3e08bd8f3704332cddd279c"
-        }
-      ],
-      "notes": "Peer cards and grouped inputs; responsive stacking. Mobile composition inspected."
-    },
-    {
-      "screen": "invention",
+      "screen": "stock",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "invention-EN-390.png",
-          "sha256": "25acc20797621db0cde1c93c997f2ad9712caf5debe7716229538ed8d41286f7"
+          "path": "stock-EN-390.png",
+          "sha256": "03b2b421cc55b02e1b498bc9e4d97ca64d1ee8848d47932f22c0eee50a24f9a4"
         }
       ],
-      "notes": "Peer cards and grouped inputs; responsive stacking. Mobile composition inspected."
+      "notes": "Search and quantity axes; manual import and station preferences; mobile row wrapping. EN at 390px."
     },
     {
       "screen": "manual-inventory",
@@ -1130,22 +772,10 @@
       "screenshots": [
         {
           "path": "manual-inventory-ES-1440.png",
-          "sha256": "7b9853e3225e27bdcf26a8210b82108827a6affe6bc75f0f4949ed8f71da0fbe"
+          "sha256": "f00be589253dcfd0badd926f56c472bac9ecc80a9b7d13f0507cd794052b1b97"
         }
       ],
-      "notes": "Stock search, import and source controls grouped. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "manual-inventory",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "manual-inventory-EN-1440.png",
-          "sha256": "152c3d2ed27e8d386b79298fb18435a6973803f2d25e6b44ddb7b0e50c82c5ab"
-        }
-      ],
-      "notes": "Stock search, import and source controls grouped. Desktop/tablet composition inspected."
+      "notes": "Name/list/confirmation form with disabled apply state; controls contained on mobile. ES at 1440px."
     },
     {
       "screen": "manual-inventory",
@@ -1154,22 +784,10 @@
       "screenshots": [
         {
           "path": "manual-inventory-ES-1024.png",
-          "sha256": "a3d8d12cce436694d07ae90caccdee67fc3a516f5ac19e58dd0e4fe10092e46e"
+          "sha256": "4a70ade1ddb14d1172bb338d488c708f5cadcebd2efde2a67703502312c2c3c6"
         }
       ],
-      "notes": "Stock search, import and source controls grouped. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "manual-inventory",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "manual-inventory-EN-1024.png",
-          "sha256": "2463824020c7de533576fdd205ef18057b62fd90d06c2a9325a061d0be77e5c9"
-        }
-      ],
-      "notes": "Stock search, import and source controls grouped. Desktop/tablet composition inspected."
+      "notes": "Name/list/confirmation form with disabled apply state; controls contained on mobile. ES at 1024px."
     },
     {
       "screen": "manual-inventory",
@@ -1178,10 +796,34 @@
       "screenshots": [
         {
           "path": "manual-inventory-ES-390.png",
-          "sha256": "01be3e99dd28a16f85723f966eed1d1caf81b5ae97fc4c64f0dae88729479d50"
+          "sha256": "6ee0759ba1b27bb986b11a2254adf02efa85746d265b8e5eab0a54b8243e4c2b"
         }
       ],
-      "notes": "Stock search, import and source controls grouped. Mobile composition inspected."
+      "notes": "Name/list/confirmation form with disabled apply state; controls contained on mobile. ES at 390px."
+    },
+    {
+      "screen": "manual-inventory",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "manual-inventory-EN-1440.png",
+          "sha256": "a8a570ce761b33f8697c29860fbfc023718ffc26753dc77684a8d106703064fa"
+        }
+      ],
+      "notes": "Name/list/confirmation form with disabled apply state; controls contained on mobile. EN at 1440px."
+    },
+    {
+      "screen": "manual-inventory",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "manual-inventory-EN-1024.png",
+          "sha256": "6f919c6b47cb49906a5ca25a2a70e8c2754a4bfd5a5c87d904e770b8687cfa38"
+        }
+      ],
+      "notes": "Name/list/confirmation form with disabled apply state; controls contained on mobile. EN at 1024px."
     },
     {
       "screen": "manual-inventory",
@@ -1190,298 +832,370 @@
       "screenshots": [
         {
           "path": "manual-inventory-EN-390.png",
-          "sha256": "e87b73cd7a2b48d0960d0ffdc4616edd4f68bd35bd137182cbb7a9d89d7608fd"
+          "sha256": "215331058cc6954904df37a3e6dcce7ee4674b73a540302ad22c79b1f2f87c0b"
         }
       ],
-      "notes": "Stock search, import and source controls grouped. Mobile composition inspected."
+      "notes": "Name/list/confirmation form with disabled apply state; controls contained on mobile. EN at 390px."
     },
     {
-      "screen": "notifications",
+      "screen": "stations-manufacturing",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "notifications-ES-1440.png",
-          "sha256": "ac92d1f7ffb2b2d51c9f212337ada8f84696bc9a43e545d5f2c6e3f49b492a7a"
+          "path": "stations-manufacturing-ES-1440.png",
+          "sha256": "dd89c201a39d2a6b1ac0fa087ca3cea39a4ca0b69d8228dc69b69b020ccc59b7"
         }
       ],
-      "notes": "Header overlay; accessible detail, no layout displacement. Desktop/tablet composition inspected."
+      "notes": "Aligned station navigation and manufacturing fields; pending tax explicit, mobile wrapping. ES at 1440px."
     },
     {
-      "screen": "notifications",
+      "screen": "stations-manufacturing",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "stations-manufacturing-ES-1024.png",
+          "sha256": "94443998a97dfc51fa722e51af15d44f814aab5d9f27b042fec0c257507365a1"
+        }
+      ],
+      "notes": "Aligned station navigation and manufacturing fields; pending tax explicit, mobile wrapping. ES at 1024px."
+    },
+    {
+      "screen": "stations-manufacturing",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "stations-manufacturing-ES-390.png",
+          "sha256": "dad9c0fee0df5cb53b6a347447112d83f1547dd3162c6348ba8b4ae8df782609"
+        }
+      ],
+      "notes": "Aligned station navigation and manufacturing fields; pending tax explicit, mobile wrapping. ES at 390px."
+    },
+    {
+      "screen": "stations-manufacturing",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "notifications-EN-1440.png",
-          "sha256": "1af7a3e97b0a9b35f3f324d904b432e88e5aedb28fad2c0d134bf676b91858c2"
+          "path": "stations-manufacturing-EN-1440.png",
+          "sha256": "94a62616223998a00eaeb7dc8f271aca479601d44d3380e279c8ebcdb09a4284"
         }
       ],
-      "notes": "Header overlay; accessible detail, no layout displacement. Desktop/tablet composition inspected."
+      "notes": "Aligned station navigation and manufacturing fields; pending tax explicit, mobile wrapping. EN at 1440px."
     },
     {
-      "screen": "notifications",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "notifications-ES-1024.png",
-          "sha256": "de9a529adff75bba60530bcdad6bd746afe56a2aae6199d141327ce336752bbe"
-        }
-      ],
-      "notes": "Header overlay; accessible detail, no layout displacement. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "notifications",
+      "screen": "stations-manufacturing",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "notifications-EN-1024.png",
-          "sha256": "149b5519afab089759e02247a638e436eb4fb6826abf012ea1aee0acb9d9ac8c"
+          "path": "stations-manufacturing-EN-1024.png",
+          "sha256": "72a7d463469e5225c6685015df6d68904b7e7531c36bca843e988f161c07e322"
         }
       ],
-      "notes": "Header overlay; accessible detail, no layout displacement. Desktop/tablet composition inspected."
+      "notes": "Aligned station navigation and manufacturing fields; pending tax explicit, mobile wrapping. EN at 1024px."
     },
     {
-      "screen": "notifications",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "notifications-ES-390.png",
-          "sha256": "aaf5cd38266caa34190ec3cf942c927e6e7339c2929b4d083f3a63a3c63b6b74"
-        }
-      ],
-      "notes": "Header overlay; accessible detail, no layout displacement. Mobile composition inspected."
-    },
-    {
-      "screen": "notifications",
+      "screen": "stations-manufacturing",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "notifications-EN-390.png",
-          "sha256": "bfbce223961a16a0d5ab7de1445135ec666c1bd69d514dba0c70732e959d833e"
+          "path": "stations-manufacturing-EN-390.png",
+          "sha256": "15f5d287a047332b318d46cda49ca19ea8f43e4a0c27de089b90c0add3e3df27"
         }
       ],
-      "notes": "Header overlay; accessible detail, no layout displacement. Mobile composition inspected."
+      "notes": "Aligned station navigation and manufacturing fields; pending tax explicit, mobile wrapping. EN at 390px."
     },
     {
-      "screen": "pi",
+      "screen": "stations-reaction",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "pi-ES-1440.png",
-          "sha256": "456d028fe40e46e0be256da77b91cf4519ebe4d7756458bec8a2d78553f751b7"
+          "path": "stations-reaction-ES-1440.png",
+          "sha256": "846148600f41c5a4265e0e68c60eb82122439574dbad846549fadfbd29476a39"
         }
       ],
-      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Desktop/tablet composition inspected."
+      "notes": "Reaction station layout matches manufacturing; industrial data state visible. ES at 1440px."
     },
     {
-      "screen": "pi",
+      "screen": "stations-reaction",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "stations-reaction-ES-1024.png",
+          "sha256": "ce37f135191d328907a488789b14a3119aedb01caa109fe4982f83f6ebd045f0"
+        }
+      ],
+      "notes": "Reaction station layout matches manufacturing; industrial data state visible. ES at 1024px."
+    },
+    {
+      "screen": "stations-reaction",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "stations-reaction-ES-390.png",
+          "sha256": "949d2fb11224399c91446e1c31ea0b9763ffb0a3b1404260883f9d41181a5b97"
+        }
+      ],
+      "notes": "Reaction station layout matches manufacturing; industrial data state visible. ES at 390px."
+    },
+    {
+      "screen": "stations-reaction",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "pi-EN-1440.png",
-          "sha256": "d708a652a88aaaf9a013c887700a6b2d56fc610a04cc0dc991e92618ae9a2e12"
+          "path": "stations-reaction-EN-1440.png",
+          "sha256": "9dd9f3e50666a65f71a3e8bc84a6beb1c83a2977819098bc537dfa8ce3900f13"
         }
       ],
-      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Desktop/tablet composition inspected."
+      "notes": "Reaction station layout matches manufacturing; industrial data state visible. EN at 1440px."
     },
     {
-      "screen": "pi",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "pi-ES-1024.png",
-          "sha256": "59791dcee621044fa50e538205f434d79bc6e836701108bfbe843b2e560676d2"
-        }
-      ],
-      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "pi",
+      "screen": "stations-reaction",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "pi-EN-1024.png",
-          "sha256": "6e83824adc3d117956698f3a47e76a34204b97fb3a4f6db57d2ffacef6b9c832"
+          "path": "stations-reaction-EN-1024.png",
+          "sha256": "dc613538d23da3ac9bfd417978d5c70bda78ce4d5b10ac7017551cdd88c7887f"
         }
       ],
-      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Desktop/tablet composition inspected."
+      "notes": "Reaction station layout matches manufacturing; industrial data state visible. EN at 1024px."
     },
     {
-      "screen": "pi",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "pi-ES-390.png",
-          "sha256": "3c84f6ac59e4595d05f1eee4778192aa39796697e7ac993319c499f8087a37cb"
-        }
-      ],
-      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Mobile composition inspected."
-    },
-    {
-      "screen": "pi",
+      "screen": "stations-reaction",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "pi-EN-390.png",
-          "sha256": "470d2cf181e022f3a59677cc037b4311d57c6524d8e69019e9971d0c129b4fd3"
+          "path": "stations-reaction-EN-390.png",
+          "sha256": "4f9ac98333ac7aa5954d5c9db1d0a4a183bb30aef03f7562ca002691eb96993b"
         }
       ],
-      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Mobile composition inspected."
+      "notes": "Reaction station layout matches manufacturing; industrial data state visible. EN at 390px."
     },
     {
-      "screen": "planetary",
+      "screen": "stations-reprocessing",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "planetary-ES-1440.png",
-          "sha256": "7efb11e7881adf4046cb4ed5ebacafec4433147b21b8a94698eaac54b0b2185f"
+          "path": "stations-reprocessing-ES-1440.png",
+          "sha256": "7eace77d718cd2acfc78fafeacf656078f6b10ed66e219cb4b475b3a21611e32"
         }
       ],
-      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Desktop/tablet composition inspected."
+      "notes": "Compact reprocessing station and tax fields; consistent station navigation. ES at 1440px."
     },
     {
-      "screen": "planetary",
+      "screen": "stations-reprocessing",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "stations-reprocessing-ES-1024.png",
+          "sha256": "a629df698f892dae55e1ddc81df238603b94806c457e3ed954c1b868f0ad20c3"
+        }
+      ],
+      "notes": "Compact reprocessing station and tax fields; consistent station navigation. ES at 1024px."
+    },
+    {
+      "screen": "stations-reprocessing",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "stations-reprocessing-ES-390.png",
+          "sha256": "c3bf8272c86ab07819d80f8a7c871c49316beb1b42128e57cad417717ff0a0ef"
+        }
+      ],
+      "notes": "Compact reprocessing station and tax fields; consistent station navigation. ES at 390px."
+    },
+    {
+      "screen": "stations-reprocessing",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "planetary-EN-1440.png",
-          "sha256": "21fcfc17efb66c73c2e1541d896d8f33e24e0e2065069320dc129ba0e1d6062a"
+          "path": "stations-reprocessing-EN-1440.png",
+          "sha256": "73f067f2f3483bf96c583d407a70bb71c67b0b372edef1352e461de2c96ac5d2"
         }
       ],
-      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Desktop/tablet composition inspected."
+      "notes": "Compact reprocessing station and tax fields; consistent station navigation. EN at 1440px."
     },
     {
-      "screen": "planetary",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "planetary-ES-1024.png",
-          "sha256": "6e6ddb1e595a0d17ba52024fb5b3488ef5c82a3b8fd515a82029e75903a575ba"
-        }
-      ],
-      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "planetary",
+      "screen": "stations-reprocessing",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "planetary-EN-1024.png",
-          "sha256": "746acb8281c769ef8a981e17970a87042916e7a96c5552a019294e3c252e4c60"
+          "path": "stations-reprocessing-EN-1024.png",
+          "sha256": "03278449414fe422c5b76f9d0dc73e9662be2cd7b7e026a98c8fe38d530b2e4f"
         }
       ],
-      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Desktop/tablet composition inspected."
+      "notes": "Compact reprocessing station and tax fields; consistent station navigation. EN at 1024px."
     },
     {
-      "screen": "planetary",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "planetary-ES-390.png",
-          "sha256": "f72d4dce73f6b469f99f9cbe96d8f62adc51f2be369fe147910dceb9fa87ee6d"
-        }
-      ],
-      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Mobile composition inspected."
-    },
-    {
-      "screen": "planetary",
+      "screen": "stations-reprocessing",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "planetary-EN-390.png",
-          "sha256": "066a97198cf986dcee7bdba28b67c8c4ded49c4fb01bf059fd32ce59fb0783b2"
+          "path": "stations-reprocessing-EN-390.png",
+          "sha256": "68381f63e7c1017809b8c58466623ead88567bb2f7f56de9e5d74514a6dd9561"
         }
       ],
-      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Mobile composition inspected."
+      "notes": "Compact reprocessing station and tax fields; consistent station navigation. EN at 390px."
     },
     {
-      "screen": "planner",
+      "screen": "station-advanced",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "planner-ES-1440.png",
-          "sha256": "89a6fca55e26c0e2597cb18157cb39651b89fc739dbdfe975d9f9ab23d3bbeab"
+          "path": "station-advanced-ES-1440.png",
+          "sha256": "8bbaf195a0b83bfd85155d503b30e77634e9dcfbee91c60238bd2465ce727ded"
         }
       ],
-      "notes": "Production controls and wave summary in adaptive grid. Desktop/tablet composition inspected."
+      "notes": "Grouped advanced fields and explicit pending values; mobile single-column form. ES at 1440px."
     },
     {
-      "screen": "planner",
+      "screen": "station-advanced",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "station-advanced-ES-1024.png",
+          "sha256": "84c7ba64a0736931519c49b1198cdbcc05b84578582ca0322d657da55090e7ea"
+        }
+      ],
+      "notes": "Grouped advanced fields and explicit pending values; mobile single-column form. ES at 1024px."
+    },
+    {
+      "screen": "station-advanced",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "station-advanced-ES-390.png",
+          "sha256": "395fb4c0e0c06a8287f3ce15b4e827fe9a1cf301457f82851642bacad79fac08"
+        }
+      ],
+      "notes": "Grouped advanced fields and explicit pending values; mobile single-column form. ES at 390px."
+    },
+    {
+      "screen": "station-advanced",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "planner-EN-1440.png",
-          "sha256": "ff9f42d525091a8b159aad679a33e2b581af723044322d9aaad8bc2bbd1aeab2"
+          "path": "station-advanced-EN-1440.png",
+          "sha256": "0ffba579052dc92382b408cb2acbad7f9369bf1f4ca45fd147962758f6f17294"
         }
       ],
-      "notes": "Production controls and wave summary in adaptive grid. Desktop/tablet composition inspected."
+      "notes": "Grouped advanced fields and explicit pending values; mobile single-column form. EN at 1440px."
     },
     {
-      "screen": "planner",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "planner-ES-1024.png",
-          "sha256": "63b3701af9c49b3bd6b609b6031fc041b9f0847e6a9b852b893a45cbaf046fd3"
-        }
-      ],
-      "notes": "Production controls and wave summary in adaptive grid. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "planner",
+      "screen": "station-advanced",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "planner-EN-1024.png",
-          "sha256": "89e9b59e6c273bcb6db360f7ba79143758794c669809ab44ee20afc68623ef00"
+          "path": "station-advanced-EN-1024.png",
+          "sha256": "0466f0bf48d95481d4b89733a1420e827f1bfbb9f9fa1810bd23d8cd10a32fb5"
         }
       ],
-      "notes": "Production controls and wave summary in adaptive grid. Desktop/tablet composition inspected."
+      "notes": "Grouped advanced fields and explicit pending values; mobile single-column form. EN at 1024px."
     },
     {
-      "screen": "planner",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "planner-ES-390.png",
-          "sha256": "b8a7bb39f51a0272e83d503b539c281ea48f7be5a08abdf459f4d27e156ea791"
-        }
-      ],
-      "notes": "Production controls and wave summary in adaptive grid. Mobile composition inspected."
-    },
-    {
-      "screen": "planner",
+      "screen": "station-advanced",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "planner-EN-390.png",
-          "sha256": "7f54f477820b73e0003779c453ca5acd04aaaad58dd10834e6ed70eabbc1afe1"
+          "path": "station-advanced-EN-390.png",
+          "sha256": "dc9a28fe89d01bb2b0c569f731453e21701f68b120655b437f3484251775859b"
         }
       ],
-      "notes": "Production controls and wave summary in adaptive grid. Mobile composition inspected."
+      "notes": "Grouped advanced fields and explicit pending values; mobile single-column form. EN at 390px."
+    },
+    {
+      "screen": "station-search",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "station-search-ES-1440.png",
+          "sha256": "284b5e50dd25179f3d6b8995fa7c153120f3a27a4d02fd9a1ce0d9305c7945c6"
+        }
+      ],
+      "notes": "Station search and actions under navigation; mobile wraps without global overflow. ES at 1440px."
+    },
+    {
+      "screen": "station-search",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "station-search-ES-1024.png",
+          "sha256": "22b86ac7c6ec30ad8353d0eb182382f00ed435dd90a5b82d17bf8f492b6182d3"
+        }
+      ],
+      "notes": "Station search and actions under navigation; mobile wraps without global overflow. ES at 1024px."
+    },
+    {
+      "screen": "station-search",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "station-search-ES-390.png",
+          "sha256": "c4284e73042a5630a38112f80c11a4c7d314805e2b4f7f5535f77e1e42be0a1c"
+        }
+      ],
+      "notes": "Station search and actions under navigation; mobile wraps without global overflow. ES at 390px."
+    },
+    {
+      "screen": "station-search",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "station-search-EN-1440.png",
+          "sha256": "0191cde8dc2013f93f49c5958285f107866601092eed72bb38a041792e721700"
+        }
+      ],
+      "notes": "Station search and actions under navigation; mobile wraps without global overflow. EN at 1440px."
+    },
+    {
+      "screen": "station-search",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "station-search-EN-1024.png",
+          "sha256": "837088c590c5912f0b32a945aa468de04a9cc8fedc3b0c304456710bf46a9556"
+        }
+      ],
+      "notes": "Station search and actions under navigation; mobile wraps without global overflow. EN at 1024px."
+    },
+    {
+      "screen": "station-search",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "station-search-EN-390.png",
+          "sha256": "0e69edb9b1d4e0fd4767a40d107259357d3dbdab1c5c0c602d6e3338f0917a4d"
+        }
+      ],
+      "notes": "Station search and actions under navigation; mobile wraps without global overflow. EN at 390px."
     },
     {
       "screen": "plans",
@@ -1490,22 +1204,10 @@
       "screenshots": [
         {
           "path": "plans-ES-1440.png",
-          "sha256": "bbe221022e7b0387bd5438766907f27a16b5ee5ab0118fab0ecfa242ecc9eb65"
+          "sha256": "96e288600f419410ae8290131eeab0b5814f6abf43c906b3c90851be951f2b50"
         }
       ],
-      "notes": "Distinct active, legacy and saved plans; intentional empty states. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "plans",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "plans-EN-1440.png",
-          "sha256": "36d010cc9fd12850a58e4ab22dd9f34e5cdd00586c5644676abcd5c46531bcea"
-        }
-      ],
-      "notes": "Distinct active, legacy and saved plans; intentional empty states. Desktop/tablet composition inspected."
+      "notes": "Separate active, legacy and saved plans; empty fixture explicit. ES at 1440px."
     },
     {
       "screen": "plans",
@@ -1514,22 +1216,10 @@
       "screenshots": [
         {
           "path": "plans-ES-1024.png",
-          "sha256": "84ae7b7850d2dbbd5fa37e89c1b8be54064343cd39015343179070bcb29f6752"
+          "sha256": "ee5b0bd69290fcb824ff1e707ac907e50bf4aeb096d2c5cbd33f75e353616b5a"
         }
       ],
-      "notes": "Distinct active, legacy and saved plans; intentional empty states. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "plans",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "plans-EN-1024.png",
-          "sha256": "855fe93479fb03a421415599a957ee4f88f3df55fc0fd6f3f69caed4eb152df4"
-        }
-      ],
-      "notes": "Distinct active, legacy and saved plans; intentional empty states. Desktop/tablet composition inspected."
+      "notes": "Separate active, legacy and saved plans; empty fixture explicit. ES at 1024px."
     },
     {
       "screen": "plans",
@@ -1538,10 +1228,34 @@
       "screenshots": [
         {
           "path": "plans-ES-390.png",
-          "sha256": "1ec2fbfa8be24000dd2301eb1e1f7c5f70f32400c6fec863f24f3f5a87f7154c"
+          "sha256": "0dcb3eca18de5233295a9d5b7c86292571c3eaa2fc988e34e2b92794c3c73b71"
         }
       ],
-      "notes": "Distinct active, legacy and saved plans; intentional empty states. Mobile composition inspected."
+      "notes": "Separate active, legacy and saved plans; empty fixture explicit. ES at 390px."
+    },
+    {
+      "screen": "plans",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "plans-EN-1440.png",
+          "sha256": "bf4c0bb2bad119a02c1fe26e04dac23323c06cd41353d5384ac2effdc4119cfc"
+        }
+      ],
+      "notes": "Separate active, legacy and saved plans; empty fixture explicit. EN at 1440px."
+    },
+    {
+      "screen": "plans",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "plans-EN-1024.png",
+          "sha256": "0c4673b9880172321e3ab2093fc8509375f2ea501f102f5699121c6456299582"
+        }
+      ],
+      "notes": "Separate active, legacy and saved plans; empty fixture explicit. EN at 1024px."
     },
     {
       "screen": "plans",
@@ -1550,10 +1264,82 @@
       "screenshots": [
         {
           "path": "plans-EN-390.png",
-          "sha256": "f6b306ad39c8b6e8c59c2e32e73b5455365d68f0506db29f1ac557c6690717c7"
+          "sha256": "a758347af8638d9f3ea7ac7ba1d7ebb9a8a8cb7ee56f102f6de73adb965a00f2"
         }
       ],
-      "notes": "Distinct active, legacy and saved plans; intentional empty states. Mobile composition inspected."
+      "notes": "Separate active, legacy and saved plans; empty fixture explicit. EN at 390px."
+    },
+    {
+      "screen": "planner",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "planner-ES-1440.png",
+          "sha256": "7c6f0a4b7cf2806eadbd85b3486697f185d3e6d5169865f2cdf31e9aa816166c"
+        }
+      ],
+      "notes": "Four controls, three metrics and wave row; mobile two-column controls. ES at 1440px."
+    },
+    {
+      "screen": "planner",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "planner-ES-1024.png",
+          "sha256": "9ff8de1022ded1927eb7cda395aaa32eccaf5b91e50e780c30665c910780b559"
+        }
+      ],
+      "notes": "Four controls, three metrics and wave row; mobile two-column controls. ES at 1024px."
+    },
+    {
+      "screen": "planner",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "planner-ES-390.png",
+          "sha256": "c581ef60d1e6f44c8686444e9862e9512b83e75c224f0f2929dfade2b65e4a0c"
+        }
+      ],
+      "notes": "Four controls, three metrics and wave row; mobile two-column controls. ES at 390px."
+    },
+    {
+      "screen": "planner",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "planner-EN-1440.png",
+          "sha256": "659b2a856be8ed3f5a3ab672c43cbf11b70585937e53913490e611c82d6424a3"
+        }
+      ],
+      "notes": "Four controls, three metrics and wave row; mobile two-column controls. EN at 1440px."
+    },
+    {
+      "screen": "planner",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "planner-EN-1024.png",
+          "sha256": "7148e5b315603caf212247bd7bd3975d25abae7d88110e694623194947c5faf0"
+        }
+      ],
+      "notes": "Four controls, three metrics and wave row; mobile two-column controls. EN at 1024px."
+    },
+    {
+      "screen": "planner",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "planner-EN-390.png",
+          "sha256": "02ec4370848a1d56535e11a741542b13c866c1c2a7db7bc2b3fca666b2b8004c"
+        }
+      ],
+      "notes": "Four controls, three metrics and wave row; mobile two-column controls. EN at 390px."
     },
     {
       "screen": "product-search",
@@ -1562,22 +1348,10 @@
       "screenshots": [
         {
           "path": "product-search-ES-1440.png",
-          "sha256": "fbb8abf4428dbd38c9abde2d5c7a882e2557fdb8b6d4f4f04b0d4a97ed322bac"
+          "sha256": "aafbcbe7ce857e06e38485314cb7b4ba8258c57c15cdfec7989a51c84e5ac515"
         }
       ],
-      "notes": "Product search overlay preserves existing financial context. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "product-search",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "product-search-EN-1440.png",
-          "sha256": "cf1acce4eb70501c29f6bc3bced62c6650cced94eac6b59e38d7e8619f56f1fd"
-        }
-      ],
-      "notes": "Product search overlay preserves existing financial context. Desktop/tablet composition inspected."
+      "notes": "Search result anchored to field; current recipe unchanged until selection. ES at 1440px."
     },
     {
       "screen": "product-search",
@@ -1586,22 +1360,10 @@
       "screenshots": [
         {
           "path": "product-search-ES-1024.png",
-          "sha256": "d8899e192274580bd1c39729f58c777b528457610c3f5fb2246e3729e2188189"
+          "sha256": "0e7c40a36de1ca8c06d88f30928b8cc9b02483e350d5a6fd201f569fa895b7e8"
         }
       ],
-      "notes": "Product search overlay preserves existing financial context. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "product-search",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "product-search-EN-1024.png",
-          "sha256": "0028e955b8efd8b1d6f8fc4ede9fc61f5067946571afdbe29c978d9f615efd92"
-        }
-      ],
-      "notes": "Product search overlay preserves existing financial context. Desktop/tablet composition inspected."
+      "notes": "Search result anchored to field; current recipe unchanged until selection. ES at 1024px."
     },
     {
       "screen": "product-search",
@@ -1610,10 +1372,34 @@
       "screenshots": [
         {
           "path": "product-search-ES-390.png",
-          "sha256": "0b6ea521fe6f3b996f32535e2ad7b04c292004edf20e0a77811193780aefb2d2"
+          "sha256": "20969bb6bdea8c347c5d767a8372ecc55124ca2d5ee9f5bc6aab289284afe862"
         }
       ],
-      "notes": "Product search overlay preserves existing financial context. Mobile composition inspected."
+      "notes": "Search result anchored to field; current recipe unchanged until selection. ES at 390px."
+    },
+    {
+      "screen": "product-search",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "product-search-EN-1440.png",
+          "sha256": "c6fe339aa58f2a1d617b327fbba6925f6b863d0f2ab3f60c6c0546d124b43b77"
+        }
+      ],
+      "notes": "Search result anchored to field; current recipe unchanged until selection. EN at 1440px."
+    },
+    {
+      "screen": "product-search",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "product-search-EN-1024.png",
+          "sha256": "cf11c33234d2eca5cec6b18adf0270fbc307e7a893a3489abe789aba6250fef1"
+        }
+      ],
+      "notes": "Search result anchored to field; current recipe unchanged until selection. EN at 1024px."
     },
     {
       "screen": "product-search",
@@ -1622,154 +1408,10 @@
       "screenshots": [
         {
           "path": "product-search-EN-390.png",
-          "sha256": "ff06e7bfe9c0fd2176a4ef10a66aac9cb54599cd77000db113c7abe7b779def0"
+          "sha256": "0e423f06942ee06a2177c9399b36857ae130f1cc4e4533d9d431280de401cadd"
         }
       ],
-      "notes": "Product search overlay preserves existing financial context. Mobile composition inspected."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-ES-1440.png",
-          "sha256": "1d994e65e9bc524f676ce163061c638b5d6b85c0471f31e7ba6a47740fde6714"
-        }
-      ],
-      "notes": "Both tiers show ingredients; local table scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-EN-1440.png",
-          "sha256": "b1bd33f492a919a5cd37db662585638cee8a181b82a9d19195c047f67168fad5"
-        }
-      ],
-      "notes": "Both tiers show ingredients; local table scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-ES-1024.png",
-          "sha256": "d98dcd72f5a32cf57cdba6822c97f6421797b6f0ae6bf607f21613bc8a347da4"
-        }
-      ],
-      "notes": "Both tiers show ingredients; local table scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-EN-1024.png",
-          "sha256": "6ac133149379dfcf96719ea62a318f275b219e52d59178d033d3fb3959f3bcdb"
-        }
-      ],
-      "notes": "Both tiers show ingredients; local table scroll. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-ES-390.png",
-          "sha256": "8f4f87a87453a3a60b92b1823202024fcf92a5df4f70eeb1eddfdb8edb0e263c"
-        }
-      ],
-      "notes": "Both tiers show ingredients; local table scroll. Mobile composition inspected."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-EN-390.png",
-          "sha256": "36a711944982be62ae9bc06b82b50299c1c1fcf4dcc9eb77b6f5e5445b11ec38"
-        }
-      ],
-      "notes": "Both tiers show ingredients; local table scroll. Mobile composition inspected."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-readable-ES-1440.png",
-          "sha256": "cc206654bcee3efdf338b0f1b2d0d8468ba1d24e0e644d0a3f5cec5e4657cf69"
-        }
-      ],
-      "notes": "Focused scrollable table and distinct optimizer summary. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-readable-EN-1440.png",
-          "sha256": "2f85f753c336cc5be085af4f2d195494d2403ec047f5d1a2100634e2395a5d1e"
-        }
-      ],
-      "notes": "Focused scrollable table and distinct optimizer summary. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-readable-ES-1024.png",
-          "sha256": "316aa49602639f5cc7dd42965c73740c3cf7c0df2a91704bfce9c1f622ecbc1e"
-        }
-      ],
-      "notes": "Focused scrollable table and distinct optimizer summary. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-readable-EN-1024.png",
-          "sha256": "53defa7c9abd07cef0fb57b6cfdafc8282d2fcd275574eda1c3a886f79ad1a55"
-        }
-      ],
-      "notes": "Focused scrollable table and distinct optimizer summary. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-readable-ES-390.png",
-          "sha256": "b6ec14e6d104aee58cdc8328e844e1a9be4ef152ad834514f8b4abf4b7df1fba"
-        }
-      ],
-      "notes": "Focused scrollable table and distinct optimizer summary. Mobile composition inspected."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-readable-EN-390.png",
-          "sha256": "53cdb6302269907be139f933d467f3b2adf31ae2ac4e4f0014a41562f89e5e02"
-        }
-      ],
-      "notes": "Focused scrollable table and distinct optimizer summary. Mobile composition inspected."
+      "notes": "Search result anchored to field; current recipe unchanged until selection. EN at 390px."
     },
     {
       "screen": "refresh-header",
@@ -1781,19 +1423,7 @@
           "sha256": "598c756e1c05e1f97edae2f9d0f6b50ff042bbb24a346e8709ca8f0fedfe580e"
         }
       ],
-      "notes": "Header actions fit; cache policy metrics grouped. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "refresh-header",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "refresh-header-EN-1440.png",
-          "sha256": "3cafd62d6a59dc73e875c66bbe83f5349b2fa29db975997dba96aca7e75fc404"
-        }
-      ],
-      "notes": "Header actions fit; cache policy metrics grouped. Desktop/tablet composition inspected."
+      "notes": "Refresh buttons align with heading; Spanish mobile wraps; three equal cache metrics. ES at 1440px."
     },
     {
       "screen": "refresh-header",
@@ -1805,19 +1435,7 @@
           "sha256": "a1b2f5a97703cbbf622be2c433b6190acf5e200fa4f61092ad8d23e612a86326"
         }
       ],
-      "notes": "Header actions fit; cache policy metrics grouped. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "refresh-header",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "refresh-header-EN-1024.png",
-          "sha256": "094ebbcea6143908d5da5fe3884c2fc07e5b324157e5742882699cd326fc0ef6"
-        }
-      ],
-      "notes": "Header actions fit; cache policy metrics grouped. Desktop/tablet composition inspected."
+      "notes": "Refresh buttons align with heading; Spanish mobile wraps; three equal cache metrics. ES at 1024px."
     },
     {
       "screen": "refresh-header",
@@ -1829,7 +1447,31 @@
           "sha256": "2e3eb3ed262b7ecaeb596b6d41ff631b960da89f49542971cafb23a011bc62a4"
         }
       ],
-      "notes": "Header actions fit; cache policy metrics grouped. Mobile composition inspected."
+      "notes": "Refresh buttons align with heading; Spanish mobile wraps; three equal cache metrics. ES at 390px."
+    },
+    {
+      "screen": "refresh-header",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "refresh-header-EN-1440.png",
+          "sha256": "3cafd62d6a59dc73e875c66bbe83f5349b2fa29db975997dba96aca7e75fc404"
+        }
+      ],
+      "notes": "Refresh buttons align with heading; Spanish mobile wraps; three equal cache metrics. EN at 1440px."
+    },
+    {
+      "screen": "refresh-header",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "refresh-header-EN-1024.png",
+          "sha256": "094ebbcea6143908d5da5fe3884c2fc07e5b324157e5742882699cd326fc0ef6"
+        }
+      ],
+      "notes": "Refresh buttons align with heading; Spanish mobile wraps; three equal cache metrics. EN at 1024px."
     },
     {
       "screen": "refresh-header",
@@ -1841,590 +1483,1065 @@
           "sha256": "6b26cc64fe15133119fa9b9e29b9f1eef1cfa3def21da6182adbc3fec55cbedc"
         }
       ],
-      "notes": "Header actions fit; cache policy metrics grouped. Mobile composition inspected."
+      "notes": "Refresh buttons align with heading; Spanish mobile wraps; three equal cache metrics. EN at 390px."
     },
     {
-      "screen": "station-advanced",
+      "screen": "notifications",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "station-advanced-ES-1440.png",
-          "sha256": "b06582bdc13cf5f5c6da10bbb40066ce920256a3b17f5dcbd561c63526c2e91b"
+          "path": "notifications-ES-1440.png",
+          "sha256": "1bdc92e763b48bfb1a9c2e662373fa507956e13189e6460d80842738856fbc4b"
         }
       ],
-      "notes": "Paired advanced inputs and responsive layout. Desktop/tablet composition inspected."
+      "notes": "Bell popover anchored to header; clear/view controls and wrapped missing-data list. ES at 1440px."
     },
     {
-      "screen": "station-advanced",
+      "screen": "notifications",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "notifications-ES-1024.png",
+          "sha256": "9630b88e29cb70dfe59c671e7caf53493f72268724e131aa80d4a154c6085434"
+        }
+      ],
+      "notes": "Bell popover anchored to header; clear/view controls and wrapped missing-data list. ES at 1024px."
+    },
+    {
+      "screen": "notifications",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "notifications-ES-390.png",
+          "sha256": "f07e887458c976f9f5e7a38f93a8e0804ce5efc4ca133d551de7a1537a3126ee"
+        }
+      ],
+      "notes": "Bell popover anchored to header; clear/view controls and wrapped missing-data list. ES at 390px."
+    },
+    {
+      "screen": "notifications",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "station-advanced-EN-1440.png",
-          "sha256": "a4b24174e479f7937cdf453c25311e4ab66c24368b02771ac77971f333e99641"
+          "path": "notifications-EN-1440.png",
+          "sha256": "b8294f093bc4230b905946d1567cc4c2279c52bf2769309142d93cb8e4a44478"
         }
       ],
-      "notes": "Paired advanced inputs and responsive layout. Desktop/tablet composition inspected."
+      "notes": "Bell popover anchored to header; clear/view controls and wrapped missing-data list. EN at 1440px."
     },
     {
-      "screen": "station-advanced",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "station-advanced-ES-1024.png",
-          "sha256": "c3089a9ebb4764f97b64cd2ffe40df52177bd996d3f60a3d89b2fc62dbb800d0"
-        }
-      ],
-      "notes": "Paired advanced inputs and responsive layout. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "station-advanced",
+      "screen": "notifications",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "station-advanced-EN-1024.png",
-          "sha256": "834a20c8b81cf2c1ac714781bbae1a0a0b25246514a8811b693db821fc99e69b"
+          "path": "notifications-EN-1024.png",
+          "sha256": "2dbececa4b4ee5ae1ece1cb0d380fc1f9b7b90864e969ec181c85f3c1925644b"
         }
       ],
-      "notes": "Paired advanced inputs and responsive layout. Desktop/tablet composition inspected."
+      "notes": "Bell popover anchored to header; clear/view controls and wrapped missing-data list. EN at 1024px."
     },
     {
-      "screen": "station-advanced",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "station-advanced-ES-390.png",
-          "sha256": "a14adb73e2104bd426f6f47342e7f30dac09cf669c8fe5bfc58269c28759268d"
-        }
-      ],
-      "notes": "Paired advanced inputs and responsive layout. Mobile composition inspected."
-    },
-    {
-      "screen": "station-advanced",
+      "screen": "notifications",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "station-advanced-EN-390.png",
-          "sha256": "ff6ea626bb28527482bf1490d3413f937c1469c2e845c22e762726740ac04236"
+          "path": "notifications-EN-390.png",
+          "sha256": "bd13bb0a02a5a95bb5bf64a3a6794afd32afcf71b32d0cd16928093f6c564fde"
         }
       ],
-      "notes": "Paired advanced inputs and responsive layout. Mobile composition inspected."
+      "notes": "Bell popover anchored to header; clear/view controls and wrapped missing-data list. EN at 390px."
     },
     {
-      "screen": "station-search",
+      "screen": "faq",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "station-search-ES-1440.png",
-          "sha256": "c45c1f15424ad641fff24135246625b0ed905e6d999b11d974bdae62b828a1fa"
+          "path": "faq-ES-1440.png",
+          "sha256": "85e1b8756658f9bb8b0ba1f83da73b1d8228db74c0431f6c65105352837f69d1"
         }
       ],
-      "notes": "Search scoped to activity, manual details retained. Desktop/tablet composition inspected."
+      "notes": "FAQ groups, links and wrapping; no clipped text apparent. ES at 1440px."
     },
     {
-      "screen": "station-search",
+      "screen": "faq",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "faq-ES-1024.png",
+          "sha256": "48995efb6a1aa75bd1cad530f8cb0449947b34ea5db4e7f3f382cd8f0ceb6677"
+        }
+      ],
+      "notes": "FAQ groups, links and wrapping; no clipped text apparent. ES at 1024px."
+    },
+    {
+      "screen": "faq",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "faq-ES-390.png",
+          "sha256": "fbc28dc4a2684535a2a69e89288f444473f2d7f82b6272ad7cd558ed00f42dfe"
+        }
+      ],
+      "notes": "FAQ groups, links and wrapping; no clipped text apparent. ES at 390px."
+    },
+    {
+      "screen": "faq",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "station-search-EN-1440.png",
-          "sha256": "fa5f5da7bb9f97cf68ee6de464ed96fa168fc4f191b670d30d7fffc2b5f35ccc"
+          "path": "faq-EN-1440.png",
+          "sha256": "e6fc1fdc6256712c2349fdcbd20694c333b705edf62628337433664914f3be50"
         }
       ],
-      "notes": "Search scoped to activity, manual details retained. Desktop/tablet composition inspected."
+      "notes": "FAQ groups, links and wrapping; no clipped text apparent. EN at 1440px."
     },
     {
-      "screen": "station-search",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "station-search-ES-1024.png",
-          "sha256": "eb2742adf24b91e928452205b21b792f03f43d6183f41afeb261824eb8e80fd4"
-        }
-      ],
-      "notes": "Search scoped to activity, manual details retained. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "station-search",
+      "screen": "faq",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "station-search-EN-1024.png",
-          "sha256": "b3d31e737609d73f3f21dcb78e63e6d3125268d560ec58ceb696a075511b780c"
+          "path": "faq-EN-1024.png",
+          "sha256": "c5c16a1d8c31e939c71433af9bcd2457ae810d2020df4fd001b48e540b3c7a26"
         }
       ],
-      "notes": "Search scoped to activity, manual details retained. Desktop/tablet composition inspected."
+      "notes": "FAQ groups, links and wrapping; no clipped text apparent. EN at 1024px."
     },
     {
-      "screen": "station-search",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "station-search-ES-390.png",
-          "sha256": "0ec284ee9b4bc150c3076947dd3392dae275a18051b1dcc400b22ab6a356fe8c"
-        }
-      ],
-      "notes": "Search scoped to activity, manual details retained. Mobile composition inspected."
-    },
-    {
-      "screen": "station-search",
+      "screen": "faq",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "station-search-EN-390.png",
-          "sha256": "e524c531e1a07a25c391dd20c82965225f8e84b2437c4cc17c753b9808b56515"
+          "path": "faq-EN-390.png",
+          "sha256": "b44c505df3f9618050815bf6deb12e7d66ec7633baf04ec5ecb538c1342f961a"
         }
       ],
-      "notes": "Search scoped to activity, manual details retained. Mobile composition inspected."
+      "notes": "FAQ groups, links and wrapping; no clipped text apparent. EN at 390px."
     },
     {
-      "screen": "stations-manufacturing",
+      "screen": "blueprints",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "stations-manufacturing-ES-1440.png",
-          "sha256": "eaa18ae72c7e5db6cc8279d4bb1a30d6e6f837711ec9d8b8467c00f92c688b36"
+          "path": "blueprints-ES-1440.png",
+          "sha256": "f5c41b64d5b2cbc2b29800e0816d228ad150a0522c137305e224e96a269922a9"
         }
       ],
-      "notes": "Matching header and inputs; pending station names disclosed. Desktop/tablet composition inspected."
+      "notes": "Blueprint identity, quantity and summary axes; mobile local scroll. ES at 1440px."
     },
     {
-      "screen": "stations-manufacturing",
+      "screen": "blueprints",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "blueprints-ES-1024.png",
+          "sha256": "9b6d49dbbcb68fb8450a1e48bfa072764f99ebb1d79596470f87b2fe5f28b06a"
+        }
+      ],
+      "notes": "Blueprint identity, quantity and summary axes; mobile local scroll. ES at 1024px."
+    },
+    {
+      "screen": "blueprints",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "blueprints-ES-390.png",
+          "sha256": "0bc05cd5c71500a4f44bb049006716ef6421b66f62982240dcdf1470f62e58ad"
+        }
+      ],
+      "notes": "Blueprint identity, quantity and summary axes; mobile local scroll. ES at 390px."
+    },
+    {
+      "screen": "blueprints",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-manufacturing-EN-1440.png",
-          "sha256": "a9fe0d3a19a185e258bf9b56141a74ac4f62369578791e4ceb2469e730798d76"
+          "path": "blueprints-EN-1440.png",
+          "sha256": "c7a2e2e1b1b6bdb2d5f356fbecf52114f836a154d838d74fc227139e95e089d5"
         }
       ],
-      "notes": "Matching header and inputs; pending station names disclosed. Desktop/tablet composition inspected."
+      "notes": "Blueprint identity, quantity and summary axes; mobile local scroll. EN at 1440px."
     },
     {
-      "screen": "stations-manufacturing",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "stations-manufacturing-ES-1024.png",
-          "sha256": "96f499ce03bc162305cfa7992cdb27699be094f5475ee5fa63748bfb55085b1b"
-        }
-      ],
-      "notes": "Matching header and inputs; pending station names disclosed. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "stations-manufacturing",
+      "screen": "blueprints",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-manufacturing-EN-1024.png",
-          "sha256": "9ba84681de9b3c6489750550fb091e1ffea03459ab9ba1696361abe8b11c24bf"
+          "path": "blueprints-EN-1024.png",
+          "sha256": "7ead84ec8444a514915ea73d3c58c4ec60b725b06a202d7e39755714489e4a3a"
         }
       ],
-      "notes": "Matching header and inputs; pending station names disclosed. Desktop/tablet composition inspected."
+      "notes": "Blueprint identity, quantity and summary axes; mobile local scroll. EN at 1024px."
     },
     {
-      "screen": "stations-manufacturing",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "stations-manufacturing-ES-390.png",
-          "sha256": "d402f293e6ebba3476ffacef634dc5b837ff498feedee8ac5e28d714df49fd47"
-        }
-      ],
-      "notes": "Matching header and inputs; pending station names disclosed. Mobile composition inspected."
-    },
-    {
-      "screen": "stations-manufacturing",
+      "screen": "blueprints",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-manufacturing-EN-390.png",
-          "sha256": "9390a7c813c6ab90a02f08b548adb12ac2b2fab0ff0bef4361294220d3f73675"
+          "path": "blueprints-EN-390.png",
+          "sha256": "cba5cc921ea6ae267a650d40549a02c4efe07701ebf18fe6e0167f7be683c30c"
         }
       ],
-      "notes": "Matching header and inputs; pending station names disclosed. Mobile composition inspected."
+      "notes": "Blueprint identity, quantity and summary axes; mobile local scroll. EN at 390px."
     },
     {
-      "screen": "stations-reaction",
+      "screen": "formula-chain",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "stations-reaction-ES-1440.png",
-          "sha256": "b6b16c702bf473551a7caa0f6de7c7f06547eb2c06228548a12cefa42fa35f5d"
+          "path": "formula-chain-ES-1440.png",
+          "sha256": "769ba1a075413b13b0fd1573471d1de7dfe1fec3ac7023ef6f3bbd349f5be348"
         }
       ],
-      "notes": "Matching activity geometry, pending status visible. Desktop/tablet composition inspected."
+      "notes": "Four formulas grouped by tier; missing quotes explicit; mobile long labels wrap. ES at 1440px."
     },
     {
-      "screen": "stations-reaction",
+      "screen": "formula-chain",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "formula-chain-ES-1024.png",
+          "sha256": "1b65d5460e4c9f13812f593f23435a5857752608831ecf645c30ef7eb9410457"
+        }
+      ],
+      "notes": "Four formulas grouped by tier; missing quotes explicit; mobile long labels wrap. ES at 1024px."
+    },
+    {
+      "screen": "formula-chain",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "formula-chain-ES-390.png",
+          "sha256": "e985bc44a7a1372251f4d79a71ca16cccd75902e1b4a3f784fd5d6a15f3e6746"
+        }
+      ],
+      "notes": "Four formulas grouped by tier; missing quotes explicit; mobile long labels wrap. ES at 390px."
+    },
+    {
+      "screen": "formula-chain",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-reaction-EN-1440.png",
-          "sha256": "7f63323dcd437ba5f55245f3c8ea20c89756436e90fdf2c6320b34f8d02509da"
+          "path": "formula-chain-EN-1440.png",
+          "sha256": "74b1c3420b9b8ff2cce96f83c567f4277d9be435d6e1d74960f4e73b93b0b78b"
         }
       ],
-      "notes": "Matching activity geometry, pending status visible. Desktop/tablet composition inspected."
+      "notes": "Four formulas grouped by tier; missing quotes explicit; mobile long labels wrap. EN at 1440px."
     },
     {
-      "screen": "stations-reaction",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "stations-reaction-ES-1024.png",
-          "sha256": "7aa165db402ea4bdd49e4ed9cc1a16dc792430291895578af405aa01fd0f41bf"
-        }
-      ],
-      "notes": "Matching activity geometry, pending status visible. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "stations-reaction",
+      "screen": "formula-chain",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-reaction-EN-1024.png",
-          "sha256": "e112c9a9251626fafe3ddbf032b6048bb91e91339d47cf06c598546f203eddd8"
+          "path": "formula-chain-EN-1024.png",
+          "sha256": "2393d361f3d927fcd13766b287901436cd4498366da742d9cd328e0f333e204e"
         }
       ],
-      "notes": "Matching activity geometry, pending status visible. Desktop/tablet composition inspected."
+      "notes": "Four formulas grouped by tier; missing quotes explicit; mobile long labels wrap. EN at 1024px."
     },
     {
-      "screen": "stations-reaction",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "stations-reaction-ES-390.png",
-          "sha256": "ab9ae95a0d1c39d4a33c6db17d8a1d5fa0af169bec56a39e54bad986996486e3"
-        }
-      ],
-      "notes": "Matching activity geometry, pending status visible. Mobile composition inspected."
-    },
-    {
-      "screen": "stations-reaction",
+      "screen": "formula-chain",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-reaction-EN-390.png",
-          "sha256": "db9473a7e1a275daf2ff641b419118c05c2a842ce15eee0954e14226194bbde0"
+          "path": "formula-chain-EN-390.png",
+          "sha256": "28ae1244f41fc9d2610909a197706da256d11384b4f3c7a018ef3866661d60c6"
         }
       ],
-      "notes": "Matching activity geometry, pending status visible. Mobile composition inspected."
+      "notes": "Four formulas grouped by tier; missing quotes explicit; mobile long labels wrap. EN at 390px."
     },
     {
-      "screen": "stations-reprocessing",
+      "screen": "reactions-readable",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "stations-reprocessing-ES-1440.png",
-          "sha256": "313b0b23937ecd051d493e3164f1ea7722ffd65669c07e6fa782a7fc8223c88c"
+          "path": "reactions-readable-ES-1440.png",
+          "sha256": "784cda3bf3bcd97676aa85573f3a4dac0b772b166ce18cefedf127e5974d76ac"
         }
       ],
-      "notes": "Station and tax grouped; mobile single column. Desktop/tablet composition inspected."
+      "notes": "Both ingredient tiers expanded and aligned; local mobile scroll and stacked optimizer. ES at 1440px."
     },
     {
-      "screen": "stations-reprocessing",
+      "screen": "reactions-readable",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "reactions-readable-ES-1024.png",
+          "sha256": "b73cbedb97fa026cfc3b0d2166dd564513e178fd8ca0c3d699d1cbfb83e3a466"
+        }
+      ],
+      "notes": "Both ingredient tiers expanded and aligned; local mobile scroll and stacked optimizer. ES at 1024px."
+    },
+    {
+      "screen": "reactions-readable",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "reactions-readable-ES-390.png",
+          "sha256": "3e418cda354113d4d4d6961503269bcc4d024b539e0adfeb01e068d122177caf"
+        }
+      ],
+      "notes": "Both ingredient tiers expanded and aligned; local mobile scroll and stacked optimizer. ES at 390px."
+    },
+    {
+      "screen": "reactions-readable",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-reprocessing-EN-1440.png",
-          "sha256": "3f7297e1ee1d55d4ae21cb416a9c123c073368fef5226551e885cc573b99cf70"
+          "path": "reactions-readable-EN-1440.png",
+          "sha256": "00f1d425bcb3d764a1b87db56489589a37a5f7fb7cb935eb81e55dd93e3df3fb"
         }
       ],
-      "notes": "Station and tax grouped; mobile single column. Desktop/tablet composition inspected."
+      "notes": "Both ingredient tiers expanded and aligned; local mobile scroll and stacked optimizer. EN at 1440px."
     },
     {
-      "screen": "stations-reprocessing",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "stations-reprocessing-ES-1024.png",
-          "sha256": "2e857f1fee55441450e7504daa5cd95185f7a690415eeb50a92c0788a2a63f12"
-        }
-      ],
-      "notes": "Station and tax grouped; mobile single column. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "stations-reprocessing",
+      "screen": "reactions-readable",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-reprocessing-EN-1024.png",
-          "sha256": "197ec7e5b7a942b11a41ae57a372b8e51f47d8c311180cb1b73c2f4047d1a13d"
+          "path": "reactions-readable-EN-1024.png",
+          "sha256": "1f21906d6fec0efe93920c1beaebba3e3e6367362dae1316b5cd6c63f3a1343f"
         }
       ],
-      "notes": "Station and tax grouped; mobile single column. Desktop/tablet composition inspected."
+      "notes": "Both ingredient tiers expanded and aligned; local mobile scroll and stacked optimizer. EN at 1024px."
     },
     {
-      "screen": "stations-reprocessing",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "stations-reprocessing-ES-390.png",
-          "sha256": "743f1dcf68243d8e5670f07333cc5ed8ca69c7a8cb853d10ff401360ab6ecf2a"
-        }
-      ],
-      "notes": "Station and tax grouped; mobile single column. Mobile composition inspected."
-    },
-    {
-      "screen": "stations-reprocessing",
+      "screen": "reactions-readable",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stations-reprocessing-EN-390.png",
-          "sha256": "dbecdc305f68cb991a041e1d0886d4de6219d8c8119fb2e2a0aa0ccab14e10a3"
+          "path": "reactions-readable-EN-390.png",
+          "sha256": "df094f60034a5bd6376453ac78d4d675630a50ed0f18fb3697e40e279cb5b189"
         }
       ],
-      "notes": "Station and tax grouped; mobile single column. Mobile composition inspected."
+      "notes": "Both ingredient tiers expanded and aligned; local mobile scroll and stacked optimizer. EN at 390px."
     },
     {
-      "screen": "stock",
+      "screen": "reactions-expanded",
       "viewport": 1440,
       "locale": "ES",
       "screenshots": [
         {
-          "path": "stock-ES-1440.png",
-          "sha256": "ba78cf6e480ebefa426ef62a09f5dedb1b79f1ccdabdcbb3fd97c44a5064dac8"
+          "path": "reactions-expanded-ES-1440.png",
+          "sha256": "52288d19a07ac19bf71a4d377f8aef3b2a0ae44be765fe114d00972fba4d5e5a"
         }
       ],
-      "notes": "Inventory scope and quantities distinct from import. Desktop/tablet composition inspected."
+      "notes": "Basic selection and ingredient rows visible beside advanced tier; mobile stacked optimizer. ES at 1440px."
     },
     {
-      "screen": "stock",
+      "screen": "reactions-expanded",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "reactions-expanded-ES-1024.png",
+          "sha256": "f11501b34f3af46881a144c3d62a1fae3c1210dd03260b2d660fa930f2b78cb4"
+        }
+      ],
+      "notes": "Basic selection and ingredient rows visible beside advanced tier; mobile stacked optimizer. ES at 1024px."
+    },
+    {
+      "screen": "reactions-expanded",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "reactions-expanded-ES-390.png",
+          "sha256": "45363503cc977aa54fa03c27c519a30f0cd08a2739a72a8a494f4bcb573c503f"
+        }
+      ],
+      "notes": "Basic selection and ingredient rows visible beside advanced tier; mobile stacked optimizer. ES at 390px."
+    },
+    {
+      "screen": "reactions-expanded",
       "viewport": 1440,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stock-EN-1440.png",
-          "sha256": "2a16246715ef1bfd05958aaf386f43d612717a7dba74ebd00ef5bb94d417cb46"
+          "path": "reactions-expanded-EN-1440.png",
+          "sha256": "3fda818428cc15453af4cc32003c6b666355327f610c60b892511c861383df10"
         }
       ],
-      "notes": "Inventory scope and quantities distinct from import. Desktop/tablet composition inspected."
+      "notes": "Basic selection and ingredient rows visible beside advanced tier; mobile stacked optimizer. EN at 1440px."
     },
     {
-      "screen": "stock",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "stock-ES-1024.png",
-          "sha256": "2f67073124bb6385fa802ba0d42bf39a2ab91ec7ff3a3963d65d0fddce4d2762"
-        }
-      ],
-      "notes": "Inventory scope and quantities distinct from import. Desktop/tablet composition inspected."
-    },
-    {
-      "screen": "stock",
+      "screen": "reactions-expanded",
       "viewport": 1024,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stock-EN-1024.png",
-          "sha256": "66f673fb15695c1e7b2aaacfd2295d7e4e2f62b873cf6016c3201baf810cd35f"
+          "path": "reactions-expanded-EN-1024.png",
+          "sha256": "67bddd8b47c131f419f7be370b0d00a68594868aaaa6e3c030b73a63c87dd499"
         }
       ],
-      "notes": "Inventory scope and quantities distinct from import. Desktop/tablet composition inspected."
+      "notes": "Basic selection and ingredient rows visible beside advanced tier; mobile stacked optimizer. EN at 1024px."
     },
     {
-      "screen": "stock",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "stock-ES-390.png",
-          "sha256": "02c7fa9c8d01f3d991a7aa0bf9331c5221efc527c9a6e68405cddeb3664e5ec5"
-        }
-      ],
-      "notes": "Inventory scope and quantities distinct from import. Mobile composition inspected."
-    },
-    {
-      "screen": "stock",
+      "screen": "reactions-expanded",
       "viewport": 390,
       "locale": "EN",
       "screenshots": [
         {
-          "path": "stock-EN-390.png",
-          "sha256": "797259cd58533090e911ff42285869b8815b7a316400973e7762b60322f0390f"
+          "path": "reactions-expanded-EN-390.png",
+          "sha256": "0a05370bb0462db7254fa9d1d619fb1dffca2f909ef3f49ebd59fbb3fb857d41"
         }
       ],
-      "notes": "Inventory scope and quantities distinct from import. Mobile composition inspected."
+      "notes": "Basic selection and ingredient rows visible beside advanced tier; mobile stacked optimizer. EN at 390px."
+    },
+    {
+      "screen": "invention",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "invention-ES-1440.png",
+          "sha256": "98fc5028e620d825f91fb40bc46b5c6454b02e9b74622c157ea4ada6258cfba0"
+        }
+      ],
+      "notes": "Recipe/summary alignment; two-by-two assumptions; mobile stacks summary. ES at 1440px."
+    },
+    {
+      "screen": "invention",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "invention-ES-1024.png",
+          "sha256": "6c32c62a20ba6edee78aa7634c7ec1f99c16f5eb162d1bfc64eab4ead73e8e1c"
+        }
+      ],
+      "notes": "Recipe/summary alignment; two-by-two assumptions; mobile stacks summary. ES at 1024px."
+    },
+    {
+      "screen": "invention",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "invention-ES-390.png",
+          "sha256": "2132fa9d20b78edac1782594107326dc206217b1660913cec7d4fb2ffa5901ab"
+        }
+      ],
+      "notes": "Recipe/summary alignment; two-by-two assumptions; mobile stacks summary. ES at 390px."
+    },
+    {
+      "screen": "invention",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "invention-EN-1440.png",
+          "sha256": "15c77805b409656389b23e9eeeb6b374fa3250052d67f457670daeaffc682486"
+        }
+      ],
+      "notes": "Recipe/summary alignment; two-by-two assumptions; mobile stacks summary. EN at 1440px."
+    },
+    {
+      "screen": "invention",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "invention-EN-1024.png",
+          "sha256": "78a31471ebf13861da5738897f56cc5eb93569fcc8ed43231b945f240046794d"
+        }
+      ],
+      "notes": "Recipe/summary alignment; two-by-two assumptions; mobile stacks summary. EN at 1024px."
+    },
+    {
+      "screen": "invention",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "invention-EN-390.png",
+          "sha256": "0e4f8780269208b460fd15dca1096563711c16f2b56a0bae9d97aa614e90029a"
+        }
+      ],
+      "notes": "Recipe/summary alignment; two-by-two assumptions; mobile stacks summary. EN at 390px."
+    },
+    {
+      "screen": "ice",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "ice-ES-1440.png",
+          "sha256": "9aefab2a72832086dc914f94df5c2b815bd2c673d9b2004443a09677531507ee"
+        }
+      ],
+      "notes": "Missing materials and enrichment/yield controls grouped; uncalculated forecast explicit. ES at 1440px."
+    },
+    {
+      "screen": "ice",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "ice-ES-1024.png",
+          "sha256": "8a591cb483fe9bb342716b1a396499974b3d20ed9e4a57a3daa972fd1125c7ec"
+        }
+      ],
+      "notes": "Missing materials and enrichment/yield controls grouped; uncalculated forecast explicit. ES at 1024px."
+    },
+    {
+      "screen": "ice",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "ice-ES-390.png",
+          "sha256": "6b5cfb5a1ad65336239b2a872041d1aa3c1c1bae36aa4ee7cb99c570bb23ded3"
+        }
+      ],
+      "notes": "Missing materials and enrichment/yield controls grouped; uncalculated forecast explicit. ES at 390px."
+    },
+    {
+      "screen": "ice",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "ice-EN-1440.png",
+          "sha256": "42dbc3d15052a8603dd0397d8ba9adb043a3279e38361c623d80911d38688314"
+        }
+      ],
+      "notes": "Missing materials and enrichment/yield controls grouped; uncalculated forecast explicit. EN at 1440px."
+    },
+    {
+      "screen": "ice",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "ice-EN-1024.png",
+          "sha256": "e038257078ea08318e7cdf8411b2bd444227f43ed9cd0ed7d91b97476ffac236"
+        }
+      ],
+      "notes": "Missing materials and enrichment/yield controls grouped; uncalculated forecast explicit. EN at 1024px."
+    },
+    {
+      "screen": "ice",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "ice-EN-390.png",
+          "sha256": "b398fabfef5e2a741162fa416677328866598aa8dee3489dda3d02b22fff693f"
+        }
+      ],
+      "notes": "Missing materials and enrichment/yield controls grouped; uncalculated forecast explicit. EN at 390px."
+    },
+    {
+      "screen": "pi",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "pi-ES-1440.png",
+          "sha256": "36d9540274b6c3f23cf106520400fb23b17e42e5b4d1c31590296ff917d59939"
+        }
+      ],
+      "notes": "Six planetary metrics and four PI Costs metrics; unknown values dashes; mobile stacked. ES at 1440px."
+    },
+    {
+      "screen": "pi",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "pi-ES-1024.png",
+          "sha256": "252ac4df21e4a3139bbff1d539e12e793d2fbc5ff7cf4eba29122f3683ad16cc"
+        }
+      ],
+      "notes": "Six planetary metrics and four PI Costs metrics; unknown values dashes; mobile stacked. ES at 1024px."
+    },
+    {
+      "screen": "pi",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "pi-ES-390.png",
+          "sha256": "1b436870465054ef13e0b756ada93d3d72342ab1044939b63d1dd3f2e8fabe4a"
+        }
+      ],
+      "notes": "Six planetary metrics and four PI Costs metrics; unknown values dashes; mobile stacked. ES at 390px."
+    },
+    {
+      "screen": "pi",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "pi-EN-1440.png",
+          "sha256": "6a501f4299bb22b676b7cab0b1a377e20ba819b508856227ceef62a8aa876f43"
+        }
+      ],
+      "notes": "Six planetary metrics and four PI Costs metrics; unknown values dashes; mobile stacked. EN at 1440px."
+    },
+    {
+      "screen": "pi",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "pi-EN-1024.png",
+          "sha256": "9805f913ed1f167b51633367b4f7c7866a5c460e581ed62370e1306a55b192d2"
+        }
+      ],
+      "notes": "Six planetary metrics and four PI Costs metrics; unknown values dashes; mobile stacked. EN at 1024px."
+    },
+    {
+      "screen": "pi",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "pi-EN-390.png",
+          "sha256": "8962d9fca95caba7ffc137beadbc90cd2d8343a113965d7d0839c94186e3121a"
+        }
+      ],
+      "notes": "Six planetary metrics and four PI Costs metrics; unknown values dashes; mobile stacked. EN at 390px."
+    },
+    {
+      "screen": "planetary",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "planetary-ES-1440.png",
+          "sha256": "c8bb61de6ab61ea014bc0c3c388e6620093f36c56f83a570d683c2562a04bf57"
+        }
+      ],
+      "notes": "Capacity input fields and three metrics; explicit empty state. ES at 1440px."
+    },
+    {
+      "screen": "planetary",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "planetary-ES-1024.png",
+          "sha256": "a1c4ff32979e42bfd17a54b2e9807eae50014eb9d4e95a77992827e9bde50be7"
+        }
+      ],
+      "notes": "Capacity input fields and three metrics; explicit empty state. ES at 1024px."
+    },
+    {
+      "screen": "planetary",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "planetary-ES-390.png",
+          "sha256": "4aa4e05ac589dc94f210b829a6060a222bab276436ec3f23d6c53e8e2d63d336"
+        }
+      ],
+      "notes": "Capacity input fields and three metrics; explicit empty state. ES at 390px."
+    },
+    {
+      "screen": "planetary",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "planetary-EN-1440.png",
+          "sha256": "9aa80eb95799bcbb461a603fe659615b65e3d97239060103a019dd9a882435d7"
+        }
+      ],
+      "notes": "Capacity input fields and three metrics; explicit empty state. EN at 1440px."
+    },
+    {
+      "screen": "planetary",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "planetary-EN-1024.png",
+          "sha256": "dffceb2cbb25666344162440e91fbb7014199cf040e8e9d5781a256ecd2e62f6"
+        }
+      ],
+      "notes": "Capacity input fields and three metrics; explicit empty state. EN at 1024px."
+    },
+    {
+      "screen": "planetary",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "planetary-EN-390.png",
+          "sha256": "764bc18eca2abf6c1f3de818eff31507d0d97076822758ce612a51cbd1e07a35"
+        }
+      ],
+      "notes": "Capacity input fields and three metrics; explicit empty state. EN at 390px."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-1440.png",
+          "sha256": "43a4f40dd8e7a299e6a692ede829a23f6a67aacb2a24a6eaff16c3726afc2346"
+        }
+      ],
+      "notes": "Fixture pilot, expired colony and available capacity; local slot overflow at narrow width. ES at 1440px."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-1024.png",
+          "sha256": "ecc98386769dfd761d8c47a1f94b73f19e4d1d9d0a436350d90629846e9f3589"
+        }
+      ],
+      "notes": "Fixture pilot, expired colony and available capacity; local slot overflow at narrow width. ES at 1024px."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-390.png",
+          "sha256": "71681ee3db2b393f710ba24bddf5a7f5888e564e48ecfca6cd6ad8637516622b"
+        }
+      ],
+      "notes": "Fixture pilot, expired colony and available capacity; local slot overflow at narrow width. ES at 390px."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-1440.png",
+          "sha256": "325ea546e0fb9eb357492506ba96ad38ef89a3e52c4468e916eb4313223cc1fc"
+        }
+      ],
+      "notes": "Fixture pilot, expired colony and available capacity; local slot overflow at narrow width. EN at 1440px."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-1024.png",
+          "sha256": "bb3eb0814f55389ae13b57502e67b9463f5f4f8ebe468c169bedced3971cb2b4"
+        }
+      ],
+      "notes": "Fixture pilot, expired colony and available capacity; local slot overflow at narrow width. EN at 1024px."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-390.png",
+          "sha256": "02c182716138db7035aed71ebaa58fcecb14c6d401d2703dc7aae7ab70dd1435"
+        }
+      ],
+      "notes": "Fixture pilot, expired colony and available capacity; local slot overflow at narrow width. EN at 390px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-1440.png",
+          "sha256": "0a6c3a2c19f8f1123fb257a34d2447c54c57f3b01d03aa81cf077c922e5837c8"
+        }
+      ],
+      "notes": "Colony identity, Back/refresh/expand and collapsed installations; mobile stacks metrics. ES at 1440px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-1024.png",
+          "sha256": "2023967d300527d807d5c154687b1b028b775794cd98ab323d6a0eb2d12fa048"
+        }
+      ],
+      "notes": "Colony identity, Back/refresh/expand and collapsed installations; mobile stacks metrics. ES at 1024px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-390.png",
+          "sha256": "89c65bb93eb5e6410139366bd1168bcba3b23a3990213adff80c5e4c693adba1"
+        }
+      ],
+      "notes": "Colony identity, Back/refresh/expand and collapsed installations; mobile stacks metrics. ES at 390px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-1440.png",
+          "sha256": "f0d8323b0d1957e0fff8592fae6aa900d61200fd00b9e54b9606f3540a43d10c"
+        }
+      ],
+      "notes": "Colony identity, Back/refresh/expand and collapsed installations; mobile stacks metrics. EN at 1440px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-1024.png",
+          "sha256": "82357d6e48b9c9ec4418b3b15d41c3cc41f2b17c7eddf7a154e8474e1c54ad4b"
+        }
+      ],
+      "notes": "Colony identity, Back/refresh/expand and collapsed installations; mobile stacks metrics. EN at 1024px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-390.png",
+          "sha256": "5aff95785177fec3c8b631c7124c3c9cbd90f0fd857cc2c9e7e33ebdc44b6976"
+        }
+      ],
+      "notes": "Colony identity, Back/refresh/expand and collapsed installations; mobile stacks metrics. EN at 390px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-1440.png",
+          "sha256": "9eaff1d7dcc2ba29047817cb381c2fc104fb5de9190c4d1d112dc58a4530bfa6"
+        }
+      ],
+      "notes": "Extraction forecast, cycle/storage metrics and recorded inventory; mobile detailed cards stack. ES at 1440px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-1024.png",
+          "sha256": "79e0915c78870c8a6d989e550f08f82cb7388f6573316cc36bf21234214c2dc6"
+        }
+      ],
+      "notes": "Extraction forecast, cycle/storage metrics and recorded inventory; mobile detailed cards stack. ES at 1024px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-390.png",
+          "sha256": "cd8b2490788c7cc4be234efde9e306289f487f90793355f20222a06ae991c46a"
+        }
+      ],
+      "notes": "Extraction forecast, cycle/storage metrics and recorded inventory; mobile detailed cards stack. ES at 390px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-1440.png",
+          "sha256": "0958ef06cefd02e7b3377a90b0990016eea1a4d71b96f247ab895088d695e1f0"
+        }
+      ],
+      "notes": "Extraction forecast, cycle/storage metrics and recorded inventory; mobile detailed cards stack. EN at 1440px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-1024.png",
+          "sha256": "a4134abfa3fe698f886bb883f1d9543caa10186d3eb15aad01233cf927857a14"
+        }
+      ],
+      "notes": "Extraction forecast, cycle/storage metrics and recorded inventory; mobile detailed cards stack. EN at 1024px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-390.png",
+          "sha256": "9e8000d786a65d8678060e29e52404a1777ff610a59991e2636af5f99584a31e"
+        }
+      ],
+      "notes": "Extraction forecast, cycle/storage metrics and recorded inventory; mobile detailed cards stack. EN at 390px."
     }
   ],
   "criteria": {
     "V01": {
       "status": "PASS",
+      "notes": "Result hero pair and four desktop KPI axes visually balanced; mobile stacking intentional.",
       "evidence": [
-        "finance-expanded-EN-1024.png",
-        "connected-colony-expanded-ES-1440.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Peer fields and headers share axes; asymmetry in resource panels intentional."
+        "dashboard-ES-1440.png",
+        "dashboard-EN-390.png"
+      ]
     },
     "V02": {
       "status": "PASS",
+      "notes": "Closed/expanded states inspected; mobile tables intentionally scroll locally. Desktop sticky header appears at capture scroll position, not a permanent overlay.",
       "evidence": [
-        "connected-colony-expanded-ES-390.png",
-        "finance-expanded-EN-390.png",
-        "refresh-header-ES-390.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Rendered controls, expanded cards and units fit; local scroll intentional."
+        "dashboard-sale-expanded-ES-390.png",
+        "finance-expanded-ES-390.png"
+      ]
     },
     "V03": {
       "status": "PASS",
+      "notes": "Full responsive browser regression passed; mobile cards retain boundaries and local scroll hints.",
       "evidence": [
-        "design-EN-390.png",
-        "connected-capacity-ES-390.png",
-        "reactions-readable-EN-390.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Overflow checks passed including connected states; local table and planet slot scroll intentional."
+        "design-ES-390.png",
+        "dashboard-ledger-expanded-ES-390.png"
+      ]
     },
     "V04": {
       "status": "PASS",
+      "notes": "Four KPI row, centered product, separate sale header controls and common station axes.",
       "evidence": [
-        "finance-expanded-EN-1024.png",
-        "connected-colony-collapsed-ES-1440.png",
-        "stations-manufacturing-EN-1440.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Optical alignment and existing geometry assertions pass."
+        "dashboard-ES-1440.png",
+        "stations-manufacturing-EN-1024.png"
+      ]
     },
     "V05": {
       "status": "PASS",
+      "notes": "Dark surface hierarchy, comparable heights and separators; wrapping deliberate.",
       "evidence": [
-        "stations-manufacturing-ES-1440.png",
-        "stations-reaction-ES-1440.png",
-        "refresh-header-EN-390.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Shared facility surfaces and controls; mobile headers adapt."
+        "finance-ES-1440.png",
+        "refresh-header-ES-390.png"
+      ]
     },
     "V06": {
       "status": "PASS",
+      "notes": "Horizontal desktop financial/settings groups and material workspace preserved.",
       "evidence": [
-        "design-EN-1024.png",
-        "connected-capacity-ES-1440.png",
-        "finance-expanded-ES-1440.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Desktop rows use horizontal space; mobile controls retained."
+        "design-EN-1440.png",
+        "dashboard-ledger-expanded-ES-1440.png"
+      ]
     },
     "V07": {
       "status": "PASS",
+      "notes": "Sale and ledger collapsed; three product values in one row; mobile stacks as needed.",
       "evidence": [
-        "finance-EN-1440.png",
-        "finance-EN-390.png",
-        "connected-colony-expanded-EN-390.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Related desktop controls grouped; mobile stacks for legibility."
+        "dashboard-ES-1440.png",
+        "dashboard-EN-390.png"
+      ]
     },
     "V08": {
       "status": "PASS",
+      "notes": "Compact result labels near values; empty space in guest/plan screens reflects absent data.",
       "evidence": [
-        "planetary-ES-1440.png",
-        "connected-colony-collapsed-EN-1440.png",
-        "plans-ES-1024.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Empty-state area and unoccupied slots intentional; no new whitespace blocker."
+        "dashboard-EN-1024.png",
+        "characters-ES-1024.png"
+      ]
     },
     "V09": {
       "status": "PASS",
+      "notes": "No repeated cash or sale breakdowns; exact detailed tables retained; no visible italic text.",
       "evidence": [
-        "design-ES-1440.png",
-        "finance-EN-390.png",
-        "connected-colony-collapsed-ES-1024.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Three headline KPIs, collapsed default/manual references, no duplicate monitor. Upright typography checks pass. Character redundancy explicitly deferred."
+        "dashboard-ES-1440.png",
+        "dashboard-sale-expanded-EN-1024.png"
+      ]
     },
     "V10": {
       "status": "PASS",
+      "notes": "Installation disclosure under red expense; product values grouped; purchase method separate from sale channel.",
       "evidence": [
-        "connected-colony-expanded-ES-390.png",
-        "finance-expanded-ES-390.png",
-        "stations-reprocessing-EN-1024.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Labels, values, units and controls grouped."
+        "dashboard-ES-1440.png",
+        "finance-EN-1440.png"
+      ]
     },
     "V11": {
       "status": "PASS",
+      "notes": "Economic/cash profit dominant; red costs, blue proceeds and explicit unknowns.",
       "evidence": [
-        "design-ES-1440.png",
-        "dashboard-EN-390.png",
-        "connected-colony-collapsed-EN-1024.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Primary financial/planetary results and controls distinguishable."
+        "dashboard-EN-1440.png",
+        "formula-chain-ES-1024.png"
+      ]
     },
     "V12": {
       "status": "PASS",
+      "notes": "33 bilingual screen/state groups reviewed at 1440, 1024, 390; supplemental Spanish connected character cards inspected. Mocked ESI, not real account.",
       "evidence": [
-        "connected-capacity-EN-1440.png",
-        "connected-colony-expanded-ES-1024.png",
-        "connected-colony-collapsed-EN-390.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "31 states, three widths, ES/EN; no new responsive blocker identified."
+        "dashboard-ES-390.png",
+        "connected-colony-expanded-EN-390.png"
+      ]
     },
     "V13": {
       "status": "PASS",
+      "notes": "Exact candidate full engine, TypeScript, build and browser suite succeeded. No live-user ESI acceptance claimed.",
       "evidence": [
-        "dashboard-ES-1440.png",
-        "connected-colony-expanded-EN-1024.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Exact candidate full engine, typecheck, build, browser and evidence validator succeeded. All 18 packaged site files identical to prior reviewed build."
+        "dashboard-ledger-expanded-ES-1440.png",
+        "CI:52790398417:1"
+      ]
     },
     "V14": {
       "status": "PASS",
+      "notes": "Browser suite covers accessible names, interactions and responsive controls; visible focus outlines and labeled buttons. No external accessibility audit.",
       "evidence": [
-        "reactions-readable-EN-390.png",
-        "finance-expanded-ES-390.png",
-        "connected-capacity-ES-390.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Existing keyboard, focus, scroll and responsive checks pass. Pre-existing selected accent contrast limitation remains; not formal WCAG certification."
+        "station-search-ES-390.png",
+        "reactions-readable-EN-390.png"
+      ]
     },
     "V15": {
       "status": "PASS",
+      "notes": "Exact manifest and image hashes verified against downloaded bytes; 198 reviewed bilingual captures and supplemental fixture cards. Internal review, not independent audit.",
       "evidence": [
-        "connected-capacity-ES-390.png",
-        "connected-colony-expanded-EN-1024.png",
-        "connected-colony-collapsed-ES-1440.png",
-        "design-ES-1024.png",
-        "CI:52708037915:1"
-      ],
-      "notes": "Internal reviewer inspected exact candidate contact sheets and targeted closeups including 18 new connected PI images. No independent review."
+        "dashboard-ES-1440.png",
+        "connected-capacity-EN-390.png"
+      ]
     }
   }
 }
