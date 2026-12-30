@@ -1,32 +1,22 @@
 {
-  "reason": "User-approved Settings/Characters/Results composition and central reference editors; old navigation assertions changed only where obsolete, preserve numeric/fee/cache/state assertions. Run exact affected existing cases, connected mocked Next and root, plus finance engine tests before full release.",
+  "reason": "Prior focused run 52748590622: 9 cases passed; both ESI cases failed only at ambiguous Planetary button locator. Distinguish actual accessible action by character and exercise it. Fix known obsolete Backup navigation and hidden-scope geometry selector; verify bilingual baseline and contract engine without rerunning nine passing cases.",
   "browser": [
-    {
-      "file": "browser/app.spec.ts",
-      "titles": [
-        "sale choice and individual courier selection persist",
-        "sale markup has one-percent steps, updates target and keeps break-even fixed on reload",
-        "market prices stay cached through navigation and repeated manual refresh",
-        "blueprint and each formula tier retain independent market references",
-        "global reference price uses the same requirements and respects per-plan override"
-      ]
-    },
-    {
-      "file": "browser/visual.spec.ts",
-      "titles": [
-        "grouped settings retain direct navigation and secondary active states",
-        "settings subnavigation stays in one row and product context belongs to pricing card",
-        "settings tabs have complete borders and dashboard price editing uses aligned responsive groups",
-        "mobile peer navigation and plan actions fit and align within every row"
-      ]
-    },
     {
       "file": "browser/esi.spec.ts",
       "titles": [
         "isolated mocked alternate-path SSO, encrypted vault, station and reload",
         "isolated mocked production-origin SSO, encrypted vault, station and reload"
       ]
+    },
+    {
+      "file": "browser/visual.spec.ts",
+      "titles": [
+        "capture bilingual baseline evidence ES",
+        "capture bilingual baseline evidence EN"
+      ]
     }
   ],
-  "engine": []
+  "engine": [
+    "app/finance.test.ts"
+  ]
 }
