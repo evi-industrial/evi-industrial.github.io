@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "b94df32f49513f5221cb58a5891121850ac2e126",
-  "focusedRun": "52488721016",
-  "focusedAttempt": "1",
-  "reason": "Eight focused checks passed without skipped/flaky tests. Freeze scope at 74 existing tests and request final exact release validation; no additional tests."
+  "focusedCommit": "f4c8d9f05b8b9f1e4ca05bae3c9a4d57b80daa09",
+  "focusedRun": "52659070156",
+  "focusedAttempt": "undefined",
+  "reason": "Focused checks successful for consolidated user-approved patch. Freeze scope and run existing final release gates. New mining forecast queued separately."
 }
