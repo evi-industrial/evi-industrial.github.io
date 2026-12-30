@@ -525,8 +525,8 @@ test('global reference price uses the same requirements and respects per-plan ov
 test('home and profile navigation preserve draft, cash and economic values are distinguished',async({page})=>{
  await seedDemo(page);await page.goto('/app.html');await page.getByLabel('Runs',{exact:true}).fill('123');
  await page.getByRole('button',{name:'Resultados',exact:true}).click();
- await expect(page.locator('.dashboard-profit .cash-profit')).toContainText('Dinero que te Queda');
- await expect(page.locator('.dashboard-profit .profit-context')).toContainText('Ganancia contando tus materiales');
+ await expect(page.locator('.dashboard-profit .profit-context')).toContainText('Retorno de Inversión');
+ await expect(page.locator('.dashboard-profit .profit-kpis>div')).toHaveCount(3);await expect(page.locator('.margin-review-metrics>div')).toHaveCount(2);await page.locator('.ledger-cash-flow>summary').click();await expect(page.locator('.ledger-cash-flow')).toContainText('Dinero ya pagado');await expect(page.locator('.ledger-cash-flow')).toContainText('Flujo neto desde ahora');await expect(page.locator('.ledger-cash-flow')).toContainText('Flujo neto del proyecto');
  await page.locator('.header-account .profile-link').click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
  await page.locator('.brand-home').click();await expect(page.getByLabel('Runs',{exact:true})).toHaveValue('123');
 });
