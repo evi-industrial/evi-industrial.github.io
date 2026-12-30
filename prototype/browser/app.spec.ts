@@ -164,7 +164,9 @@ test('Settings industrial profile changes shared material quantities, job time a
  await expect(page.locator('.output')).toContainText('Trabajos');
  await expect(page.locator('.design-workspace .hero > *')).toHaveCount(2);
  await page.locator('.design-cost-adjustments>summary').click();await expect(page.locator('.design-cost-adjustments').getByRole('button',{name:'20,600.00',exact:true})).toBeVisible();await page.getByRole('button',{name:'Resultados',exact:true}).click();await page.locator('.accounting-ledger>summary').click();
- await expect(page.getByText('SCC',{exact:true})).toBeVisible();
+ const sccLedger=page.locator('.ledger-installation').getByRole('row').filter({has:page.getByRole('cell',{name:'SCC',exact:true})});await expect(sccLedger.getByRole('cell',{name:'SCC',exact:true})).toBeVisible();
+ await expect(page.locator('.installation-detail')).not.toHaveAttribute('open','');
+ await page.locator('.installation-detail>summary').click();const sccDetail=page.locator('.installation-detail .kpi-breakdown-lines>div').filter({has:page.getByText('SCC',{exact:true})});await expect(sccDetail.getByText('SCC',{exact:true})).toBeVisible();await expect(sccDetail.locator('.value')).toHaveAttribute('title',(await sccLedger.locator('.value').getAttribute('title'))!);
  await page.getByRole('button',{name:'Ajustes',exact:true}).click();
  await page.locator('.settings-nav').getByRole('button',{name:'Estaciones',exact:true}).click();
  await page.getByRole('button',{name:'Quitar perfil'}).click();

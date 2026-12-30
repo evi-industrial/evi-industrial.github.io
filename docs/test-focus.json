@@ -1,25 +1,12 @@
 {
-  "reason": "Final user-approved Results polish; two stale locators in full run 52754480911 (73/75). Preserve numerical/saved-plan assertions and exact break-even. Verify collapsed panels and header actions; Markets deferred.",
+  "reason": "Full run 52756769887: 74/75 browser tests, engine/typecheck/build passed. SCC exists both in new approved collapsed installation disclosure and final ledger; original unscoped text locator strictly matches both. Preserve original visible ledger assertion with scoped locator; add check that header breakdown is initially closed and its exact SCC value equals ledger. No application change or weakened assertion.",
   "browser": [
     {
       "file": "browser/app.spec.ts",
       "titles": [
-        "Design ME/TE, icons, Dashboard and Settings share the same model",
-        "Settings persists and active projects share one station allocation",
-        "dashboard exposes physical cargo and break-even without silently charging freight",
-        "sale markup has one-percent steps, updates target and keeps break-even fixed on reload",
-        "financial cards reconcile exact sale lot, economic and cash results without double charging installation"
-      ]
-    },
-    {
-      "file": "browser/visual.spec.ts",
-      "titles": [
-        "settings tabs have complete borders and dashboard price editing uses aligned responsive groups",
-        "settings subnavigation stays in one row and product context belongs to pricing card"
+        "Settings industrial profile changes shared material quantities, job time and fee ledger"
       ]
     }
   ],
-  "engine": [
-    "app/finance.test.ts"
-  ]
+  "engine": []
 }
