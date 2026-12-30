@@ -1,19 +1,22 @@
 {
   "version": 1,
-  "candidate": "34996fbfaf04b15849be5780a86c725bdd8eecbb",
-  "run": "52489348281",
+  "candidate": "a190886bdb322f5cdbca2971d9c78b40aa661ba0",
+  "run": "52708037915",
   "attempt": "1",
-  "manifestSha256": "9e570a3dbe950885aeed8afbc5f2a77318a10926aaa3d97caa951b6bba634c4d",
-  "base": "e15d4f007a19fe060b0a75109dd723c186bb456c",
+  "manifestSha256": "fe96c02cb49cdce929d5cdf87b6d253a0543ea43c283cd6634f7259cf45f8a43",
+  "base": "0963836327e0193d0d96be8aa8563dc5f56b2f23",
   "reviewer": "ChatGPT internal render review",
   "reviewerKind": "internal-render-reviewer",
-  "reviewedAt": "2026-12-29T09:27:20Z",
-  "reviewScope": "Frozen UI/UX release scope: 28 bilingual rendered states at three viewports, 6 final mobile closeups, supplemental mocked connected characters/PI/production wave/pricing captures. Reviewed actual contact sheets plus critical closeups, not every individual pixel or live ESI. Existing 74 test suite. No independent review or formal full WCAG audit. Non-blocking cosmetic preferences remain for later user feedback.",
+  "reviewedAt": "2026-12-30T09:01:00Z",
+  "reviewScope": "Frozen patch only. Exact candidate 31 bilingual states at three widths inspected as contact sheets and targeted closeups. 268 evidence hashes verified; 250 paired prior captures compared, material differences inspected; 18 added PI captures inspected. All 18 packaged site files byte-identical to preceding reviewed build. Connected data mocked, no real ESI session or CCP icon availability verified. Character/Settings redesign explicitly deferred. Not independent or full WCAG audit.",
   "screens": [
     "appearance",
     "backup",
     "blueprints",
     "characters",
+    "connected-capacity",
+    "connected-colony-collapsed",
+    "connected-colony-expanded",
     "dashboard",
     "design",
     "faq",
@@ -47,10 +50,10 @@
       "screenshots": [
         {
           "path": "appearance-ES-1440.png",
-          "sha256": "4165bf600383bd38b0a604f2aa95c55dc8761fc4324a7e46ed1b4153c6785873"
+          "sha256": "bb8a727aa2c9c9375493dc389b5c504d25fdcb806f795e710cda9a6bd2638864"
         }
       ],
-      "notes": "Accent and Restore grouped; refresh actions contained above three cache metrics; mobile title may wrap intentionally. Desktop/tablet render inspected."
+      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Desktop/tablet composition inspected."
     },
     {
       "screen": "appearance",
@@ -59,10 +62,10 @@
       "screenshots": [
         {
           "path": "appearance-EN-1440.png",
-          "sha256": "a9b479b366947e4202745e2794df6583bc9f834b692fb2c96c2bdaa87451c037"
+          "sha256": "8f020ebbd94378b223c6c258e0c3847befcdeef27e368a0dcfcb8e7b573b75e1"
         }
       ],
-      "notes": "Accent and Restore grouped; refresh actions contained above three cache metrics; mobile title may wrap intentionally. Desktop/tablet render inspected."
+      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Desktop/tablet composition inspected."
     },
     {
       "screen": "appearance",
@@ -71,10 +74,10 @@
       "screenshots": [
         {
           "path": "appearance-ES-1024.png",
-          "sha256": "171f5fbbc669601123ee933e21214afd6100d91d4551f59a5e49be2a68c497b6"
+          "sha256": "e46c70bbd22e45952d3b15e2efc243b25a2f91847fd9615f491ff8b559e65839"
         }
       ],
-      "notes": "Accent and Restore grouped; refresh actions contained above three cache metrics; mobile title may wrap intentionally. Desktop/tablet render inspected."
+      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Desktop/tablet composition inspected."
     },
     {
       "screen": "appearance",
@@ -83,10 +86,10 @@
       "screenshots": [
         {
           "path": "appearance-EN-1024.png",
-          "sha256": "fca66f883a32999fd15f4ecc9d719d3610e699cbcac5d7578d71c65e65fd0e7a"
+          "sha256": "4c9671cfee0a28273698e9e9ce3b5e840be60a9eaf8172e9e6a4577743ea4448"
         }
       ],
-      "notes": "Accent and Restore grouped; refresh actions contained above three cache metrics; mobile title may wrap intentionally. Desktop/tablet render inspected."
+      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Desktop/tablet composition inspected."
     },
     {
       "screen": "appearance",
@@ -95,14 +98,10 @@
       "screenshots": [
         {
           "path": "appearance-ES-390.png",
-          "sha256": "278a2a2ac72c8a475d146affe7dbb68156004a070717cdabceb3525e8a38ea45"
-        },
-        {
-          "path": "settings-navigation-fit-ES-390.png",
-          "sha256": "4192744351de5c9e40bf11285f9cf9af89667f7e27b6ae5596712c3fa9e8add3"
+          "sha256": "1b01511c75d7ddd262da6c6f4f2d46ca60ec057eea2547f20635a05cfb3f4e0c"
         }
       ],
-      "notes": "Accent and Restore grouped; refresh actions contained above three cache metrics; mobile title may wrap intentionally. Mobile render inspected."
+      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Mobile composition inspected."
     },
     {
       "screen": "appearance",
@@ -111,14 +110,10 @@
       "screenshots": [
         {
           "path": "appearance-EN-390.png",
-          "sha256": "48658ce44773ed1ba469c68cd249f88b9dfc8dbc06f2af75d8bb3413ec207d19"
-        },
-        {
-          "path": "settings-navigation-fit-EN-390.png",
-          "sha256": "65822884d0903c8fe046998633c2afd4cefb4ca1e702b778947102cc29f298d3"
+          "sha256": "2975475da5ca0dd67a4e6bcedde6ac94b1b3496ee3cbfacfb69034d3a1e146aa"
         }
       ],
-      "notes": "Accent and Restore grouped; refresh actions contained above three cache metrics; mobile title may wrap intentionally. Mobile render inspected."
+      "notes": "Shared settings navigation and refresh controls; no new overlapping rows. Mobile composition inspected."
     },
     {
       "screen": "backup",
@@ -127,10 +122,10 @@
       "screenshots": [
         {
           "path": "backup-ES-1440.png",
-          "sha256": "b54d0bab32eb5b556fbc9fdfb95d91360db6932cf4a5a2b21835b4e0bac8cfee"
+          "sha256": "04a66dd3ffce4cfdd4151c29392cb88da399795f76c131ef18ff2119c7b4861a"
         }
       ],
-      "notes": "Export action and import control separate; essential backup scope warning retained; empty lower page is not filler. Desktop/tablet render inspected."
+      "notes": "Import and export controls separate; responsive stacking. Desktop/tablet composition inspected."
     },
     {
       "screen": "backup",
@@ -139,10 +134,10 @@
       "screenshots": [
         {
           "path": "backup-EN-1440.png",
-          "sha256": "688655c6cd9271b668e3082f269f41912a10c989f9282887de09b31d0a8d5135"
+          "sha256": "b4a1079c5cc6f2c5f63143d9fca9cc4d66e89b1d49d07dcd8f18afeeab5e5c77"
         }
       ],
-      "notes": "Export action and import control separate; essential backup scope warning retained; empty lower page is not filler. Desktop/tablet render inspected."
+      "notes": "Import and export controls separate; responsive stacking. Desktop/tablet composition inspected."
     },
     {
       "screen": "backup",
@@ -151,10 +146,10 @@
       "screenshots": [
         {
           "path": "backup-ES-1024.png",
-          "sha256": "099a53748c28980d364005d9b1b1de16bec7aaaa8f8b9ed769c9afcd65b0d4fd"
+          "sha256": "71db02acdf04b8e58a1b345cf81e730fb74b792ddf4c34504493c755dc59c305"
         }
       ],
-      "notes": "Export action and import control separate; essential backup scope warning retained; empty lower page is not filler. Desktop/tablet render inspected."
+      "notes": "Import and export controls separate; responsive stacking. Desktop/tablet composition inspected."
     },
     {
       "screen": "backup",
@@ -163,10 +158,10 @@
       "screenshots": [
         {
           "path": "backup-EN-1024.png",
-          "sha256": "eaca3b2547a418854a40fb7def439b6be2c667a4a85b6efae1e8ad2204056742"
+          "sha256": "f458e2cef67a7a6551c736511537bba1e3e30f79644cc97f3cfc87e33c09416b"
         }
       ],
-      "notes": "Export action and import control separate; essential backup scope warning retained; empty lower page is not filler. Desktop/tablet render inspected."
+      "notes": "Import and export controls separate; responsive stacking. Desktop/tablet composition inspected."
     },
     {
       "screen": "backup",
@@ -175,10 +170,10 @@
       "screenshots": [
         {
           "path": "backup-ES-390.png",
-          "sha256": "9abb86048b7f02ae6cb1926126c39f18a91ab976bebd13e1d5870cb5e4bc74ce"
+          "sha256": "704b0c1854eaae62b43d94a2d074c46c553e2b311afb84b6d1662bfa29dd67b3"
         }
       ],
-      "notes": "Export action and import control separate; essential backup scope warning retained; empty lower page is not filler. Mobile render inspected."
+      "notes": "Import and export controls separate; responsive stacking. Mobile composition inspected."
     },
     {
       "screen": "backup",
@@ -187,10 +182,10 @@
       "screenshots": [
         {
           "path": "backup-EN-390.png",
-          "sha256": "a8686840db89306374bd7c695ee372d34e55372a7977f2ff108016133311f691"
+          "sha256": "61475767922d9a39d316d9d81a55d2a7152e09eded99952d747cf68f89fa0fa3"
         }
       ],
-      "notes": "Export action and import control separate; essential backup scope warning retained; empty lower page is not filler. Mobile render inspected."
+      "notes": "Import and export controls separate; responsive stacking. Mobile composition inspected."
     },
     {
       "screen": "blueprints",
@@ -199,10 +194,10 @@
       "screenshots": [
         {
           "path": "blueprints-ES-1440.png",
-          "sha256": "10617b390eb050954e772247a3e438c817dd380e38aaed14727cfb7911c70ab3"
+          "sha256": "a203ec16cb8e285431fb28d6dacd25f0e60a9481bfac084db3d392f4216bac1c"
         }
       ],
-      "notes": "Blueprint table and cost summary align; compact row actions; mobile table scroll cue intentional. Desktop/tablet render inspected."
+      "notes": "Blueprint and summary panels align; local mobile scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "blueprints",
@@ -211,10 +206,10 @@
       "screenshots": [
         {
           "path": "blueprints-EN-1440.png",
-          "sha256": "29b4e9dccbd014a808e10c8c1c8ae27ba43f369d42dddded9d7fc17b30efc6e9"
+          "sha256": "7ce6e65d73be5e6f4280ebb9f5f8c0665b8ae9a00304cdf0f904623520735fbe"
         }
       ],
-      "notes": "Blueprint table and cost summary align; compact row actions; mobile table scroll cue intentional. Desktop/tablet render inspected."
+      "notes": "Blueprint and summary panels align; local mobile scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "blueprints",
@@ -223,10 +218,10 @@
       "screenshots": [
         {
           "path": "blueprints-ES-1024.png",
-          "sha256": "673d2ac937ee39df907d839d38f20b9b9f8d8b2a20d9d5699401c33e7ecc7c20"
+          "sha256": "2b7bca21185a4195809538d60d5de23bc2f3f1854a8ec86467f535880f1783e6"
         }
       ],
-      "notes": "Blueprint table and cost summary align; compact row actions; mobile table scroll cue intentional. Desktop/tablet render inspected."
+      "notes": "Blueprint and summary panels align; local mobile scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "blueprints",
@@ -235,10 +230,10 @@
       "screenshots": [
         {
           "path": "blueprints-EN-1024.png",
-          "sha256": "93154c68ebae270a195e7a9572ebd0a5a4d0821a9e2aea45feab97d28f4f7a2a"
+          "sha256": "c4b355755cdb3364727f4fcdbac864b336e423e08bb072dfabc3f0f75b558097"
         }
       ],
-      "notes": "Blueprint table and cost summary align; compact row actions; mobile table scroll cue intentional. Desktop/tablet render inspected."
+      "notes": "Blueprint and summary panels align; local mobile scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "blueprints",
@@ -247,10 +242,10 @@
       "screenshots": [
         {
           "path": "blueprints-ES-390.png",
-          "sha256": "8aa9b077a1c78435f80769a150d988903719ccd80711d09b684cef2400704b56"
+          "sha256": "15e9082eb4a62e29b2a7b6ee60eb58d026c0e83e6cfbab53168aa1d8d3fa79b2"
         }
       ],
-      "notes": "Blueprint table and cost summary align; compact row actions; mobile table scroll cue intentional. Mobile render inspected."
+      "notes": "Blueprint and summary panels align; local mobile scroll. Mobile composition inspected."
     },
     {
       "screen": "blueprints",
@@ -259,10 +254,10 @@
       "screenshots": [
         {
           "path": "blueprints-EN-390.png",
-          "sha256": "be3c8a1dcc58d7b319bcc4ca54f95993d3bae88fe74ea173eb2b612cd470e5e2"
+          "sha256": "424707755c8b04077c54556064a699cbdf6d349a609ff1c28fda9e84af6f4879"
         }
       ],
-      "notes": "Blueprint table and cost summary align; compact row actions; mobile table scroll cue intentional. Mobile render inspected."
+      "notes": "Blueprint and summary panels align; local mobile scroll. Mobile composition inspected."
     },
     {
       "screen": "characters",
@@ -271,10 +266,10 @@
       "screenshots": [
         {
           "path": "characters-ES-1440.png",
-          "sha256": "92f7234331adc6e79cbbfd85d3cf656d4af9cc50e5204e9f82848f1ab988fd18"
+          "sha256": "39ffc4c3c52ac5144f947ebe920a2ad9b38b10fa98fb50762ad025c9d176fbda"
         }
       ],
-      "notes": "Disconnected fixture shows distinct character action and permissions context, no invented data; connected supplemental images inspected. Desktop/tablet render inspected."
+      "notes": "Empty character settings; sidebar redesign explicitly deferred. Desktop/tablet composition inspected."
     },
     {
       "screen": "characters",
@@ -283,10 +278,10 @@
       "screenshots": [
         {
           "path": "characters-EN-1440.png",
-          "sha256": "49cc5938038a0b8f3c331ccc1ec1ec48fe6454aa6be72b65b9314147e1ec1f55"
+          "sha256": "42c82fcacba6366f85e897c58031ae21407f63bfeaeba4e0a4da6f13db3436c9"
         }
       ],
-      "notes": "Disconnected fixture shows distinct character action and permissions context, no invented data; connected supplemental images inspected. Desktop/tablet render inspected."
+      "notes": "Empty character settings; sidebar redesign explicitly deferred. Desktop/tablet composition inspected."
     },
     {
       "screen": "characters",
@@ -295,10 +290,10 @@
       "screenshots": [
         {
           "path": "characters-ES-1024.png",
-          "sha256": "c4538119c79fd7a90d6bae2b7e04b9cb3cd737a571147c266e88310a79b8a3c2"
+          "sha256": "613b0912a446794a5eed8fa474d50c0197b5cb030308dabdce590def16463675"
         }
       ],
-      "notes": "Disconnected fixture shows distinct character action and permissions context, no invented data; connected supplemental images inspected. Desktop/tablet render inspected."
+      "notes": "Empty character settings; sidebar redesign explicitly deferred. Desktop/tablet composition inspected."
     },
     {
       "screen": "characters",
@@ -307,10 +302,10 @@
       "screenshots": [
         {
           "path": "characters-EN-1024.png",
-          "sha256": "c9fc3ad521e15a25a44d0389bc716353e0235952974f9fc043569d8350788b5c"
+          "sha256": "eedd7bc46d5083cf1bd2d28b7a97224a06e6c5329b543ab361b72d29cac5bdf0"
         }
       ],
-      "notes": "Disconnected fixture shows distinct character action and permissions context, no invented data; connected supplemental images inspected. Desktop/tablet render inspected."
+      "notes": "Empty character settings; sidebar redesign explicitly deferred. Desktop/tablet composition inspected."
     },
     {
       "screen": "characters",
@@ -319,10 +314,10 @@
       "screenshots": [
         {
           "path": "characters-ES-390.png",
-          "sha256": "61f926c6444c7ceb583493cc858c29ca11f774d8a9a2d33835edb673864cec4d"
+          "sha256": "9cb4ca9b470bf4d02f9dc7f941d1cea60bed160d1b852dcc607c209446509d56"
         }
       ],
-      "notes": "Disconnected fixture shows distinct character action and permissions context, no invented data; connected supplemental images inspected. Mobile render inspected."
+      "notes": "Empty character settings; sidebar redesign explicitly deferred. Mobile composition inspected."
     },
     {
       "screen": "characters",
@@ -331,10 +326,226 @@
       "screenshots": [
         {
           "path": "characters-EN-390.png",
-          "sha256": "b89a38d2f95f917cb800fd755b6f96c0ca829bded759ff4536cf57c41e94c0b1"
+          "sha256": "f47f0f5081c75bd5c4a76728f9517d86f3a9aceb31f124348870dc008ed248fa"
         }
       ],
-      "notes": "Disconnected fixture shows distinct character action and permissions context, no invented data; connected supplemental images inspected. Mobile render inspected."
+      "notes": "Empty character settings; sidebar redesign explicitly deferred. Mobile composition inspected."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-1440.png",
+          "sha256": "6476ca572ec4163d8501139f9ac98faca2867ba776493e17fdd76838155a48df"
+        }
+      ],
+      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-1440.png",
+          "sha256": "87d71715f927d13609eda516cea7beb8b8668efb6f1240c0711cb31d1cff8fb6"
+        }
+      ],
+      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-1024.png",
+          "sha256": "7fdfc7f4e926e0806e4de4f48a4f2411e44eda6af24e5717e22e9f76b315f67f"
+        }
+      ],
+      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-1024.png",
+          "sha256": "ae07080fd97416adc82b4e7c786908346f0b07450fc18331a38f8c9fb2b11c0d"
+        }
+      ],
+      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-390.png",
+          "sha256": "cabdd6561dc5ce9280b53436290b902099023f3310f154b6265e70cc65dffe40"
+        }
+      ],
+      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Mobile composition inspected."
+    },
+    {
+      "screen": "connected-capacity",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-390.png",
+          "sha256": "7c9a3c1260f02777fa2dd085addd158b896c9fcbfb75c705e884fd9926642c65"
+        }
+      ],
+      "notes": "Observed fixture usage and allocation distinct; local slot scroll; mocked icons. Mobile composition inspected."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-1440.png",
+          "sha256": "1cf12aba3b8ab2f2111ed8a87bc4105ba995a71b50d17620565da9ffef25e053"
+        }
+      ],
+      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-1440.png",
+          "sha256": "af3c56e30473b81e5f619d9ee5e267ce7f227d510033f88ad03270e317542783"
+        }
+      ],
+      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-1024.png",
+          "sha256": "373682b55c764e7f654c2bc21611f8387cd62316546821de5d712dcdc9fb070e"
+        }
+      ],
+      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-1024.png",
+          "sha256": "3ae213dfed5ab20931079b056144e50027ef9e94fbbac40bfd9d8eb2164c21d9"
+        }
+      ],
+      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-390.png",
+          "sha256": "1ca29c85d07bb1b9df4a96fcfe90d1c9f3cfd8affaf7861c133b6cde1d20675a"
+        }
+      ],
+      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Mobile composition inspected."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-390.png",
+          "sha256": "2db940d8238fcada1cc57a0f72c3c7321dc7119052bcca4daa36b9ca3b52de13"
+        }
+      ],
+      "notes": "Compact identity, actions, estimates and collapsed pins; responsive wrapping. Mobile composition inspected."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 1440,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-1440.png",
+          "sha256": "ad29e1bb0299bc862551c531b5fec4f495596d2d2b25edfbf6d01be517bc64cb"
+        }
+      ],
+      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 1440,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-1440.png",
+          "sha256": "917a1c234ac48cc8d597bb118b851faed12d3ca7b1f680f04a20f9f955422228"
+        }
+      ],
+      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 1024,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-1024.png",
+          "sha256": "a045b5c250d561365d7b6528fb3679e3222889b8c50178745a5ad8a16d01f82c"
+        }
+      ],
+      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 1024,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-1024.png",
+          "sha256": "352e8f369e9b06deae86f6099537f1350fb8f52a200658f7b5358912321c2ffa"
+        }
+      ],
+      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Desktop/tablet composition inspected."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 390,
+      "locale": "ES",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-390.png",
+          "sha256": "bfb70df7512aeb29e41b778961fa7273f298435523909f885b1b1a9a217555d6"
+        }
+      ],
+      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Mobile composition inspected."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "viewport": 390,
+      "locale": "EN",
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-390.png",
+          "sha256": "5894d660523bb4722334760b2749838499975cc00278b707d86f9673e6b6d1e2"
+        }
+      ],
+      "notes": "Extractor curve, resources and storage; three expanded pins; mobile stacks. Mobile composition inspected."
     },
     {
       "screen": "dashboard",
@@ -343,10 +554,10 @@
       "screenshots": [
         {
           "path": "dashboard-ES-1440.png",
-          "sha256": "513dfa3242fe48eeaee7e621f836f64a11a0d05ef8543404c9e3f6c00d3287e0"
+          "sha256": "b01427bf6cccc2ab136baaa2073efd4856796b440f3c237e5478b8d8157049a8"
         }
       ],
-      "notes": "Profit and secondary figures lead the page; project context remains within pricing; ledger groups and mobile scroll distinguish values. Desktop/tablet render inspected."
+      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Desktop/tablet composition inspected."
     },
     {
       "screen": "dashboard",
@@ -355,10 +566,10 @@
       "screenshots": [
         {
           "path": "dashboard-EN-1440.png",
-          "sha256": "b4a363be626f9e2bafdd1005e5a5d43e8996d097d5d0f9628f32d5440e1d24e3"
+          "sha256": "b96843050de0a154a188dc3eb43dae74c03c7ca4c20293a3557e5c2ea55fb632"
         }
       ],
-      "notes": "Profit and secondary figures lead the page; project context remains within pricing; ledger groups and mobile scroll distinguish values. Desktop/tablet render inspected."
+      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Desktop/tablet composition inspected."
     },
     {
       "screen": "dashboard",
@@ -367,10 +578,10 @@
       "screenshots": [
         {
           "path": "dashboard-ES-1024.png",
-          "sha256": "df2778aab9d1ce99e790c04c2ab1ff810f1701b9a033d5ebd741c5cc1b3e0754"
+          "sha256": "2e33f7f007d8d7de6709aaf3b2deecf80aa832240d6c1f33c99336a123fd71a0"
         }
       ],
-      "notes": "Profit and secondary figures lead the page; project context remains within pricing; ledger groups and mobile scroll distinguish values. Desktop/tablet render inspected."
+      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Desktop/tablet composition inspected."
     },
     {
       "screen": "dashboard",
@@ -379,10 +590,10 @@
       "screenshots": [
         {
           "path": "dashboard-EN-1024.png",
-          "sha256": "c4d24923f8446f2f7b739f8ed4b335cdb6b86e5912b4d5927d681af9a27d550d"
+          "sha256": "313e0954549b5a43ea822acef3b8b20117b8470e3ca22eed5f67179f94bade0b"
         }
       ],
-      "notes": "Profit and secondary figures lead the page; project context remains within pricing; ledger groups and mobile scroll distinguish values. Desktop/tablet render inspected."
+      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Desktop/tablet composition inspected."
     },
     {
       "screen": "dashboard",
@@ -391,10 +602,10 @@
       "screenshots": [
         {
           "path": "dashboard-ES-390.png",
-          "sha256": "762c11f9169087aff8577035a4cecdeadd82052ad151f1a62bc3f35ae5d84685"
+          "sha256": "28eaf5992b704e2fabcced1464b8bc927031648ca90c205b41860b4242e856ef"
         }
       ],
-      "notes": "Profit and secondary figures lead the page; project context remains within pricing; ledger groups and mobile scroll distinguish values. Mobile render inspected."
+      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Mobile composition inspected."
     },
     {
       "screen": "dashboard",
@@ -403,10 +614,10 @@
       "screenshots": [
         {
           "path": "dashboard-EN-390.png",
-          "sha256": "2a1264af398cf1a8471bd5bf7bc8ce9490798bebb09a8f9d7c54445b6097f627"
+          "sha256": "f2eae246270e78f5ec89baece5095eb6007368eb8b23ae48bfaa12d3a08c8519"
         }
       ],
-      "notes": "Profit and secondary figures lead the page; project context remains within pricing; ledger groups and mobile scroll distinguish values. Mobile render inspected."
+      "notes": "Three headline metrics, sale target and breakdown; mobile ledger stacks. Mobile composition inspected."
     },
     {
       "screen": "design",
@@ -415,10 +626,10 @@
       "screenshots": [
         {
           "path": "design-ES-1440.png",
-          "sha256": "159fc0ecca93841a5547bea244ee1cdd5980b3a1c4e9fe280601fcf2c2623d7c"
+          "sha256": "6dc41d32e9621a75176b3c7037294c5adf50125073f1b490506b20704e2d4396"
         }
       ],
-      "notes": "Profit, product fields, requirements and plan actions are ordered; desktop peer axes and mobile action heights checked; scroll local to wide tables. Desktop/tablet render inspected."
+      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "design",
@@ -427,10 +638,10 @@
       "screenshots": [
         {
           "path": "design-EN-1440.png",
-          "sha256": "d39242ebdc4cd30c2fb0b12b8f88684b13f0a3efbfef97171a79087306fa9f66"
+          "sha256": "b93f1c20b0347a55450df8836f7c1d610e9ca38c8b91f33bdeaca945500be61a"
         }
       ],
-      "notes": "Profit, product fields, requirements and plan actions are ordered; desktop peer axes and mobile action heights checked; scroll local to wide tables. Desktop/tablet render inspected."
+      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "design",
@@ -439,10 +650,10 @@
       "screenshots": [
         {
           "path": "design-ES-1024.png",
-          "sha256": "1081ac391be162bdf1e5c1465e363866669775a497939bf7b132cd5c3a8ca955"
+          "sha256": "be41292e891a18862a5202fd7030aac75b4d08e6480fb5860eacc507a79e27ce"
         }
       ],
-      "notes": "Profit, product fields, requirements and plan actions are ordered; desktop peer axes and mobile action heights checked; scroll local to wide tables. Desktop/tablet render inspected."
+      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "design",
@@ -451,10 +662,10 @@
       "screenshots": [
         {
           "path": "design-EN-1024.png",
-          "sha256": "2dce1028d258167a3679e80013b6e0d5f4dc40c86881f8dcc34f1049c5ca3312"
+          "sha256": "687b51fbab395fcff496ea087ba6ed434b4ebf0f84330853aad9ca211858bee8"
         }
       ],
-      "notes": "Profit, product fields, requirements and plan actions are ordered; desktop peer axes and mobile action heights checked; scroll local to wide tables. Desktop/tablet render inspected."
+      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "design",
@@ -463,18 +674,10 @@
       "screenshots": [
         {
           "path": "design-ES-390.png",
-          "sha256": "61d3b6df8be53a942d26f9baf0e2f562952581983a3a828ec2c58010aa6651c0"
-        },
-        {
-          "path": "requirement-navigation-fit-ES-390.png",
-          "sha256": "2825c420c6d6c4edeaf5a0d4723c141360a98b2d7536b3e57cef7123275690af"
-        },
-        {
-          "path": "plan-actions-fit-ES-390.png",
-          "sha256": "e8098fbab46aa01293fcbcb66a508aff7b5c7bcc035aee662a79ccf94179b39f"
+          "sha256": "5f2f1fbba5c272f25d1cd647f84f8d93ed5b86b5507064b648f9b3c621c2f0f5"
         }
       ],
-      "notes": "Profit, product fields, requirements and plan actions are ordered; desktop peer axes and mobile action heights checked; scroll local to wide tables. Mobile render inspected."
+      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Mobile composition inspected."
     },
     {
       "screen": "design",
@@ -483,18 +686,10 @@
       "screenshots": [
         {
           "path": "design-EN-390.png",
-          "sha256": "d2502fbda1d3651b08e00112cd9a06123cb3eae2f2815545c5aad67b983ec585"
-        },
-        {
-          "path": "requirement-navigation-fit-EN-390.png",
-          "sha256": "6935f0daeeb290658addbd873fef49b11004795da4c87ae775402a9a18deee8a"
-        },
-        {
-          "path": "plan-actions-fit-EN-390.png",
-          "sha256": "01cd45902cefd52e93556c441e08b851904cca9ef25f3d75e9e3cc4bb8f23ed2"
+          "sha256": "817a449504fb30c9d58402c8169d2d8ab7919dfb45e682107a80bb55be33d9f5"
         }
       ],
-      "notes": "Profit, product fields, requirements and plan actions are ordered; desktop peer axes and mobile action heights checked; scroll local to wide tables. Mobile render inspected."
+      "notes": "Three metrics, missing materials and expense details; mobile table scroll. Mobile composition inspected."
     },
     {
       "screen": "faq",
@@ -503,10 +698,10 @@
       "screenshots": [
         {
           "path": "faq-ES-1440.png",
-          "sha256": "f381671f6cf03d8f0be4e19d9a5dfcfe9a71442a9aeb5d2cd0bc7dd9ece9003d"
+          "sha256": "5fb20e483d5b18aa1cbe763b8b057628b27ca55defc7bc4c3c3ceb78fd1d5d02"
         }
       ],
-      "notes": "Section links and question groups remain readable in single-column prose; vertical expansion justified by explanatory task. Desktop/tablet render inspected."
+      "notes": "Text hierarchy and responsive wrapping retained. Desktop/tablet composition inspected."
     },
     {
       "screen": "faq",
@@ -515,10 +710,10 @@
       "screenshots": [
         {
           "path": "faq-EN-1440.png",
-          "sha256": "95af9a28cd3e23d3533bccb137b5f4b45cfb658dd5763a65125096ac9c36df95"
+          "sha256": "5ff0387cd025b5cd63472d35bc8f3a15180b7d26c7012f8ae66129db7e7e4e23"
         }
       ],
-      "notes": "Section links and question groups remain readable in single-column prose; vertical expansion justified by explanatory task. Desktop/tablet render inspected."
+      "notes": "Text hierarchy and responsive wrapping retained. Desktop/tablet composition inspected."
     },
     {
       "screen": "faq",
@@ -527,10 +722,10 @@
       "screenshots": [
         {
           "path": "faq-ES-1024.png",
-          "sha256": "6acadee99cd99f5a7633a982a35ba533c9f83d3f695cbb3dfc91d4595245c3be"
+          "sha256": "5aa2438f1e61d700c4db1e2f40459c3902ef4493cf9fb54e41e996347878d74c"
         }
       ],
-      "notes": "Section links and question groups remain readable in single-column prose; vertical expansion justified by explanatory task. Desktop/tablet render inspected."
+      "notes": "Text hierarchy and responsive wrapping retained. Desktop/tablet composition inspected."
     },
     {
       "screen": "faq",
@@ -539,10 +734,10 @@
       "screenshots": [
         {
           "path": "faq-EN-1024.png",
-          "sha256": "c98a3ccf0ad04221470075bc2b38affe31fd24e31a56d98b4fb2f569b2e078ef"
+          "sha256": "62828e1bfc215e04abd1597d4846cfae403a47a8b0350cccdeaa42d514ce89d7"
         }
       ],
-      "notes": "Section links and question groups remain readable in single-column prose; vertical expansion justified by explanatory task. Desktop/tablet render inspected."
+      "notes": "Text hierarchy and responsive wrapping retained. Desktop/tablet composition inspected."
     },
     {
       "screen": "faq",
@@ -551,10 +746,10 @@
       "screenshots": [
         {
           "path": "faq-ES-390.png",
-          "sha256": "5ea3d889df8128a9bac32066eeecdac6c22c181e8055e0817dd400b1406c5622"
+          "sha256": "5d3cb6a22f2629efc105375a6b6b7c1844ca64031dc8d5690da3e0f44af78753"
         }
       ],
-      "notes": "Section links and question groups remain readable in single-column prose; vertical expansion justified by explanatory task. Mobile render inspected."
+      "notes": "Text hierarchy and responsive wrapping retained. Mobile composition inspected."
     },
     {
       "screen": "faq",
@@ -563,10 +758,10 @@
       "screenshots": [
         {
           "path": "faq-EN-390.png",
-          "sha256": "7082ce75cad3698726f43bb62f0f7b3afdd618d98224cf2e87d7c74a4cc60efb"
+          "sha256": "53c11bb94024a905bf6de158476ac973c5fdd5302f2dd17c46fbc98732b4d863"
         }
       ],
-      "notes": "Section links and question groups remain readable in single-column prose; vertical expansion justified by explanatory task. Mobile render inspected."
+      "notes": "Text hierarchy and responsive wrapping retained. Mobile composition inspected."
     },
     {
       "screen": "finance",
@@ -575,10 +770,10 @@
       "screenshots": [
         {
           "path": "finance-ES-1440.png",
-          "sha256": "16e9d3034cc023c59ae30978bb2cb260f827c48d4cc1b463c2c6fced876eb545"
+          "sha256": "bccc419ed8e2f30b807602a161689913837c50a9e20f4d8c08d7383b8ae025db"
         }
       ],
-      "notes": "Four market controls use one desktop row and two-by-two mobile grid; sell/buy groups and reference prices remain distinct. Desktop/tablet render inspected."
+      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Desktop/tablet composition inspected."
     },
     {
       "screen": "finance",
@@ -587,10 +782,10 @@
       "screenshots": [
         {
           "path": "finance-EN-1440.png",
-          "sha256": "b91ca0c8ddaa992a4c363fbeb1f7f2fa3a667b63a0caec719c28368d5c9c2188"
+          "sha256": "4ce253838c5d7635972e36bb305e87a65826305f313db00a4b30c3b94eeea345"
         }
       ],
-      "notes": "Four market controls use one desktop row and two-by-two mobile grid; sell/buy groups and reference prices remain distinct. Desktop/tablet render inspected."
+      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Desktop/tablet composition inspected."
     },
     {
       "screen": "finance",
@@ -599,10 +794,10 @@
       "screenshots": [
         {
           "path": "finance-ES-1024.png",
-          "sha256": "2dad21899a4939c793264a9be0acfe760dc377c337d18a0448da94d6fd98297e"
+          "sha256": "af72f9df6e3d1aad9075d2564bdce17762817b5af5bb261de4f583aa9b3aa413"
         }
       ],
-      "notes": "Four market controls use one desktop row and two-by-two mobile grid; sell/buy groups and reference prices remain distinct. Desktop/tablet render inspected."
+      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Desktop/tablet composition inspected."
     },
     {
       "screen": "finance",
@@ -611,10 +806,10 @@
       "screenshots": [
         {
           "path": "finance-EN-1024.png",
-          "sha256": "c8afca406f12ad6e0786dddb09531c61e02181e8f693d775310220b9fdf57fe8"
+          "sha256": "a034fd13ea66b78eecb0916a730cb75fb2849e1e3be7bfd8fdbf0332e88ee1cc"
         }
       ],
-      "notes": "Four market controls use one desktop row and two-by-two mobile grid; sell/buy groups and reference prices remain distinct. Desktop/tablet render inspected."
+      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Desktop/tablet composition inspected."
     },
     {
       "screen": "finance",
@@ -623,10 +818,10 @@
       "screenshots": [
         {
           "path": "finance-ES-390.png",
-          "sha256": "30ca7f983dc409e74dff1a65619ed8acfc50675c1eab0be39e32eab1d4a30c66"
+          "sha256": "95f42a44f066ba0b3352028f64aebc5c00e329e388703e86a340cc9eae13fafd"
         }
       ],
-      "notes": "Four market controls use one desktop row and two-by-two mobile grid; sell/buy groups and reference prices remain distinct. Mobile render inspected."
+      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Mobile composition inspected."
     },
     {
       "screen": "finance",
@@ -635,10 +830,10 @@
       "screenshots": [
         {
           "path": "finance-EN-390.png",
-          "sha256": "e819269bbcc017d1abf4aa666ca4b78e818ba17809aff3edf94938f2fb1c56a6"
+          "sha256": "2d7c11bb08618be356240a1a78af2bd419a913035b3ea28103c02f40be56359f"
         }
       ],
-      "notes": "Four market controls use one desktop row and two-by-two mobile grid; sell/buy groups and reference prices remain distinct. Mobile render inspected."
+      "notes": "Purchase/sale methods visible; default references and manual details collapsed. Mobile composition inspected."
     },
     {
       "screen": "finance-expanded",
@@ -647,10 +842,10 @@
       "screenshots": [
         {
           "path": "finance-expanded-ES-1440.png",
-          "sha256": "c00ade406410f3f37b9c6cb2a27fb41536706266bbe6b8ce749455d96e53ed25"
+          "sha256": "8a61f16dfbeb4b0498b852e41c1c66f695b23decc08f7f8078b6f93d36a194b9"
         }
       ],
-      "notes": "Percentage suffixes and related fields aligned; other costs and notes disclosed independently; no unwanted overlap. Desktop/tablet render inspected."
+      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Desktop/tablet composition inspected."
     },
     {
       "screen": "finance-expanded",
@@ -659,10 +854,10 @@
       "screenshots": [
         {
           "path": "finance-expanded-EN-1440.png",
-          "sha256": "1a24a055f7bf77affa2bcad2c035bb139b68a607bd39dbc0db30e41a5088f456"
+          "sha256": "c5b9a494ae4481e1e4c6cf51b4d3592d366aab8cd0a08d2511fe629ae008218a"
         }
       ],
-      "notes": "Percentage suffixes and related fields aligned; other costs and notes disclosed independently; no unwanted overlap. Desktop/tablet render inspected."
+      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Desktop/tablet composition inspected."
     },
     {
       "screen": "finance-expanded",
@@ -671,10 +866,10 @@
       "screenshots": [
         {
           "path": "finance-expanded-ES-1024.png",
-          "sha256": "d05795edb7e3696f353fc891e7bbf5ac00b18194474ef2a8eb6e25684d42bebb"
+          "sha256": "964b20dcd3e8bff5445545ccb2db3d3ab1eb93bcdf238d0a5f4b086954fd9d7a"
         }
       ],
-      "notes": "Percentage suffixes and related fields aligned; other costs and notes disclosed independently; no unwanted overlap. Desktop/tablet render inspected."
+      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Desktop/tablet composition inspected."
     },
     {
       "screen": "finance-expanded",
@@ -683,10 +878,10 @@
       "screenshots": [
         {
           "path": "finance-expanded-EN-1024.png",
-          "sha256": "b97eb68cf632d124a3b259a0b03dfa44d58310bbc86ee57e31fda77ae167929b"
+          "sha256": "2ecd869092995ea84eeadbbc43a698886fbbb31fb4851083001dd9c864aa45aa"
         }
       ],
-      "notes": "Percentage suffixes and related fields aligned; other costs and notes disclosed independently; no unwanted overlap. Desktop/tablet render inspected."
+      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Desktop/tablet composition inspected."
     },
     {
       "screen": "finance-expanded",
@@ -695,10 +890,10 @@
       "screenshots": [
         {
           "path": "finance-expanded-ES-390.png",
-          "sha256": "12ac775ecb407bc4492c138242cf14e5fc0a45708691f6d0edea6a54edbacf8f"
+          "sha256": "f763d1f897cbca15ef560330a53a503b4ac098392ad551ebd01eb0a42804f89e"
         }
       ],
-      "notes": "Percentage suffixes and related fields aligned; other costs and notes disclosed independently; no unwanted overlap. Mobile render inspected."
+      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Mobile composition inspected."
     },
     {
       "screen": "finance-expanded",
@@ -707,10 +902,10 @@
       "screenshots": [
         {
           "path": "finance-expanded-EN-390.png",
-          "sha256": "fa0b11228dfce2a049a782253f2422ca0cb25935acbcdd393da6d4df4f88a751"
+          "sha256": "ae7255e5cedc0116ab85ee71edc1a68edcc22396b9cd776f7868bb4b46a226b9"
         }
       ],
-      "notes": "Percentage suffixes and related fields aligned; other costs and notes disclosed independently; no unwanted overlap. Mobile render inspected."
+      "notes": "Automatic Accounting and manual rates; paired desktop panels stack on mobile. Mobile composition inspected."
     },
     {
       "screen": "formula-chain",
@@ -719,10 +914,10 @@
       "screenshots": [
         {
           "path": "formula-chain-ES-1440.png",
-          "sha256": "b40cbf9b8fc794aeaf398350a38cd649aac4dcd83ad46616e2da819c12fd9167"
+          "sha256": "e734bcef10ac8ec3d8d3acccda508da2032ffbebd3c57844b0fc4685aaf06f96"
         }
       ],
-      "notes": "Four formula rows plus blueprint visible; advanced/basic grouping and summary preserve unknown quotes; local scroll at 390. Desktop/tablet render inspected."
+      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "formula-chain",
@@ -731,10 +926,10 @@
       "screenshots": [
         {
           "path": "formula-chain-EN-1440.png",
-          "sha256": "3123f315e540cf6fe5bfbc71e966e9a57633a9dc54d9c4a76da3858da3e234bd"
+          "sha256": "49c58f852cc606f5a4010a865ed9211edfe36f089afe08c587c2403f3047426c"
         }
       ],
-      "notes": "Four formula rows plus blueprint visible; advanced/basic grouping and summary preserve unknown quotes; local scroll at 390. Desktop/tablet render inspected."
+      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "formula-chain",
@@ -743,10 +938,10 @@
       "screenshots": [
         {
           "path": "formula-chain-ES-1024.png",
-          "sha256": "8b457d26e06a217d499589a3c9c518c403ca965d3040eeb5e253285f8f05cb74"
+          "sha256": "ad9862977ffb1cafbd97b6f5cf5c256ec645ce85e997ff8d89e0f152e629b24c"
         }
       ],
-      "notes": "Four formula rows plus blueprint visible; advanced/basic grouping and summary preserve unknown quotes; local scroll at 390. Desktop/tablet render inspected."
+      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "formula-chain",
@@ -755,10 +950,10 @@
       "screenshots": [
         {
           "path": "formula-chain-EN-1024.png",
-          "sha256": "16477d7e64453651cf9df6119aeb3ddabf96bdf99d99ba12bd44ce20795db646"
+          "sha256": "60ba4cd5ac3fdcd1aaed363c36112c5eb7ca8b798a4def1bcfbf1a320e525c7f"
         }
       ],
-      "notes": "Four formula rows plus blueprint visible; advanced/basic grouping and summary preserve unknown quotes; local scroll at 390. Desktop/tablet render inspected."
+      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "formula-chain",
@@ -767,10 +962,10 @@
       "screenshots": [
         {
           "path": "formula-chain-ES-390.png",
-          "sha256": "a008fb768b256f535d9ee450678d87a7d01064a73f2b023856988ad6c0616cc7"
+          "sha256": "55bebea8dddbbd9f0a160b5fdc2c05a75a3d64e9bc5e97cf5e2d5feb19441155"
         }
       ],
-      "notes": "Four formula rows plus blueprint visible; advanced/basic grouping and summary preserve unknown quotes; local scroll at 390. Mobile render inspected."
+      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Mobile composition inspected."
     },
     {
       "screen": "formula-chain",
@@ -779,10 +974,10 @@
       "screenshots": [
         {
           "path": "formula-chain-EN-390.png",
-          "sha256": "2f15705e15d958f4c29e390e147eabcf874aef0ee758a13ce8d245a362f833cb"
+          "sha256": "a99baf698b10c4d086d2265ffca6665b4d162e78c3411f0bbf8f7002e394c389"
         }
       ],
-      "notes": "Four formula rows plus blueprint visible; advanced/basic grouping and summary preserve unknown quotes; local scroll at 390. Mobile render inspected."
+      "notes": "Four reaction formulas present in Blueprints & Formulas; local mobile scroll. Mobile composition inspected."
     },
     {
       "screen": "ice",
@@ -791,10 +986,10 @@
       "screenshots": [
         {
           "path": "ice-ES-1440.png",
-          "sha256": "00e7eec78f98deab9c804f6f4fe927537f606b9c18f2ed2a4c16c57db23cadff"
+          "sha256": "2330137ce1656230590eb7caf32febadcf73e478f37fc919262dcb474e608079"
         }
       ],
-      "notes": "Missing materials and forecast grouped; yield and options remain visible; blank estimate explicitly explained. Desktop/tablet render inspected."
+      "notes": "Material/forecast layout and reprocessing inputs grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "ice",
@@ -803,10 +998,10 @@
       "screenshots": [
         {
           "path": "ice-EN-1440.png",
-          "sha256": "16f9dbf18fe4203b48fe5d8395e0b2b1d49fa363f0d107831d1f5874e285a82b"
+          "sha256": "bc6e0d9c4bfb061b5bc38ee1e4364597bc5f716867969f6a462d38f310d16d93"
         }
       ],
-      "notes": "Missing materials and forecast grouped; yield and options remain visible; blank estimate explicitly explained. Desktop/tablet render inspected."
+      "notes": "Material/forecast layout and reprocessing inputs grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "ice",
@@ -815,10 +1010,10 @@
       "screenshots": [
         {
           "path": "ice-ES-1024.png",
-          "sha256": "14de86e687ec6dc133d2bc3dfc0d95de429335f438c7a4751d976e0b9a68ed39"
+          "sha256": "0d24aa8058211545d465b07c10b9831f4b480cf06dc1eaa0d62e7358738309d5"
         }
       ],
-      "notes": "Missing materials and forecast grouped; yield and options remain visible; blank estimate explicitly explained. Desktop/tablet render inspected."
+      "notes": "Material/forecast layout and reprocessing inputs grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "ice",
@@ -827,10 +1022,10 @@
       "screenshots": [
         {
           "path": "ice-EN-1024.png",
-          "sha256": "c7f086d59a1993f83ee6746d489b2e4de0a75b49d69c9c42e59fbec40dcb65d5"
+          "sha256": "da1dddcbc85ad1c088dd77433dcf116257e8547d0dbb2654cadf6e8501fe43d2"
         }
       ],
-      "notes": "Missing materials and forecast grouped; yield and options remain visible; blank estimate explicitly explained. Desktop/tablet render inspected."
+      "notes": "Material/forecast layout and reprocessing inputs grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "ice",
@@ -839,10 +1034,10 @@
       "screenshots": [
         {
           "path": "ice-ES-390.png",
-          "sha256": "51c508df582c834c50523429a6a110c2d90fe8cfd98f9e10eaab5494fa68c0ae"
+          "sha256": "a59bb9fd6ba89000877927edf7592065ea27d9dfc30e308e796386cd8d352b94"
         }
       ],
-      "notes": "Missing materials and forecast grouped; yield and options remain visible; blank estimate explicitly explained. Mobile render inspected."
+      "notes": "Material/forecast layout and reprocessing inputs grouped. Mobile composition inspected."
     },
     {
       "screen": "ice",
@@ -851,10 +1046,10 @@
       "screenshots": [
         {
           "path": "ice-EN-390.png",
-          "sha256": "b5d360214d6fb69ea7604ac779b3eee72e506761cf99466fe35282124b77028d"
+          "sha256": "9faf2b8a45b42f86b2d630db3a02796a8957ff04ac83e0b656dfa48caa356a7b"
         }
       ],
-      "notes": "Missing materials and forecast grouped; yield and options remain visible; blank estimate explicitly explained. Mobile render inspected."
+      "notes": "Material/forecast layout and reprocessing inputs grouped. Mobile composition inspected."
     },
     {
       "screen": "invention",
@@ -863,10 +1058,10 @@
       "screenshots": [
         {
           "path": "invention-ES-1440.png",
-          "sha256": "f86cb0339ce4b8d8cd7beecfeae81c08fb6f1c884fc8612c8ae876479dbee534"
+          "sha256": "a88416dfce1da7bd27614c0242252324a13c21338c9b182cd2fc90e516039490"
         }
       ],
-      "notes": "Source context, equal two-by-two controls and three metrics align; summary starts on same desktop axis; mobile stacks cards intentionally. Desktop/tablet render inspected."
+      "notes": "Peer cards and grouped inputs; responsive stacking. Desktop/tablet composition inspected."
     },
     {
       "screen": "invention",
@@ -875,10 +1070,10 @@
       "screenshots": [
         {
           "path": "invention-EN-1440.png",
-          "sha256": "a981b1ab984a808e6c301acb4bb86f00d25a9ef81d0830ee2a05a30d722cda78"
+          "sha256": "fe1230956c4b7f0482c2487874b58da31c0cd80d769eba40115b6507e65e7714"
         }
       ],
-      "notes": "Source context, equal two-by-two controls and three metrics align; summary starts on same desktop axis; mobile stacks cards intentionally. Desktop/tablet render inspected."
+      "notes": "Peer cards and grouped inputs; responsive stacking. Desktop/tablet composition inspected."
     },
     {
       "screen": "invention",
@@ -887,10 +1082,10 @@
       "screenshots": [
         {
           "path": "invention-ES-1024.png",
-          "sha256": "b09fa410352721e7a93827a49389e5752d2686acf7effec3391da3209ce2dec0"
+          "sha256": "e571a5625415904ba49140a2ff47f1c64a08c7c87234095c877ba06a755e776e"
         }
       ],
-      "notes": "Source context, equal two-by-two controls and three metrics align; summary starts on same desktop axis; mobile stacks cards intentionally. Desktop/tablet render inspected."
+      "notes": "Peer cards and grouped inputs; responsive stacking. Desktop/tablet composition inspected."
     },
     {
       "screen": "invention",
@@ -899,10 +1094,10 @@
       "screenshots": [
         {
           "path": "invention-EN-1024.png",
-          "sha256": "f63ce2a6a698693347f97bda5278cdeaa3239bc015beeb1a3538217146d74f88"
+          "sha256": "b8289a9f79ec8727f7f4af3bb8ea822e54f01fb7de486633c08f68471f501419"
         }
       ],
-      "notes": "Source context, equal two-by-two controls and three metrics align; summary starts on same desktop axis; mobile stacks cards intentionally. Desktop/tablet render inspected."
+      "notes": "Peer cards and grouped inputs; responsive stacking. Desktop/tablet composition inspected."
     },
     {
       "screen": "invention",
@@ -911,10 +1106,10 @@
       "screenshots": [
         {
           "path": "invention-ES-390.png",
-          "sha256": "777393493e13a31c148e13020a1d613a8c5d33a2bc62504d2b28a193e3d14306"
+          "sha256": "fb06a7e68883de206fa160893c78cec23f382a8ee3e08bd8f3704332cddd279c"
         }
       ],
-      "notes": "Source context, equal two-by-two controls and three metrics align; summary starts on same desktop axis; mobile stacks cards intentionally. Mobile render inspected."
+      "notes": "Peer cards and grouped inputs; responsive stacking. Mobile composition inspected."
     },
     {
       "screen": "invention",
@@ -923,10 +1118,10 @@
       "screenshots": [
         {
           "path": "invention-EN-390.png",
-          "sha256": "e6f8ee1884e4b2de1f0107fa4ff5f071c32695c29e8da440979363e5286ae13e"
+          "sha256": "25acc20797621db0cde1c93c997f2ad9712caf5debe7716229538ed8d41286f7"
         }
       ],
-      "notes": "Source context, equal two-by-two controls and three metrics align; summary starts on same desktop axis; mobile stacks cards intentionally. Mobile render inspected."
+      "notes": "Peer cards and grouped inputs; responsive stacking. Mobile composition inspected."
     },
     {
       "screen": "manual-inventory",
@@ -935,10 +1130,10 @@
       "screenshots": [
         {
           "path": "manual-inventory-ES-1440.png",
-          "sha256": "255e5493d1b50cb8331e0256b3ffe7175ef695ed74b246fcd9c4cf9395459c17"
+          "sha256": "7b9853e3225e27bdcf26a8210b82108827a6affe6bc75f0f4949ed8f71da0fbe"
         }
       ],
-      "notes": "Import disclosure keeps warning, text input, confirmation and Apply in order; stock table remains separate. Desktop/tablet render inspected."
+      "notes": "Stock search, import and source controls grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "manual-inventory",
@@ -947,10 +1142,10 @@
       "screenshots": [
         {
           "path": "manual-inventory-EN-1440.png",
-          "sha256": "f5389ab6e85784e966742d3e0dfc18a89195d1440da68539d7d321e4ace22bc5"
+          "sha256": "152c3d2ed27e8d386b79298fb18435a6973803f2d25e6b44ddb7b0e50c82c5ab"
         }
       ],
-      "notes": "Import disclosure keeps warning, text input, confirmation and Apply in order; stock table remains separate. Desktop/tablet render inspected."
+      "notes": "Stock search, import and source controls grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "manual-inventory",
@@ -959,10 +1154,10 @@
       "screenshots": [
         {
           "path": "manual-inventory-ES-1024.png",
-          "sha256": "18bc2428fbb6e1b5920958a5a6be8ca265bf305b7210ef669e8afb924daaef46"
+          "sha256": "a3d8d12cce436694d07ae90caccdee67fc3a516f5ac19e58dd0e4fe10092e46e"
         }
       ],
-      "notes": "Import disclosure keeps warning, text input, confirmation and Apply in order; stock table remains separate. Desktop/tablet render inspected."
+      "notes": "Stock search, import and source controls grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "manual-inventory",
@@ -971,10 +1166,10 @@
       "screenshots": [
         {
           "path": "manual-inventory-EN-1024.png",
-          "sha256": "5d5d2b01fc05c0ac25a45d5fcc0dd5917c259d253e201f635c109c115d849650"
+          "sha256": "2463824020c7de533576fdd205ef18057b62fd90d06c2a9325a061d0be77e5c9"
         }
       ],
-      "notes": "Import disclosure keeps warning, text input, confirmation and Apply in order; stock table remains separate. Desktop/tablet render inspected."
+      "notes": "Stock search, import and source controls grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "manual-inventory",
@@ -983,10 +1178,10 @@
       "screenshots": [
         {
           "path": "manual-inventory-ES-390.png",
-          "sha256": "f0d6cf56a2f9ae3e56e55f53050a73936a1e78c8bf8a7f6595efe484147d19a5"
+          "sha256": "01be3e99dd28a16f85723f966eed1d1caf81b5ae97fc4c64f0dae88729479d50"
         }
       ],
-      "notes": "Import disclosure keeps warning, text input, confirmation and Apply in order; stock table remains separate. Mobile render inspected."
+      "notes": "Stock search, import and source controls grouped. Mobile composition inspected."
     },
     {
       "screen": "manual-inventory",
@@ -995,10 +1190,10 @@
       "screenshots": [
         {
           "path": "manual-inventory-EN-390.png",
-          "sha256": "1f71c1336319c737e69bd34f3575e6254bac924573b1439e521948d4d31864a8"
+          "sha256": "e87b73cd7a2b48d0960d0ffdc4616edd4f68bd35bd137182cbb7a9d89d7608fd"
         }
       ],
-      "notes": "Import disclosure keeps warning, text input, confirmation and Apply in order; stock table remains separate. Mobile render inspected."
+      "notes": "Stock search, import and source controls grouped. Mobile composition inspected."
     },
     {
       "screen": "notifications",
@@ -1007,10 +1202,10 @@
       "screenshots": [
         {
           "path": "notifications-ES-1440.png",
-          "sha256": "2858c8a895b5a81471f7be8fb0eca6713d3bd041494c0f8e8832e059a753afc3"
+          "sha256": "ac92d1f7ffb2b2d51c9f212337ada8f84696bc9a43e545d5f2c6e3f49b492a7a"
         }
       ],
-      "notes": "Open anchored overlay within viewport; blocker and View/Clear actions visible; underlying overlap is intentional popup. Desktop/tablet render inspected."
+      "notes": "Header overlay; accessible detail, no layout displacement. Desktop/tablet composition inspected."
     },
     {
       "screen": "notifications",
@@ -1019,10 +1214,10 @@
       "screenshots": [
         {
           "path": "notifications-EN-1440.png",
-          "sha256": "0e6202a3be9bbb08d14f22d1279bbbea15220d9fdd8c0dabfe1c2510c36f38f1"
+          "sha256": "1af7a3e97b0a9b35f3f324d904b432e88e5aedb28fad2c0d134bf676b91858c2"
         }
       ],
-      "notes": "Open anchored overlay within viewport; blocker and View/Clear actions visible; underlying overlap is intentional popup. Desktop/tablet render inspected."
+      "notes": "Header overlay; accessible detail, no layout displacement. Desktop/tablet composition inspected."
     },
     {
       "screen": "notifications",
@@ -1031,10 +1226,10 @@
       "screenshots": [
         {
           "path": "notifications-ES-1024.png",
-          "sha256": "64c60f511c41e759217e3487bdc17b2fb0aa8c51d2a4516e1f495cf679cedf48"
+          "sha256": "de9a529adff75bba60530bcdad6bd746afe56a2aae6199d141327ce336752bbe"
         }
       ],
-      "notes": "Open anchored overlay within viewport; blocker and View/Clear actions visible; underlying overlap is intentional popup. Desktop/tablet render inspected."
+      "notes": "Header overlay; accessible detail, no layout displacement. Desktop/tablet composition inspected."
     },
     {
       "screen": "notifications",
@@ -1043,10 +1238,10 @@
       "screenshots": [
         {
           "path": "notifications-EN-1024.png",
-          "sha256": "1855d5f4cef9beec084c7cd360361b3f89c404cf6b4834d00641a2b87afd92bf"
+          "sha256": "149b5519afab089759e02247a638e436eb4fb6826abf012ea1aee0acb9d9ac8c"
         }
       ],
-      "notes": "Open anchored overlay within viewport; blocker and View/Clear actions visible; underlying overlap is intentional popup. Desktop/tablet render inspected."
+      "notes": "Header overlay; accessible detail, no layout displacement. Desktop/tablet composition inspected."
     },
     {
       "screen": "notifications",
@@ -1055,10 +1250,10 @@
       "screenshots": [
         {
           "path": "notifications-ES-390.png",
-          "sha256": "d284eb5fc4e1e7ebce2ba548d62f8f61fb5f0edc40fde36c43845bd6dc74dd84"
+          "sha256": "aaf5cd38266caa34190ec3cf942c927e6e7339c2929b4d083f3a63a3c63b6b74"
         }
       ],
-      "notes": "Open anchored overlay within viewport; blocker and View/Clear actions visible; underlying overlap is intentional popup. Mobile render inspected."
+      "notes": "Header overlay; accessible detail, no layout displacement. Mobile composition inspected."
     },
     {
       "screen": "notifications",
@@ -1067,10 +1262,10 @@
       "screenshots": [
         {
           "path": "notifications-EN-390.png",
-          "sha256": "6fe60aa2a148c8057b8ef67d7cdcf91076af55c2b93aa3d42da15be01d605bca"
+          "sha256": "bfbce223961a16a0d5ab7de1445135ec666c1bd69d514dba0c70732e959d833e"
         }
       ],
-      "notes": "Open anchored overlay within viewport; blocker and View/Clear actions visible; underlying overlap is intentional popup. Mobile render inspected."
+      "notes": "Header overlay; accessible detail, no layout displacement. Mobile composition inspected."
     },
     {
       "screen": "pi",
@@ -1079,10 +1274,10 @@
       "screenshots": [
         {
           "path": "pi-ES-1440.png",
-          "sha256": "9a18949cc57a506292dc33b0125354f21768641bfa428b0804b130fd3ca31d32"
+          "sha256": "456d028fe40e46e0be256da77b91cf4519ebe4d7756458bec8a2d78553f751b7"
         }
       ],
-      "notes": "Six forecast metrics in aligned groups; cost summary separated; no duplicate donut; mobile stacks when needed. Desktop/tablet render inspected."
+      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Desktop/tablet composition inspected."
     },
     {
       "screen": "pi",
@@ -1091,10 +1286,10 @@
       "screenshots": [
         {
           "path": "pi-EN-1440.png",
-          "sha256": "368a4ed8462cfddcd0ac3c8ff3a41a66bd0b864086a13c1bfe83fd7894f9bacb"
+          "sha256": "d708a652a88aaaf9a013c887700a6b2d56fc610a04cc0dc991e92618ae9a2e12"
         }
       ],
-      "notes": "Six forecast metrics in aligned groups; cost summary separated; no duplicate donut; mobile stacks when needed. Desktop/tablet render inspected."
+      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Desktop/tablet composition inspected."
     },
     {
       "screen": "pi",
@@ -1103,10 +1298,10 @@
       "screenshots": [
         {
           "path": "pi-ES-1024.png",
-          "sha256": "087790663fe087297042a5bf98fc4576e5b44021de62581bb8072086630e82cd"
+          "sha256": "59791dcee621044fa50e538205f434d79bc6e836701108bfbe843b2e560676d2"
         }
       ],
-      "notes": "Six forecast metrics in aligned groups; cost summary separated; no duplicate donut; mobile stacks when needed. Desktop/tablet render inspected."
+      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Desktop/tablet composition inspected."
     },
     {
       "screen": "pi",
@@ -1115,10 +1310,10 @@
       "screenshots": [
         {
           "path": "pi-EN-1024.png",
-          "sha256": "1be08f1cd2efcc6e9ef8a581f77d6727aa2a0b89fd89599315b5207d5db1fc82"
+          "sha256": "6e83824adc3d117956698f3a47e76a34204b97fb3a4f6db57d2ffacef6b9c832"
         }
       ],
-      "notes": "Six forecast metrics in aligned groups; cost summary separated; no duplicate donut; mobile stacks when needed. Desktop/tablet render inspected."
+      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Desktop/tablet composition inspected."
     },
     {
       "screen": "pi",
@@ -1127,10 +1322,10 @@
       "screenshots": [
         {
           "path": "pi-ES-390.png",
-          "sha256": "0c04b0529f8a5cef6c9309e17c9c6e6228ec389a5614cae610a0c6753dc5f507"
+          "sha256": "3c84f6ac59e4595d05f1eee4778192aa39796697e7ac993319c499f8087a37cb"
         }
       ],
-      "notes": "Six forecast metrics in aligned groups; cost summary separated; no duplicate donut; mobile stacks when needed. Mobile render inspected."
+      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Mobile composition inspected."
     },
     {
       "screen": "pi",
@@ -1139,10 +1334,10 @@
       "screenshots": [
         {
           "path": "pi-EN-390.png",
-          "sha256": "3f778cbfa716eaf15f235a64d0f31c9965d1757c891ecb9d2a76ec5d1929ad6e"
+          "sha256": "470d2cf181e022f3a59677cc037b4311d57c6524d8e69019e9971d0c129b4fd3"
         }
       ],
-      "notes": "Six forecast metrics in aligned groups; cost summary separated; no duplicate donut; mobile stacks when needed. Mobile render inspected."
+      "notes": "Forecast and cash summary grouped; forecast distinct from inventory. Mobile composition inspected."
     },
     {
       "screen": "planetary",
@@ -1151,10 +1346,10 @@
       "screenshots": [
         {
           "path": "planetary-ES-1440.png",
-          "sha256": "1d26cb3bb9db3217af0d42e8952fe972537c189e2b311d3422175cb7aa5f1467"
+          "sha256": "7efb11e7881adf4046cb4ed5ebacafec4433147b21b8a94698eaac54b0b2185f"
         }
       ],
-      "notes": "Capacity form and counts align, no invented colonies; supplemental applied/ESI captures checked. Desktop/tablet render inspected."
+      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Desktop/tablet composition inspected."
     },
     {
       "screen": "planetary",
@@ -1163,10 +1358,10 @@
       "screenshots": [
         {
           "path": "planetary-EN-1440.png",
-          "sha256": "1cad52bce17ff9361fe5287d4119c3c477db67d21c742d0d165a1f97ecfaf686"
+          "sha256": "21fcfc17efb66c73c2e1541d896d8f33e24e0e2065069320dc129ba0e1d6062a"
         }
       ],
-      "notes": "Capacity form and counts align, no invented colonies; supplemental applied/ESI captures checked. Desktop/tablet render inspected."
+      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Desktop/tablet composition inspected."
     },
     {
       "screen": "planetary",
@@ -1175,10 +1370,10 @@
       "screenshots": [
         {
           "path": "planetary-ES-1024.png",
-          "sha256": "8fb40ba3365f2861b2e350150afeac6e72f4341428066b9ff4cd2ae461ebae90"
+          "sha256": "6e6ddb1e595a0d17ba52024fb5b3488ef5c82a3b8fd515a82029e75903a575ba"
         }
       ],
-      "notes": "Capacity form and counts align, no invented colonies; supplemental applied/ESI captures checked. Desktop/tablet render inspected."
+      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Desktop/tablet composition inspected."
     },
     {
       "screen": "planetary",
@@ -1187,10 +1382,10 @@
       "screenshots": [
         {
           "path": "planetary-EN-1024.png",
-          "sha256": "e8174f26ce96b1d90b997100f4071d5f63aec35fce8d7924220e284111e0fbf2"
+          "sha256": "746acb8281c769ef8a981e17970a87042916e7a96c5552a019294e3c252e4c60"
         }
       ],
-      "notes": "Capacity form and counts align, no invented colonies; supplemental applied/ESI captures checked. Desktop/tablet render inspected."
+      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Desktop/tablet composition inspected."
     },
     {
       "screen": "planetary",
@@ -1199,10 +1394,10 @@
       "screenshots": [
         {
           "path": "planetary-ES-390.png",
-          "sha256": "1b764e6033b2a602c2778990f7787f961c334861b09796d0950fd78a5505edbf"
+          "sha256": "f72d4dce73f6b469f99f9cbe96d8f62adc51f2be369fe147910dceb9fa87ee6d"
         }
       ],
-      "notes": "Capacity form and counts align, no invented colonies; supplemental applied/ESI captures checked. Mobile render inspected."
+      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Mobile composition inspected."
     },
     {
       "screen": "planetary",
@@ -1211,10 +1406,10 @@
       "screenshots": [
         {
           "path": "planetary-EN-390.png",
-          "sha256": "13a01f37376c97998abafc60c034d62d23ea66a64c55ba9f1eedebcd21325106"
+          "sha256": "066a97198cf986dcee7bdba28b67c8c4ded49c4fb01bf059fd32ce59fb0783b2"
         }
       ],
-      "notes": "Capacity form and counts align, no invented colonies; supplemental applied/ESI captures checked. Mobile render inspected."
+      "notes": "Empty capacity state, form, metrics and scoped refresh; no duplicate monitor. Mobile composition inspected."
     },
     {
       "screen": "planner",
@@ -1223,10 +1418,10 @@
       "screenshots": [
         {
           "path": "planner-ES-1440.png",
-          "sha256": "c2d597716ad373dfba987ef47e34e869f0b52fcb03702bdb604c7647ea724463"
+          "sha256": "89a6fca55e26c0e2597cb18157cb39651b89fc739dbdfe975d9f9ab23d3bbeab"
         }
       ],
-      "notes": "Product, planning inputs and three totals align; wide wave grids use intentional local scroll in populated supplemental example. Desktop/tablet render inspected."
+      "notes": "Production controls and wave summary in adaptive grid. Desktop/tablet composition inspected."
     },
     {
       "screen": "planner",
@@ -1235,10 +1430,10 @@
       "screenshots": [
         {
           "path": "planner-EN-1440.png",
-          "sha256": "8eea6ec9021fa4dc5a2389a1988d37d98309577f2021de342856a66813c8eac8"
+          "sha256": "ff9f42d525091a8b159aad679a33e2b581af723044322d9aaad8bc2bbd1aeab2"
         }
       ],
-      "notes": "Product, planning inputs and three totals align; wide wave grids use intentional local scroll in populated supplemental example. Desktop/tablet render inspected."
+      "notes": "Production controls and wave summary in adaptive grid. Desktop/tablet composition inspected."
     },
     {
       "screen": "planner",
@@ -1247,10 +1442,10 @@
       "screenshots": [
         {
           "path": "planner-ES-1024.png",
-          "sha256": "e2b5302fb6342d5173bd5d0b0c258865450590112f36fabc0e73929c734f5c9e"
+          "sha256": "63b3701af9c49b3bd6b609b6031fc041b9f0847e6a9b852b893a45cbaf046fd3"
         }
       ],
-      "notes": "Product, planning inputs and three totals align; wide wave grids use intentional local scroll in populated supplemental example. Desktop/tablet render inspected."
+      "notes": "Production controls and wave summary in adaptive grid. Desktop/tablet composition inspected."
     },
     {
       "screen": "planner",
@@ -1259,10 +1454,10 @@
       "screenshots": [
         {
           "path": "planner-EN-1024.png",
-          "sha256": "c4e0c8586e00126c655ddcc179839f155fc89467e427d07b7f53b0621d6403d1"
+          "sha256": "89e9b59e6c273bcb6db360f7ba79143758794c669809ab44ee20afc68623ef00"
         }
       ],
-      "notes": "Product, planning inputs and three totals align; wide wave grids use intentional local scroll in populated supplemental example. Desktop/tablet render inspected."
+      "notes": "Production controls and wave summary in adaptive grid. Desktop/tablet composition inspected."
     },
     {
       "screen": "planner",
@@ -1271,10 +1466,10 @@
       "screenshots": [
         {
           "path": "planner-ES-390.png",
-          "sha256": "03f01934a7e5a5362700eb77093e462d5312ebed1d89935338c9938f4023b67e"
+          "sha256": "b8a7bb39f51a0272e83d503b539c281ea48f7be5a08abdf459f4d27e156ea791"
         }
       ],
-      "notes": "Product, planning inputs and three totals align; wide wave grids use intentional local scroll in populated supplemental example. Mobile render inspected."
+      "notes": "Production controls and wave summary in adaptive grid. Mobile composition inspected."
     },
     {
       "screen": "planner",
@@ -1283,10 +1478,10 @@
       "screenshots": [
         {
           "path": "planner-EN-390.png",
-          "sha256": "30b7c59ef004d38e2133001407f3d515bcaf9c446e39fd30dad64b5e023f021d"
+          "sha256": "7f54f477820b73e0003779c453ca5acd04aaaad58dd10834e6ed70eabbc1afe1"
         }
       ],
-      "notes": "Product, planning inputs and three totals align; wide wave grids use intentional local scroll in populated supplemental example. Mobile render inspected."
+      "notes": "Production controls and wave summary in adaptive grid. Mobile composition inspected."
     },
     {
       "screen": "plans",
@@ -1295,10 +1490,10 @@
       "screenshots": [
         {
           "path": "plans-ES-1440.png",
-          "sha256": "70abc1e69bc6b208d6083414631f871059fc2a800f59f8f7f5017439ab61a420"
+          "sha256": "bbe221022e7b0387bd5438766907f27a16b5ee5ab0118fab0ecfa242ecc9eb65"
         }
       ],
-      "notes": "Empty active/saved project states distinct; legacy migration warning and review action retained. Desktop/tablet render inspected."
+      "notes": "Distinct active, legacy and saved plans; intentional empty states. Desktop/tablet composition inspected."
     },
     {
       "screen": "plans",
@@ -1307,10 +1502,10 @@
       "screenshots": [
         {
           "path": "plans-EN-1440.png",
-          "sha256": "f151cfc11294d18a00d952dc884634a86f1ff75d55bcd5cace2d2b0f85d2116c"
+          "sha256": "36d010cc9fd12850a58e4ab22dd9f34e5cdd00586c5644676abcd5c46531bcea"
         }
       ],
-      "notes": "Empty active/saved project states distinct; legacy migration warning and review action retained. Desktop/tablet render inspected."
+      "notes": "Distinct active, legacy and saved plans; intentional empty states. Desktop/tablet composition inspected."
     },
     {
       "screen": "plans",
@@ -1319,10 +1514,10 @@
       "screenshots": [
         {
           "path": "plans-ES-1024.png",
-          "sha256": "e3418e2887a196b51851efc8d57ad12d94270f3ca5bc4e5919874c8391d8b75c"
+          "sha256": "84ae7b7850d2dbbd5fa37e89c1b8be54064343cd39015343179070bcb29f6752"
         }
       ],
-      "notes": "Empty active/saved project states distinct; legacy migration warning and review action retained. Desktop/tablet render inspected."
+      "notes": "Distinct active, legacy and saved plans; intentional empty states. Desktop/tablet composition inspected."
     },
     {
       "screen": "plans",
@@ -1331,10 +1526,10 @@
       "screenshots": [
         {
           "path": "plans-EN-1024.png",
-          "sha256": "fd34e48216170bf50cf3b3d2b347bd48710486871f73cdf56f3c71980e1aa1d2"
+          "sha256": "855fe93479fb03a421415599a957ee4f88f3df55fc0fd6f3f69caed4eb152df4"
         }
       ],
-      "notes": "Empty active/saved project states distinct; legacy migration warning and review action retained. Desktop/tablet render inspected."
+      "notes": "Distinct active, legacy and saved plans; intentional empty states. Desktop/tablet composition inspected."
     },
     {
       "screen": "plans",
@@ -1343,10 +1538,10 @@
       "screenshots": [
         {
           "path": "plans-ES-390.png",
-          "sha256": "dab563ce05f9e8bef40a44a6cf4fc9d19525e443d1864b489053ef6a7f6a0f9b"
+          "sha256": "1ec2fbfa8be24000dd2301eb1e1f7c5f70f32400c6fec863f24f3f5a87f7154c"
         }
       ],
-      "notes": "Empty active/saved project states distinct; legacy migration warning and review action retained. Mobile render inspected."
+      "notes": "Distinct active, legacy and saved plans; intentional empty states. Mobile composition inspected."
     },
     {
       "screen": "plans",
@@ -1355,10 +1550,10 @@
       "screenshots": [
         {
           "path": "plans-EN-390.png",
-          "sha256": "e1d731b7144ca5d0169ea40ea8e6e2fe144c9aee4a0cc005a3c879d4db81048e"
+          "sha256": "f6b306ad39c8b6e8c59c2e32e73b5455365d68f0506db29f1ac557c6690717c7"
         }
       ],
-      "notes": "Empty active/saved project states distinct; legacy migration warning and review action retained. Mobile render inspected."
+      "notes": "Distinct active, legacy and saved plans; intentional empty states. Mobile composition inspected."
     },
     {
       "screen": "product-search",
@@ -1367,10 +1562,10 @@
       "screenshots": [
         {
           "path": "product-search-ES-1440.png",
-          "sha256": "ffbac87e2a50ca8abf3ed54b3e3c8703b3f7cf77d8b78fc01d612b862b38c869"
+          "sha256": "fbb8abf4428dbd38c9abde2d5c7a882e2557fdb8b6d4f4f04b0d4a97ed322bac"
         }
       ],
-      "notes": "Open search result stays below its input; transient overlap of underlying requirements is intentional dropdown. Desktop/tablet render inspected."
+      "notes": "Product search overlay preserves existing financial context. Desktop/tablet composition inspected."
     },
     {
       "screen": "product-search",
@@ -1379,10 +1574,10 @@
       "screenshots": [
         {
           "path": "product-search-EN-1440.png",
-          "sha256": "f4205ec24c87b9b0f67e36615e15496a6b4821cee8a1e8006a2d83929ff5dbc4"
+          "sha256": "cf1acce4eb70501c29f6bc3bced62c6650cced94eac6b59e38d7e8619f56f1fd"
         }
       ],
-      "notes": "Open search result stays below its input; transient overlap of underlying requirements is intentional dropdown. Desktop/tablet render inspected."
+      "notes": "Product search overlay preserves existing financial context. Desktop/tablet composition inspected."
     },
     {
       "screen": "product-search",
@@ -1391,10 +1586,10 @@
       "screenshots": [
         {
           "path": "product-search-ES-1024.png",
-          "sha256": "c5cedf80d6d20446080103cd9e14e059332d567c9119f0c03162a3d32df45723"
+          "sha256": "d8899e192274580bd1c39729f58c777b528457610c3f5fb2246e3729e2188189"
         }
       ],
-      "notes": "Open search result stays below its input; transient overlap of underlying requirements is intentional dropdown. Desktop/tablet render inspected."
+      "notes": "Product search overlay preserves existing financial context. Desktop/tablet composition inspected."
     },
     {
       "screen": "product-search",
@@ -1403,10 +1598,10 @@
       "screenshots": [
         {
           "path": "product-search-EN-1024.png",
-          "sha256": "33d35021e5e0f4e69fbf0723d54ca9873a5883b32331a988153414a15b7170d6"
+          "sha256": "0028e955b8efd8b1d6f8fc4ede9fc61f5067946571afdbe29c978d9f615efd92"
         }
       ],
-      "notes": "Open search result stays below its input; transient overlap of underlying requirements is intentional dropdown. Desktop/tablet render inspected."
+      "notes": "Product search overlay preserves existing financial context. Desktop/tablet composition inspected."
     },
     {
       "screen": "product-search",
@@ -1415,10 +1610,10 @@
       "screenshots": [
         {
           "path": "product-search-ES-390.png",
-          "sha256": "039f949184e4222bc77472af08b1d558811253e7b0a600692bcaaeebc5b533ad"
+          "sha256": "0b6ea521fe6f3b996f32535e2ad7b04c292004edf20e0a77811193780aefb2d2"
         }
       ],
-      "notes": "Open search result stays below its input; transient overlap of underlying requirements is intentional dropdown. Mobile render inspected."
+      "notes": "Product search overlay preserves existing financial context. Mobile composition inspected."
     },
     {
       "screen": "product-search",
@@ -1427,10 +1622,10 @@
       "screenshots": [
         {
           "path": "product-search-EN-390.png",
-          "sha256": "2510b58ffeb40e4153f75bc80f4d83925da16d2c13e719287efea11c1db10e52"
+          "sha256": "ff06e7bfe9c0fd2176a4ef10a66aac9cb54599cd77000db113c7abe7b779def0"
         }
       ],
-      "notes": "Open search result stays below its input; transient overlap of underlying requirements is intentional dropdown. Mobile render inspected."
+      "notes": "Product search overlay preserves existing financial context. Mobile composition inspected."
     },
     {
       "screen": "reactions-expanded",
@@ -1439,10 +1634,10 @@
       "screenshots": [
         {
           "path": "reactions-expanded-ES-1440.png",
-          "sha256": "0f3980e99f0005868af63e2814831f09ebca8c61eb21edb30f10296c1ac5ac01"
+          "sha256": "1d994e65e9bc524f676ce163061c638b5d6b85c0471f31e7ba6a47740fde6714"
         }
       ],
-      "notes": "Advanced/basic ingredient tables remain nested in corresponding rows; separate optimizer; shipping header readable on desktop. Desktop/tablet render inspected."
+      "notes": "Both tiers show ingredients; local table scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "reactions-expanded",
@@ -1451,10 +1646,10 @@
       "screenshots": [
         {
           "path": "reactions-expanded-EN-1440.png",
-          "sha256": "f9d753708c96223be1a403ab92f2911b00498af124758785b4b798729568640d"
+          "sha256": "b1bd33f492a919a5cd37db662585638cee8a181b82a9d19195c047f67168fad5"
         }
       ],
-      "notes": "Advanced/basic ingredient tables remain nested in corresponding rows; separate optimizer; shipping header readable on desktop. Desktop/tablet render inspected."
+      "notes": "Both tiers show ingredients; local table scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "reactions-expanded",
@@ -1463,10 +1658,10 @@
       "screenshots": [
         {
           "path": "reactions-expanded-ES-1024.png",
-          "sha256": "cfc3d16b5d67b5ba7542f0e9b2c8ab436484072c600b7270716d35fdedcd6d3d"
+          "sha256": "d98dcd72f5a32cf57cdba6822c97f6421797b6f0ae6bf607f21613bc8a347da4"
         }
       ],
-      "notes": "Advanced/basic ingredient tables remain nested in corresponding rows; separate optimizer; shipping header readable on desktop. Desktop/tablet render inspected."
+      "notes": "Both tiers show ingredients; local table scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "reactions-expanded",
@@ -1475,10 +1670,10 @@
       "screenshots": [
         {
           "path": "reactions-expanded-EN-1024.png",
-          "sha256": "24811d2f1b0d97cf3b245f8c0ddbf2485d124ceb11b96a77b95100011bffe017"
+          "sha256": "6ac133149379dfcf96719ea62a318f275b219e52d59178d033d3fb3959f3bcdb"
         }
       ],
-      "notes": "Advanced/basic ingredient tables remain nested in corresponding rows; separate optimizer; shipping header readable on desktop. Desktop/tablet render inspected."
+      "notes": "Both tiers show ingredients; local table scroll. Desktop/tablet composition inspected."
     },
     {
       "screen": "reactions-expanded",
@@ -1487,10 +1682,10 @@
       "screenshots": [
         {
           "path": "reactions-expanded-ES-390.png",
-          "sha256": "a438eb2f92966d3e7a551f90a3f890311d82590333852e4a2598cb0ac3f9387d"
+          "sha256": "8f4f87a87453a3a60b92b1823202024fcf92a5df4f70eeb1eddfdb8edb0e263c"
         }
       ],
-      "notes": "Advanced/basic ingredient tables remain nested in corresponding rows; separate optimizer; shipping header readable on desktop. Mobile render inspected."
+      "notes": "Both tiers show ingredients; local table scroll. Mobile composition inspected."
     },
     {
       "screen": "reactions-expanded",
@@ -1499,10 +1694,10 @@
       "screenshots": [
         {
           "path": "reactions-expanded-EN-390.png",
-          "sha256": "197775acfe90a79b104a605593885160b6439178aba840328cb7f8c187b8793f"
+          "sha256": "36a711944982be62ae9bc06b82b50299c1c1fcf4dcc9eb77b6f5e5445b11ec38"
         }
       ],
-      "notes": "Advanced/basic ingredient tables remain nested in corresponding rows; separate optimizer; shipping header readable on desktop. Mobile render inspected."
+      "notes": "Both tiers show ingredients; local table scroll. Mobile composition inspected."
     },
     {
       "screen": "reactions-readable",
@@ -1511,10 +1706,10 @@
       "screenshots": [
         {
           "path": "reactions-readable-ES-1440.png",
-          "sha256": "881b4e80a2e10998ff96bc3e47e4754f3a540db8b913d69d596daf42dfd3eae1"
+          "sha256": "cc206654bcee3efdf338b0f1b2d0d8468ba1d24e0e644d0a3f5cec5e4657cf69"
         }
       ],
-      "notes": "Expanded ingredient names have readable columns; desktop no inner overflow, mobile parent scroll intentional; keyboard focus outline visible. Desktop/tablet render inspected."
+      "notes": "Focused scrollable table and distinct optimizer summary. Desktop/tablet composition inspected."
     },
     {
       "screen": "reactions-readable",
@@ -1523,10 +1718,10 @@
       "screenshots": [
         {
           "path": "reactions-readable-EN-1440.png",
-          "sha256": "0e59218ade4799d2e85c37373394adddb8979edcf25114ec36d8f61b1e6823a6"
+          "sha256": "2f85f753c336cc5be085af4f2d195494d2403ec047f5d1a2100634e2395a5d1e"
         }
       ],
-      "notes": "Expanded ingredient names have readable columns; desktop no inner overflow, mobile parent scroll intentional; keyboard focus outline visible. Desktop/tablet render inspected."
+      "notes": "Focused scrollable table and distinct optimizer summary. Desktop/tablet composition inspected."
     },
     {
       "screen": "reactions-readable",
@@ -1535,10 +1730,10 @@
       "screenshots": [
         {
           "path": "reactions-readable-ES-1024.png",
-          "sha256": "29d7a4a4afff6e86fe7c31774c372c3ad4c621847d70966c035ad1cd3cdad4a3"
+          "sha256": "316aa49602639f5cc7dd42965c73740c3cf7c0df2a91704bfce9c1f622ecbc1e"
         }
       ],
-      "notes": "Expanded ingredient names have readable columns; desktop no inner overflow, mobile parent scroll intentional; keyboard focus outline visible. Desktop/tablet render inspected."
+      "notes": "Focused scrollable table and distinct optimizer summary. Desktop/tablet composition inspected."
     },
     {
       "screen": "reactions-readable",
@@ -1547,10 +1742,10 @@
       "screenshots": [
         {
           "path": "reactions-readable-EN-1024.png",
-          "sha256": "f3cc22540dd95fa1826297a5b33abc060d2bbdad0da5c030759869ed8b9a8eea"
+          "sha256": "53defa7c9abd07cef0fb57b6cfdafc8282d2fcd275574eda1c3a886f79ad1a55"
         }
       ],
-      "notes": "Expanded ingredient names have readable columns; desktop no inner overflow, mobile parent scroll intentional; keyboard focus outline visible. Desktop/tablet render inspected."
+      "notes": "Focused scrollable table and distinct optimizer summary. Desktop/tablet composition inspected."
     },
     {
       "screen": "reactions-readable",
@@ -1559,10 +1754,10 @@
       "screenshots": [
         {
           "path": "reactions-readable-ES-390.png",
-          "sha256": "072617fddffdd66449d5e085c777894b7c3d78d2cd3660fa11da0cc12f6f6821"
+          "sha256": "b6ec14e6d104aee58cdc8328e844e1a9be4ef152ad834514f8b4abf4b7df1fba"
         }
       ],
-      "notes": "Expanded ingredient names have readable columns; desktop no inner overflow, mobile parent scroll intentional; keyboard focus outline visible. Mobile render inspected."
+      "notes": "Focused scrollable table and distinct optimizer summary. Mobile composition inspected."
     },
     {
       "screen": "reactions-readable",
@@ -1571,10 +1766,10 @@
       "screenshots": [
         {
           "path": "reactions-readable-EN-390.png",
-          "sha256": "ba993ab10b2de6bb1c8db17c57e4de181a125a801ddc0bfd1c13bc4aa04b769f"
+          "sha256": "53cdb6302269907be139f933d467f3b2adf31ae2ac4e4f0014a41562f89e5e02"
         }
       ],
-      "notes": "Expanded ingredient names have readable columns; desktop no inner overflow, mobile parent scroll intentional; keyboard focus outline visible. Mobile render inspected."
+      "notes": "Focused scrollable table and distinct optimizer summary. Mobile composition inspected."
     },
     {
       "screen": "refresh-header",
@@ -1586,7 +1781,7 @@
           "sha256": "598c756e1c05e1f97edae2f9d0f6b50ff042bbb24a346e8709ca8f0fedfe580e"
         }
       ],
-      "notes": "Actions and title contained within header; metrics below; Spanish mobile header expands naturally. Desktop/tablet render inspected."
+      "notes": "Header actions fit; cache policy metrics grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "refresh-header",
@@ -1598,7 +1793,7 @@
           "sha256": "3cafd62d6a59dc73e875c66bbe83f5349b2fa29db975997dba96aca7e75fc404"
         }
       ],
-      "notes": "Actions and title contained within header; metrics below; Spanish mobile header expands naturally. Desktop/tablet render inspected."
+      "notes": "Header actions fit; cache policy metrics grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "refresh-header",
@@ -1610,7 +1805,7 @@
           "sha256": "a1b2f5a97703cbbf622be2c433b6190acf5e200fa4f61092ad8d23e612a86326"
         }
       ],
-      "notes": "Actions and title contained within header; metrics below; Spanish mobile header expands naturally. Desktop/tablet render inspected."
+      "notes": "Header actions fit; cache policy metrics grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "refresh-header",
@@ -1622,7 +1817,7 @@
           "sha256": "094ebbcea6143908d5da5fe3884c2fc07e5b324157e5742882699cd326fc0ef6"
         }
       ],
-      "notes": "Actions and title contained within header; metrics below; Spanish mobile header expands naturally. Desktop/tablet render inspected."
+      "notes": "Header actions fit; cache policy metrics grouped. Desktop/tablet composition inspected."
     },
     {
       "screen": "refresh-header",
@@ -1634,7 +1829,7 @@
           "sha256": "2e3eb3ed262b7ecaeb596b6d41ff631b960da89f49542971cafb23a011bc62a4"
         }
       ],
-      "notes": "Actions and title contained within header; metrics below; Spanish mobile header expands naturally. Mobile render inspected."
+      "notes": "Header actions fit; cache policy metrics grouped. Mobile composition inspected."
     },
     {
       "screen": "refresh-header",
@@ -1646,7 +1841,7 @@
           "sha256": "6b26cc64fe15133119fa9b9e29b9f1eef1cfa3def21da6182adbc3fec55cbedc"
         }
       ],
-      "notes": "Actions and title contained within header; metrics below; Spanish mobile header expands naturally. Mobile render inspected."
+      "notes": "Header actions fit; cache policy metrics grouped. Mobile composition inspected."
     },
     {
       "screen": "station-advanced",
@@ -1655,10 +1850,10 @@
       "screenshots": [
         {
           "path": "station-advanced-ES-1440.png",
-          "sha256": "4e7a4dca4979b5523a5ecaaddb9b8a97ab9dc739f8a26efd0638bd7e55a1e70b"
+          "sha256": "b06582bdc13cf5f5c6da10bbb40066ce920256a3b17f5dcbd561c63526c2e91b"
         }
       ],
-      "notes": "Advanced inputs preserve labels, percent fields and scope; expanded form uses available width; mobile stacking for readability. Desktop/tablet render inspected."
+      "notes": "Paired advanced inputs and responsive layout. Desktop/tablet composition inspected."
     },
     {
       "screen": "station-advanced",
@@ -1667,10 +1862,10 @@
       "screenshots": [
         {
           "path": "station-advanced-EN-1440.png",
-          "sha256": "3c8a35e3a586ba25ea51312ea423906741e697cebb77e1ccaa4926cfc74a41c2"
+          "sha256": "a4b24174e479f7937cdf453c25311e4ab66c24368b02771ac77971f333e99641"
         }
       ],
-      "notes": "Advanced inputs preserve labels, percent fields and scope; expanded form uses available width; mobile stacking for readability. Desktop/tablet render inspected."
+      "notes": "Paired advanced inputs and responsive layout. Desktop/tablet composition inspected."
     },
     {
       "screen": "station-advanced",
@@ -1679,10 +1874,10 @@
       "screenshots": [
         {
           "path": "station-advanced-ES-1024.png",
-          "sha256": "08abc4af51050962d5f6586dab5da8f42306a5287e2dd779a24b63bebfdc26e2"
+          "sha256": "c3089a9ebb4764f97b64cd2ffe40df52177bd996d3f60a3d89b2fc62dbb800d0"
         }
       ],
-      "notes": "Advanced inputs preserve labels, percent fields and scope; expanded form uses available width; mobile stacking for readability. Desktop/tablet render inspected."
+      "notes": "Paired advanced inputs and responsive layout. Desktop/tablet composition inspected."
     },
     {
       "screen": "station-advanced",
@@ -1691,10 +1886,10 @@
       "screenshots": [
         {
           "path": "station-advanced-EN-1024.png",
-          "sha256": "cb1ad861ad3a87c0430654c52c7bd551f4addd0f749c67d9d64011e23e25f021"
+          "sha256": "834a20c8b81cf2c1ac714781bbae1a0a0b25246514a8811b693db821fc99e69b"
         }
       ],
-      "notes": "Advanced inputs preserve labels, percent fields and scope; expanded form uses available width; mobile stacking for readability. Desktop/tablet render inspected."
+      "notes": "Paired advanced inputs and responsive layout. Desktop/tablet composition inspected."
     },
     {
       "screen": "station-advanced",
@@ -1703,10 +1898,10 @@
       "screenshots": [
         {
           "path": "station-advanced-ES-390.png",
-          "sha256": "d642cf4df101fae3c3d26c83531746841feb84031942d4d8917e69c5052101e4"
+          "sha256": "a14adb73e2104bd426f6f47342e7f30dac09cf669c8fe5bfc58269c28759268d"
         }
       ],
-      "notes": "Advanced inputs preserve labels, percent fields and scope; expanded form uses available width; mobile stacking for readability. Mobile render inspected."
+      "notes": "Paired advanced inputs and responsive layout. Mobile composition inspected."
     },
     {
       "screen": "station-advanced",
@@ -1715,10 +1910,10 @@
       "screenshots": [
         {
           "path": "station-advanced-EN-390.png",
-          "sha256": "f7bebde6ae8a520fc3d099e2b69df5e545ba19fe3aa0fe89fe00ee4f09aec4de"
+          "sha256": "ff6ea626bb28527482bf1490d3413f937c1469c2e845c22e762726740ac04236"
         }
       ],
-      "notes": "Advanced inputs preserve labels, percent fields and scope; expanded form uses available width; mobile stacking for readability. Mobile render inspected."
+      "notes": "Paired advanced inputs and responsive layout. Mobile composition inspected."
     },
     {
       "screen": "station-search",
@@ -1727,10 +1922,10 @@
       "screenshots": [
         {
           "path": "station-search-ES-1440.png",
-          "sha256": "59f0fc2b2b6b68b18c44d04f441e00c6917943eed954878e4d89d05c5c476ffc"
+          "sha256": "c45c1f15424ad641fff24135246625b0ed905e6d999b11d974bdae62b828a1fa"
         }
       ],
-      "notes": "Search field and actions grouped; desktop horizontal composition, mobile responsive; advanced disclosure independent. Desktop/tablet render inspected."
+      "notes": "Search scoped to activity, manual details retained. Desktop/tablet composition inspected."
     },
     {
       "screen": "station-search",
@@ -1739,10 +1934,10 @@
       "screenshots": [
         {
           "path": "station-search-EN-1440.png",
-          "sha256": "bd50fdea1ea6666dae8bceb3df4a1d58a08209c607d95cf985ac42a8301ddab8"
+          "sha256": "fa5f5da7bb9f97cf68ee6de464ed96fa168fc4f191b670d30d7fffc2b5f35ccc"
         }
       ],
-      "notes": "Search field and actions grouped; desktop horizontal composition, mobile responsive; advanced disclosure independent. Desktop/tablet render inspected."
+      "notes": "Search scoped to activity, manual details retained. Desktop/tablet composition inspected."
     },
     {
       "screen": "station-search",
@@ -1751,10 +1946,10 @@
       "screenshots": [
         {
           "path": "station-search-ES-1024.png",
-          "sha256": "0c41200477306dabab7114f2822e21fdcc545594d8aa442c89483c031ea221e2"
+          "sha256": "eb2742adf24b91e928452205b21b792f03f43d6183f41afeb261824eb8e80fd4"
         }
       ],
-      "notes": "Search field and actions grouped; desktop horizontal composition, mobile responsive; advanced disclosure independent. Desktop/tablet render inspected."
+      "notes": "Search scoped to activity, manual details retained. Desktop/tablet composition inspected."
     },
     {
       "screen": "station-search",
@@ -1763,10 +1958,10 @@
       "screenshots": [
         {
           "path": "station-search-EN-1024.png",
-          "sha256": "6aecfd0fc3f6fae8fe86abc5e74a8aab3cae083fcbe249858218436f794c51e8"
+          "sha256": "b3d31e737609d73f3f21dcb78e63e6d3125268d560ec58ceb696a075511b780c"
         }
       ],
-      "notes": "Search field and actions grouped; desktop horizontal composition, mobile responsive; advanced disclosure independent. Desktop/tablet render inspected."
+      "notes": "Search scoped to activity, manual details retained. Desktop/tablet composition inspected."
     },
     {
       "screen": "station-search",
@@ -1775,10 +1970,10 @@
       "screenshots": [
         {
           "path": "station-search-ES-390.png",
-          "sha256": "30637933256d19fb0c8b8339bbfa1e600e180a63362d1e4f8f556613ca4b0ddd"
+          "sha256": "0ec284ee9b4bc150c3076947dd3392dae275a18051b1dcc400b22ab6a356fe8c"
         }
       ],
-      "notes": "Search field and actions grouped; desktop horizontal composition, mobile responsive; advanced disclosure independent. Mobile render inspected."
+      "notes": "Search scoped to activity, manual details retained. Mobile composition inspected."
     },
     {
       "screen": "station-search",
@@ -1787,10 +1982,10 @@
       "screenshots": [
         {
           "path": "station-search-EN-390.png",
-          "sha256": "18eb60deda5fef97bd509d8778593ec5ad314bdd5776a316e169688db4bcc609"
+          "sha256": "e524c531e1a07a25c391dd20c82965225f8e84b2437c4cc17c753b9808b56515"
         }
       ],
-      "notes": "Search field and actions grouped; desktop horizontal composition, mobile responsive; advanced disclosure independent. Mobile render inspected."
+      "notes": "Search scoped to activity, manual details retained. Mobile composition inspected."
     },
     {
       "screen": "stations-manufacturing",
@@ -1799,10 +1994,10 @@
       "screenshots": [
         {
           "path": "stations-manufacturing-ES-1440.png",
-          "sha256": "bd2f7e893504191334db6ceffe063b60353ef51b676c2be8457badb3bbc6bd0c"
+          "sha256": "eaa18ae72c7e5db6cc8279d4bb1a30d6e6f837711ec9d8b8467c00f92c688b36"
         }
       ],
-      "notes": "Station, structure, rigs, space, account and tax grouped; whole-word mobile tabs and loading state. Desktop/tablet render inspected."
+      "notes": "Matching header and inputs; pending station names disclosed. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-manufacturing",
@@ -1811,10 +2006,10 @@
       "screenshots": [
         {
           "path": "stations-manufacturing-EN-1440.png",
-          "sha256": "816f6cbf08ca271ace10c959998402080f6de082f6452e75de7dec061e1ca217"
+          "sha256": "a9fe0d3a19a185e258bf9b56141a74ac4f62369578791e4ceb2469e730798d76"
         }
       ],
-      "notes": "Station, structure, rigs, space, account and tax grouped; whole-word mobile tabs and loading state. Desktop/tablet render inspected."
+      "notes": "Matching header and inputs; pending station names disclosed. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-manufacturing",
@@ -1823,10 +2018,10 @@
       "screenshots": [
         {
           "path": "stations-manufacturing-ES-1024.png",
-          "sha256": "c15efdb977ba4dee397febc5028db6733a7f606aef4974ab28f93705920876b6"
+          "sha256": "96f499ce03bc162305cfa7992cdb27699be094f5475ee5fa63748bfb55085b1b"
         }
       ],
-      "notes": "Station, structure, rigs, space, account and tax grouped; whole-word mobile tabs and loading state. Desktop/tablet render inspected."
+      "notes": "Matching header and inputs; pending station names disclosed. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-manufacturing",
@@ -1835,10 +2030,10 @@
       "screenshots": [
         {
           "path": "stations-manufacturing-EN-1024.png",
-          "sha256": "b660770790133436b4f71769f10f7d0d28653292a61af46116575f5aa1363f32"
+          "sha256": "9ba84681de9b3c6489750550fb091e1ffea03459ab9ba1696361abe8b11c24bf"
         }
       ],
-      "notes": "Station, structure, rigs, space, account and tax grouped; whole-word mobile tabs and loading state. Desktop/tablet render inspected."
+      "notes": "Matching header and inputs; pending station names disclosed. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-manufacturing",
@@ -1847,10 +2042,10 @@
       "screenshots": [
         {
           "path": "stations-manufacturing-ES-390.png",
-          "sha256": "6a2224461662264f53b94619e649e42c4858f5f2b6287f00396e78fc74936053"
+          "sha256": "d402f293e6ebba3476ffacef634dc5b837ff498feedee8ac5e28d714df49fd47"
         }
       ],
-      "notes": "Station, structure, rigs, space, account and tax grouped; whole-word mobile tabs and loading state. Mobile render inspected."
+      "notes": "Matching header and inputs; pending station names disclosed. Mobile composition inspected."
     },
     {
       "screen": "stations-manufacturing",
@@ -1859,10 +2054,10 @@
       "screenshots": [
         {
           "path": "stations-manufacturing-EN-390.png",
-          "sha256": "4a00979d0f9507767313f7016c125c4a76dee753d1267b1ffedc085b92842112"
+          "sha256": "9390a7c813c6ab90a02f08b548adb12ac2b2fab0ff0bef4361294220d3f73675"
         }
       ],
-      "notes": "Station, structure, rigs, space, account and tax grouped; whole-word mobile tabs and loading state. Mobile render inspected."
+      "notes": "Matching header and inputs; pending station names disclosed. Mobile composition inspected."
     },
     {
       "screen": "stations-reaction",
@@ -1871,10 +2066,10 @@
       "screenshots": [
         {
           "path": "stations-reaction-ES-1440.png",
-          "sha256": "80ae5d21a8cfa9652111c9997cfe400709380f285cafae78f372f3afe8f063b7"
+          "sha256": "b6b16c702bf473551a7caa0f6de7c7f06547eb2c06228548a12cefa42fa35f5d"
         }
       ],
-      "notes": "Same facility structure and control alignment as manufacturing; action-scoped loading visible. Desktop/tablet render inspected."
+      "notes": "Matching activity geometry, pending status visible. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-reaction",
@@ -1883,10 +2078,10 @@
       "screenshots": [
         {
           "path": "stations-reaction-EN-1440.png",
-          "sha256": "6d28543d8057e946de134ef83dff82a8acda64bb80835fdd32a04c344383b3f5"
+          "sha256": "7f63323dcd437ba5f55245f3c8ea20c89756436e90fdf2c6320b34f8d02509da"
         }
       ],
-      "notes": "Same facility structure and control alignment as manufacturing; action-scoped loading visible. Desktop/tablet render inspected."
+      "notes": "Matching activity geometry, pending status visible. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-reaction",
@@ -1895,10 +2090,10 @@
       "screenshots": [
         {
           "path": "stations-reaction-ES-1024.png",
-          "sha256": "7ac8a9c81d897e3a722a3a0a8e41d82557e41a31954e59a534874e394f1c48f8"
+          "sha256": "7aa165db402ea4bdd49e4ed9cc1a16dc792430291895578af405aa01fd0f41bf"
         }
       ],
-      "notes": "Same facility structure and control alignment as manufacturing; action-scoped loading visible. Desktop/tablet render inspected."
+      "notes": "Matching activity geometry, pending status visible. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-reaction",
@@ -1907,10 +2102,10 @@
       "screenshots": [
         {
           "path": "stations-reaction-EN-1024.png",
-          "sha256": "2457a2419d5f770bcf12f48d515cade3811b63fad28ac6cd53510201f62cf48e"
+          "sha256": "e112c9a9251626fafe3ddbf032b6048bb91e91339d47cf06c598546f203eddd8"
         }
       ],
-      "notes": "Same facility structure and control alignment as manufacturing; action-scoped loading visible. Desktop/tablet render inspected."
+      "notes": "Matching activity geometry, pending status visible. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-reaction",
@@ -1919,10 +2114,10 @@
       "screenshots": [
         {
           "path": "stations-reaction-ES-390.png",
-          "sha256": "dac1c6cad5c459a860584f2910542f585029514a145ee07b969e352c5916e1d0"
+          "sha256": "ab9ae95a0d1c39d4a33c6db17d8a1d5fa0af169bec56a39e54bad986996486e3"
         }
       ],
-      "notes": "Same facility structure and control alignment as manufacturing; action-scoped loading visible. Mobile render inspected."
+      "notes": "Matching activity geometry, pending status visible. Mobile composition inspected."
     },
     {
       "screen": "stations-reaction",
@@ -1931,10 +2126,10 @@
       "screenshots": [
         {
           "path": "stations-reaction-EN-390.png",
-          "sha256": "fdfee55eec35d49d156e90d43d1267c8b09c605e65af1345c02b939d7635133d"
+          "sha256": "db9473a7e1a275daf2ff641b419118c05c2a842ce15eee0954e14226194bbde0"
         }
       ],
-      "notes": "Same facility structure and control alignment as manufacturing; action-scoped loading visible. Mobile render inspected."
+      "notes": "Matching activity geometry, pending status visible. Mobile composition inspected."
     },
     {
       "screen": "stations-reprocessing",
@@ -1943,10 +2138,10 @@
       "screenshots": [
         {
           "path": "stations-reprocessing-ES-1440.png",
-          "sha256": "1d21c9c915f0193aa0c5ec70ac6fcbf8316c15f821e9e350e6c07eede39ed3e8"
+          "sha256": "313b0b23937ecd051d493e3164f1ea7722ffd65669c07e6fa782a7fc8223c88c"
         }
       ],
-      "notes": "Station and tax share desktop row; mobile full-width controls; no nested redundant card. Desktop/tablet render inspected."
+      "notes": "Station and tax grouped; mobile single column. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-reprocessing",
@@ -1955,10 +2150,10 @@
       "screenshots": [
         {
           "path": "stations-reprocessing-EN-1440.png",
-          "sha256": "79231659d60f224bde0590ae9451b9c906e06d4f447bee2641e7688e0418d270"
+          "sha256": "3f7297e1ee1d55d4ae21cb416a9c123c073368fef5226551e885cc573b99cf70"
         }
       ],
-      "notes": "Station and tax share desktop row; mobile full-width controls; no nested redundant card. Desktop/tablet render inspected."
+      "notes": "Station and tax grouped; mobile single column. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-reprocessing",
@@ -1967,10 +2162,10 @@
       "screenshots": [
         {
           "path": "stations-reprocessing-ES-1024.png",
-          "sha256": "40de5d26e17735c32d0fe7acbd98edbebdfcf5a1224e22cc5684f01cfd784c1c"
+          "sha256": "2e857f1fee55441450e7504daa5cd95185f7a690415eeb50a92c0788a2a63f12"
         }
       ],
-      "notes": "Station and tax share desktop row; mobile full-width controls; no nested redundant card. Desktop/tablet render inspected."
+      "notes": "Station and tax grouped; mobile single column. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-reprocessing",
@@ -1979,10 +2174,10 @@
       "screenshots": [
         {
           "path": "stations-reprocessing-EN-1024.png",
-          "sha256": "3a46448f0d7c76916e7990dff0f6d5d56616c02a8f1f89c81adb87f232cf8a3e"
+          "sha256": "197ec7e5b7a942b11a41ae57a372b8e51f47d8c311180cb1b73c2f4047d1a13d"
         }
       ],
-      "notes": "Station and tax share desktop row; mobile full-width controls; no nested redundant card. Desktop/tablet render inspected."
+      "notes": "Station and tax grouped; mobile single column. Desktop/tablet composition inspected."
     },
     {
       "screen": "stations-reprocessing",
@@ -1991,10 +2186,10 @@
       "screenshots": [
         {
           "path": "stations-reprocessing-ES-390.png",
-          "sha256": "837555b55d8442b8c2a98523ff09f2f3c4ead3303445fd7204ced4de07044ca0"
+          "sha256": "743f1dcf68243d8e5670f07333cc5ed8ca69c7a8cb853d10ff401360ab6ecf2a"
         }
       ],
-      "notes": "Station and tax share desktop row; mobile full-width controls; no nested redundant card. Mobile render inspected."
+      "notes": "Station and tax grouped; mobile single column. Mobile composition inspected."
     },
     {
       "screen": "stations-reprocessing",
@@ -2003,10 +2198,10 @@
       "screenshots": [
         {
           "path": "stations-reprocessing-EN-390.png",
-          "sha256": "1f98cbc735b9659d882d0f54b359e1c35c25a2ae6839b94a043c442d8be90ea5"
+          "sha256": "dbecdc305f68cb991a041e1d0886d4de6219d8c8119fb2e2a0aa0ccab14e10a3"
         }
       ],
-      "notes": "Station and tax share desktop row; mobile full-width controls; no nested redundant card. Mobile render inspected."
+      "notes": "Station and tax grouped; mobile single column. Mobile composition inspected."
     },
     {
       "screen": "stock",
@@ -2015,10 +2210,10 @@
       "screenshots": [
         {
           "path": "stock-ES-1440.png",
-          "sha256": "9235bc2f93f061994da4137016ac197001913183fa282e4b7607c5e0971bcd3b"
+          "sha256": "ba78cf6e480ebefa426ef62a09f5dedb1b79f1ccdabdcbb3fd97c44a5064dac8"
         }
       ],
-      "notes": "Search and stock quantities grouped; manual import and inventory preferences remain distinct; station scope explicit. Desktop/tablet render inspected."
+      "notes": "Inventory scope and quantities distinct from import. Desktop/tablet composition inspected."
     },
     {
       "screen": "stock",
@@ -2027,10 +2222,10 @@
       "screenshots": [
         {
           "path": "stock-EN-1440.png",
-          "sha256": "a403b68ca6c32494feea71826d4fdcaa8960f1ed15672250ded88dc6136bbecd"
+          "sha256": "2a16246715ef1bfd05958aaf386f43d612717a7dba74ebd00ef5bb94d417cb46"
         }
       ],
-      "notes": "Search and stock quantities grouped; manual import and inventory preferences remain distinct; station scope explicit. Desktop/tablet render inspected."
+      "notes": "Inventory scope and quantities distinct from import. Desktop/tablet composition inspected."
     },
     {
       "screen": "stock",
@@ -2039,10 +2234,10 @@
       "screenshots": [
         {
           "path": "stock-ES-1024.png",
-          "sha256": "3f0e227387e8e5c4c16762779b00c71aa8c0b8a429a030f4620b2080c67fe665"
+          "sha256": "2f67073124bb6385fa802ba0d42bf39a2ab91ec7ff3a3963d65d0fddce4d2762"
         }
       ],
-      "notes": "Search and stock quantities grouped; manual import and inventory preferences remain distinct; station scope explicit. Desktop/tablet render inspected."
+      "notes": "Inventory scope and quantities distinct from import. Desktop/tablet composition inspected."
     },
     {
       "screen": "stock",
@@ -2051,10 +2246,10 @@
       "screenshots": [
         {
           "path": "stock-EN-1024.png",
-          "sha256": "38ee1e8d7b9aacffb498915e380a011400de243466be8d3e8ef5955d2dba8763"
+          "sha256": "66f673fb15695c1e7b2aaacfd2295d7e4e2f62b873cf6016c3201baf810cd35f"
         }
       ],
-      "notes": "Search and stock quantities grouped; manual import and inventory preferences remain distinct; station scope explicit. Desktop/tablet render inspected."
+      "notes": "Inventory scope and quantities distinct from import. Desktop/tablet composition inspected."
     },
     {
       "screen": "stock",
@@ -2063,10 +2258,10 @@
       "screenshots": [
         {
           "path": "stock-ES-390.png",
-          "sha256": "fc57bd34ab8980d006c6db38ccfdbf08cc31c6f5581184266894c957f8dcc703"
+          "sha256": "02c7fa9c8d01f3d991a7aa0bf9331c5221efc527c9a6e68405cddeb3664e5ec5"
         }
       ],
-      "notes": "Search and stock quantities grouped; manual import and inventory preferences remain distinct; station scope explicit. Mobile render inspected."
+      "notes": "Inventory scope and quantities distinct from import. Mobile composition inspected."
     },
     {
       "screen": "stock",
@@ -2075,160 +2270,161 @@
       "screenshots": [
         {
           "path": "stock-EN-390.png",
-          "sha256": "506a54c6e525b5662b40d14a89179489c1b066a99e08d25c7ec2dc137e813358"
+          "sha256": "797259cd58533090e911ff42285869b8815b7a316400973e7762b60322f0390f"
         }
       ],
-      "notes": "Search and stock quantities grouped; manual import and inventory preferences remain distinct; station scope explicit. Mobile render inspected."
+      "notes": "Inventory scope and quantities distinct from import. Mobile composition inspected."
     }
   ],
   "criteria": {
     "V01": {
       "status": "PASS",
       "evidence": [
-        "invention-ES-1440.png",
         "finance-expanded-EN-1024.png",
-        "plan-actions-fit-ES-390.png",
-        "CI:52489348281:1"
+        "connected-colony-expanded-ES-1440.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Invention peer headers and fields, finance grid and mobile action rows align; intentional content-weight asymmetry retained."
+      "notes": "Peer fields and headers share axes; asymmetry in resource panels intentional."
     },
     "V02": {
       "status": "PASS",
       "evidence": [
+        "connected-colony-expanded-ES-390.png",
+        "finance-expanded-EN-390.png",
         "refresh-header-ES-390.png",
-        "settings-navigation-fit-EN-390.png",
-        "reactions-readable-ES-1440.png",
-        "CI:52489348281:1"
+        "CI:52708037915:1"
       ],
-      "notes": "Inspected exact final closeups; previous action overlap, truncated settings tab and shipping header defects no longer observed; scoped dropdown overlays intentional."
+      "notes": "Rendered controls, expanded cards and units fit; local scroll intentional."
     },
     "V03": {
       "status": "PASS",
       "evidence": [
         "design-EN-390.png",
-        "reactions-readable-ES-390.png",
-        "CI:52489348281:1"
+        "connected-capacity-ES-390.png",
+        "reactions-readable-EN-390.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Existing document overflow and keyboard scroll checks pass; wide industrial tables intentionally scroll locally."
+      "notes": "Overflow checks passed including connected states; local table and planet slot scroll intentional."
     },
     "V04": {
       "status": "PASS",
       "evidence": [
-        "invention-EN-1440.png",
-        "requirement-navigation-fit-ES-390.png",
-        "plan-actions-fit-ES-390.png",
-        "CI:52489348281:1"
+        "finance-expanded-EN-1024.png",
+        "connected-colony-collapsed-ES-1440.png",
+        "stations-manufacturing-EN-1440.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Observed common row edges and card top axes; existing 1px peer geometry assertions passed."
+      "notes": "Optical alignment and existing geometry assertions pass."
     },
     "V05": {
       "status": "PASS",
       "evidence": [
-        "appearance-EN-1024.png",
         "stations-manufacturing-ES-1440.png",
         "stations-reaction-ES-1440.png",
-        "settings-navigation-fit-ES-390.png",
-        "CI:52489348281:1"
+        "refresh-header-EN-390.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Shared control and card geometry, matching station fields and mobile navigation; 48px minimum header expands for content."
+      "notes": "Shared facility surfaces and controls; mobile headers adapt."
     },
     "V06": {
       "status": "PASS",
       "evidence": [
-        "finance-expanded-ES-1440.png",
-        "station-advanced-EN-1440.png",
         "design-EN-1024.png",
-        "CI:52489348281:1"
+        "connected-capacity-ES-1440.png",
+        "finance-expanded-ES-1440.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Related controls occupy shared desktop rows and main/context grids; more vertical room only where labels or widths need it."
+      "notes": "Desktop rows use horizontal space; mobile controls retained."
     },
     "V07": {
       "status": "PASS",
       "evidence": [
-        "finance-ES-1440.png",
-        "finance-ES-390.png",
-        "stations-manufacturing-EN-390.png",
-        "CI:52489348281:1"
+        "finance-EN-1440.png",
+        "finance-EN-390.png",
+        "connected-colony-expanded-EN-390.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Desktop grouped fields and responsive mobile stacking preserve usable controls; no newly identified mandatory stacking blocker in frozen scope."
+      "notes": "Related desktop controls grouped; mobile stacks for legibility."
     },
     "V08": {
       "status": "PASS",
       "evidence": [
-        "invention-ES-1440.png",
-        "pi-EN-1440.png",
-        "plans-ES-1024.png"
+        "planetary-ES-1440.png",
+        "connected-colony-collapsed-EN-1440.png",
+        "plans-ES-1024.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Main/context heights follow content; unused page area in genuine empty states is intentional, not an artificial blank row."
+      "notes": "Empty-state area and unoccupied slots intentional; no new whitespace blocker."
     },
     "V09": {
       "status": "PASS",
       "evidence": [
-        "finance-expanded-EN-1440.png",
-        "invention-EN-390.png",
-        "refresh-header-ES-390.png",
-        "CI:52489348281:1"
+        "design-ES-1440.png",
+        "finance-EN-390.png",
+        "connected-colony-collapsed-ES-1024.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Optional explanations disclosed; warnings remain visible; existing bilingual upright typography check passed."
+      "notes": "Three headline KPIs, collapsed default/manual references, no duplicate monitor. Upright typography checks pass. Character redundancy explicitly deferred."
     },
     "V10": {
       "status": "PASS",
       "evidence": [
-        "appearance-ES-1440.png",
+        "connected-colony-expanded-ES-390.png",
         "finance-expanded-ES-390.png",
-        "station-search-EN-1024.png",
-        "CI:52489348281:1"
+        "stations-reprocessing-EN-1024.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Restore near accent, percentage units next to inputs, search actions grouped with field."
+      "notes": "Labels, values, units and controls grouped."
     },
     "V11": {
       "status": "PASS",
       "evidence": [
         "design-ES-1440.png",
         "dashboard-EN-390.png",
-        "planner-EN-1024.png"
+        "connected-colony-collapsed-EN-1024.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Primary profit or planning result, navigation location and actions distinguishable; secondary KPIs remain grouped."
+      "notes": "Primary financial/planetary results and controls distinguishable."
     },
     "V12": {
       "status": "PASS",
       "evidence": [
-        "settings-navigation-fit-ES-390.png",
-        "design-ES-1024.png",
-        "design-EN-1440.png",
-        "CI:52489348281:1"
+        "connected-capacity-EN-1440.png",
+        "connected-colony-expanded-ES-1024.png",
+        "connected-colony-collapsed-EN-390.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Actual exact-candidate contact sheets of all 28 named states, ES and EN, 390/1024/1440 reviewed; mobile closeups and additional connected fixture, PI and wave samples inspected. Live ESI remains user acceptance work."
+      "notes": "31 states, three widths, ES/EN; no new responsive blocker identified."
     },
     "V13": {
       "status": "PASS",
       "evidence": [
-        "CI:52489348281:1",
         "dashboard-ES-1440.png",
-        "stock-ES-390.png"
+        "connected-colony-expanded-EN-1024.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Exact candidate complete engine, TypeScript, build and 74 browser tests passed; no test expectations altered during final closure."
+      "notes": "Exact candidate full engine, typecheck, build, browser and evidence validator succeeded. All 18 packaged site files identical to prior reviewed build."
     },
     "V14": {
       "status": "PASS",
       "evidence": [
         "reactions-readable-EN-390.png",
-        "settings-navigation-fit-EN-390.png",
         "finance-expanded-ES-390.png",
-        "CI:52489348281:1"
+        "connected-capacity-ES-390.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Established accessible names, keyboard/table focus and responsive regression checks retained; visible focus and text inspected. Sample default primary white on accent 4.76:1, neutral text on control 7.86:1. Pre-existing selected raw accent on dark is 4.08:1; not a claim of WCAG AA conformance or all custom accent contrast. This unchanged contrast limitation is recorded for future accessibility enhancement; no new accessibility regression observed."
+      "notes": "Existing keyboard, focus, scroll and responsive checks pass. Pre-existing selected accent contrast limitation remains; not formal WCAG certification."
     },
     "V15": {
       "status": "PASS",
       "evidence": [
-        "settings-navigation-fit-ES-390.png",
-        "requirement-navigation-fit-EN-390.png",
-        "refresh-header-ES-390.png",
-        "invention-EN-1440.png",
-        "CI:52489348281:1"
+        "connected-capacity-ES-390.png",
+        "connected-colony-expanded-EN-1024.png",
+        "connected-colony-collapsed-ES-1440.png",
+        "design-ES-1024.png",
+        "CI:52708037915:1"
       ],
-      "notes": "Internal ChatGPT render reviewer opened 24 contact sheets of the exact candidate (168 bilingual captures), six final navigation closeups and supplemental connected/mock PI/wave/price images; not independent human review."
+      "notes": "Internal reviewer inspected exact candidate contact sheets and targeted closeups including 18 new connected PI images. No independent review."
     }
   }
 }
