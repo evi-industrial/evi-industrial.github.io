@@ -1,5 +1,5 @@
 {
-  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache. Also prioritize selected inventory station name lookup, reuse exact matched industrial metadata, preserve unresolved inventory locations separately and keep industrial dropdown clean; no changes to confirmed stock. Explain actual pending-cash and economic-cost ledger categories in existing headline metrics; explicit user-requested cost label change in existing dashboard assertion. No accounting formula change. Add per-material reference overrides using existing persisted table reference infrastructure; existing model/cache test extended, no new independent tests or fetches. Finance defaults visible from Setup shortcut and ordinary controls; manual fields collapsed, preserve functional checks with explicit disclosure opening. Compact red installation note retains complete accounting. User explicitly requested material-only investment headline, preserving all fees in ledger, and clipboard quantity minimum one for stocked visible items; actual required purchases/report untouched; existing clipboard assertion updated to new intended behavior.",
+  "reason": "Approved Capacity-first navigation and sale markup ruler alignment; retain existing tests and replace obsolete matrix-only selectors with equivalent direct-colony checks. Focus actual changed screens and authenticated cache. Also prioritize selected inventory station name lookup, reuse exact matched industrial metadata, preserve unresolved inventory locations separately and keep industrial dropdown clean; no changes to confirmed stock. Explain actual pending-cash and economic-cost ledger categories in existing headline metrics; explicit user-requested cost label change in existing dashboard assertion. No accounting formula change. Add per-material reference overrides using existing persisted table reference infrastructure; existing model/cache test extended, no new independent tests or fetches. Finance defaults visible from Setup shortcut and ordinary controls; manual fields collapsed, preserve functional checks with explicit disclosure opening. Compact red installation note retains complete accounting. User explicitly requested material-only investment headline, preserving all fees in ledger, and clipboard quantity minimum one for stocked visible items; actual required purchases/report untouched; existing clipboard assertion updated to new intended behavior. Freeze scope: move inherited price references into disclosure, retain current manual fees, derive Accounting tax from valid existing skill data only. Broker rates remain explicit reference/manual estimates pending actual venue and standings; no new fetches. Existing tests extended.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
@@ -31,6 +31,8 @@
     }
   ],
   "engine": [
-    "app/model.test.ts"
+    "app/model.test.ts",
+    "app/finance.test.ts",
+    "esi-character.test.ts"
   ]
 }

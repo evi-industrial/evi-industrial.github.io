@@ -133,7 +133,7 @@ export function useEsi(catalog:CurrentCatalog,selection:EsiSelection|undefined,c
    });
   };
   // Economic dependencies are enqueued before colony details and cosmetic metadata.
-  if(group==='industry')for(const c of characters)if(c.scopes.includes(skillScope))add(c.id,'skills',()=>characterData.skillsRevision(c.id,ctrl.signal),v=>setSkills(old=>({...old,[c.id]:v.data})));
+  if(group==='industry')for(const c of characters)if(c.scopes.includes(skillScope))add(c.id,'skills',()=>characterData.skillsRevision(c.id,ctrl.signal),v=>setSkills(old=>({...old,[c.id]:{...v.data,skillExpiresAt:v.expiresAt}})));
   if(group==='industry')for(const c of characters)if(c.scopes.includes(blueprintScope))add(c.id,'blueprints',()=>productionAssets.blueprints(c.id,ctrl.signal),v=>setBlueprints(old=>({...old,[c.id]:v})));
   if(group==='industry')for(const c of characters)if(c.scopes.includes(jobScope))add(c.id,'jobs',()=>productionAssets.jobs(c.id,ctrl.signal),v=>setJobs(old=>({...old,[c.id]:v})));
   if(group==='planetary')for(const c of characters)if(c.scopes.includes(planetScope))add(c.id,'colonies',()=>productionAssets.colonies(c.id,ctrl.signal),v=>setColonies(old=>({...old,[c.id]:v})));

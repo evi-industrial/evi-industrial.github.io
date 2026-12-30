@@ -2,16 +2,19 @@ import {parseISK} from '../interactions.ts';
 import type {Expense} from '../accounting.ts';
 import {saleLedger} from '../engine.ts';
 import type {Requirement,SaleChannel} from '../engine.ts';
-export type FinanceSettings={salesTaxBps:number;salesBrokerBps:number;privateContractFee:string;purchaseChannel:'direct'|'instant-market'|'buy-order';purchaseBrokerBps:number;freight:string;other:string};
+export type FinanceSettings={taxMode?:'auto'|'manual';salesTaxBps:number;salesBrokerBps:number;privateContractFee:string;purchaseChannel:'direct'|'instant-market'|'buy-order';purchaseBrokerBps:number;freight:string;other:string};
 export const financeDefaults:FinanceSettings={salesTaxBps:337,salesBrokerBps:150,privateContractFee:'10000',purchaseChannel:'direct',purchaseBrokerBps:150,freight:'0',other:'0'};
 const bps=(n:unknown)=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<=10000;
 export function validateFinance(raw:unknown):FinanceSettings{
  if(!raw||typeof raw!=='object')throw Error('Invalid finance settings');
  const f=raw as FinanceSettings;
+ if(f.taxMode!==undefined&&f.taxMode!=='auto'&&f.taxMode!=='manual')throw Error('Invalid tax mode');
  if(![f.salesTaxBps,f.salesBrokerBps,f.purchaseBrokerBps].every(bps)||!['direct','instant-market','buy-order'].includes(f.purchaseChannel)||[f.privateContractFee,f.freight,f.other].some(x=>typeof x!=='string'))throw Error('Invalid financial inputs');
  for(const v of [f.privateContractFee,f.freight,f.other])parseISK(v);
- return {salesTaxBps:f.salesTaxBps,salesBrokerBps:f.salesBrokerBps,privateContractFee:f.privateContractFee,purchaseChannel:f.purchaseChannel,purchaseBrokerBps:f.purchaseBrokerBps,freight:f.freight,other:f.other};
+ return {...(f.taxMode===undefined?{}:{taxMode:f.taxMode}),salesTaxBps:f.salesTaxBps,salesBrokerBps:f.salesBrokerBps,privateContractFee:f.privateContractFee,purchaseChannel:f.purchaseChannel,purchaseBrokerBps:f.purchaseBrokerBps,freight:f.freight,other:f.other};
 }
+// CCP: 7.5% base, Accounting reduces by 11% per active level. Retain existing basis-point display precision; estimates, no standings/venue inferred.
+export function resolveTradingFinance(value:FinanceSettings|undefined,level:number|undefined){const f=value??financeDefaults,mode=value?.taxMode??(value?'manual':'auto'),accounting=level!==undefined&&Number.isInteger(level)&&level>=0&&level<=5?level:undefined;return {mode,accounting:mode==='auto'?accounting:undefined,finance:mode==='auto'&&accounting!==undefined?{...f,salesTaxBps:Math.floor(750*(100-11*accounting)/100)}:f};}
 // Estimate one buy order per missing item, not a charge for direct or immediate trades.
 // Paid purchase fees are supplied separately by purchase records.
 export function procurementExpenses(rows:readonly Requirement[],prices:Readonly<Record<number,bigint>>,f:FinanceSettings,includeManualFreight=false){

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {financeDefaults,validateFinance,procurementExpenses} from './finance.ts';
+import {financeDefaults,validateFinance,procurementExpenses,resolveTradingFinance} from './finance.ts';
 import {saleLedger} from '../engine.ts';
 const rows=[{id:34,name:'Tritanium',quantity:200,available:100,remaining:100}];
 assert.equal(procurementExpenses(rows,{34:10000n},financeDefaults).expenses.length,0);
@@ -37,3 +37,5 @@ const vv=new Map([[34,0.4],[35,0.4]]),pp=new Map([[34,101n],[35,101n]]);
 assert.equal(materialCouriers(two,vv,pp,[]).cost,0n);const one=materialCouriers(two,vv,pp,[34]);assert.equal(one.cost,1100000000n);assert.equal(one.volume,1);assert.equal(one.otherVolume,2);assert.equal(one.collateral,300n);
 const both=materialCouriers(two,vv,pp,[34,35]);assert.equal(both.cost,2200000000n);assert.equal(both.volume,3);assert.equal(both.otherVolume,0);
 assert.equal(materialCouriers(two,vv,new Map([[34,101n]]),[34]).cost,1100000000n);assert.equal(materialCouriers(two,vv,new Map([[34,101n]]),[34,35]).cost,null);
+
+assert.equal(resolveTradingFinance(undefined,0).finance.salesTaxBps,750);assert.equal(resolveTradingFinance(undefined,4).finance.salesTaxBps,420);assert.equal(resolveTradingFinance(undefined,5).finance.salesTaxBps,337);assert.equal(resolveTradingFinance(financeDefaults,0).finance.salesTaxBps,337);assert.equal(resolveTradingFinance({...financeDefaults,taxMode:'auto'},undefined).finance.salesTaxBps,337);assert.equal(validateFinance({...financeDefaults,taxMode:'auto'}).taxMode,'auto');

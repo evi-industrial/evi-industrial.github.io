@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {activeSkills,CharacterData} from './esi-character.ts';
 const skills=[{skill_id:3380,active_skill_level:5,trained_skill_level:5},{skill_id:2495,active_skill_level:4,trained_skill_level:5}];
-assert.deepEqual(activeSkills({skills}),{industry:5,advancedIndustry:0,reactions:0,interplanetaryConsolidation:4,planetology:0,advancedPlanetology:0,manufacturingSlots:1,reactionSlots:0});
+assert.deepEqual(activeSkills({skills}),{accounting:0,industry:5,advancedIndustry:0,reactions:0,interplanetaryConsolidation:4,planetology:0,advancedPlanetology:0,manufacturingSlots:1,reactionSlots:0});
 assert.throws(()=>activeSkills({skills:[...skills,skills[0]]}));
 let calls=0;const api=new CharacterData(async(id,force,scope)=>{assert.equal(id,'123');assert.equal(scope,'esi-skills.read_skills.v1');assert.equal(force,false);return 'fixture';},async(u,init)=>{calls++;assert.equal(new URL(String(u)).origin,'https://esi.evetech.net');if(String(u).includes('/skills/')){assert.equal(new Headers(init?.headers).get('authorization'),'Bearer fixture');return Response.json({skills});}assert.equal(new Headers(init?.headers).has('authorization'),false);return Response.json({name:'Jita 4-4',system_id:30000142});});
 assert.equal((await api.skills('123')).interplanetaryConsolidation,4);
@@ -58,3 +58,5 @@ assert.equal(activeSkills({skills:[{skill_id:2406,active_skill_level:5},{skill_i
 
 import {searchScope} from './esi-character.ts';
 const lookup=new CharacterData(async(id,force,scope)=>{assert.equal(scope,searchScope);return 'search-token';},async input=>{const url=new URL(String(input));assert.equal(url.pathname,'/characters/123/search/');assert.equal(url.searchParams.get('search'),'HY-RWO');assert.equal(url.searchParams.get('categories'),'structure,station');return Response.json({structure:[1000000000001,1000000000002],station:[]});});assert.deepEqual((await lookup.searchStations('123','HY-RWO')).map(s=>s.id),['1000000000001','1000000000002']);
+
+assert.equal(activeSkills({skills:[{skill_id:16622,active_skill_level:4,trained_skill_level:5}]}).accounting,4);
