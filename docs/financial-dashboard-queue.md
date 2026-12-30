@@ -8,16 +8,16 @@ Reference: user's Widow spreadsheet screenshot and Core Temperature Regulator ex
 - Follow-up: explicit raw-material-only full-chain reference where supported, unit cost comparison, and savings delta; retain distinct scope and actual feasible schedule; do not invent unavailable upstream recipes, prices, or charges. Use existing graph and quote cache, avoid additional requests and expensive recalculation outside Design.
 - Results: estimated economic profit = net sale proceeds - economic cost; cash profit = net proceeds - all paid and pending cash costs. Four metrics: economic project cost, net proceeds, cash project cost (remaining-to-invest context), installation already included. Label last recorded inventory estimates. PI forecasts separate until applied/confirmed by existing workflow, no fictional stock or double deduction.
 
-## B. Product and sales disclosure (pending)
+## B. Product and sales disclosure (implemented; validation pending)
 - Center product icon/name prominently, quantity 50 Units etc. Visible gross price/unit and gross price/lot; break-even inside default-collapsed Sale Settings, with comparison references, exact taxes/fees and markup. Preserve persisted manual sale price and choices. Adjusting references/markup refreshes all Results totals from canonical model. Design remains an estimate with same source. No plan label or visible disclosure chevron.
 
-## C. Remove redundant price panel (pending)
+## C. Remove redundant price panel (implemented; validation pending)
 - Remove Results Edit Prices duplicate material list. Keep material/blueprint prices in Design and Finance; relocate unique manual installation and additional blueprint expense editors to appropriate Design context; retain manual unit sale price in Sale Settings. Preserve edit/restore/copy, saved plan data and backups.
 
-## D. Shipping (pending)
+## D. Shipping (implemented; validation pending)
 - One compact SIGMA Freight header; two balanced columns with selected cargo volume and shipping cost versus unshipped volume and selected Jita Sell collateral. Unknown vs not applied distinct. Remove cargo detail disclosure from Results; retain canonical selection controls in Design, manual freight alternative, exact volume/cost/rounding and collateral calculation. No loss of choice persistence.
 
-## E. Final accounting ledger (pending)
+## E. Final accounting ledger (implemented; validation pending)
 - Purchase records remain optional, collapsed if practical; preserve reconciliation and actual costs.
 - Final default-collapsed large Cost/Revenue Ledger with income, gross/net, sales tax, broker and contracts; materials owned/recorded/pending, blueprint and job charges (system index, facility, SCC, Alpha where applicable), freight and other expenses; totals economic and cash profit, paid and remaining. No double count. Preserve all detailed tables and unknown warnings. Header/title/empty header area toggles via accessible native disclosure, no arrow. Apply same disclosure style to sale/settings-related Result sections.
 - ES/EN, desktop/tablet/mobile, full-width aligned tables with local overflow, keyboard/focus accessible, no duplicate controls.
@@ -25,3 +25,8 @@ Reference: user's Widow spreadsheet screenshot and Core Temperature Regulator ex
 ## Gates
 - Earlier Settings/Characters changes remain in candidate and must pass full release suite. Targeted-first: validate shared hero, cost comparison (direct vs selected mixed route, manual overrides, owned/zero/unknown inventory, purchase fees), ledger and responsive behavior, then final full suite and exact visual evidence once candidate stable. Existing tests for changed UX update only their explicitly superseded presentation assertions, preserve calculation/state/coverage. No Next publication before full gates and exact visual inspection.
 - Remaining earlier queue: genuinely per-character refresh, market broker standings/venue automation, real ESI user acceptance. Do not silently claim completed.
+
+## User refinement, 2026-12-30
+- Results: four equal desktop horizontal KPIs ordered project cost, cash cost, net sale proceeds, installation red expense; mobile stacks as needed. Product icon to left of large title, centered group; Units, Unit Price, Lot Price in three equal columns, no meaningless decimal zeros and ISK suffix, copy exact values. Sale settings slim clickable title, no chevron. Shipping four columns: Volume, Shipping Cost, Collateral, Materials (number of selected material types; fourth metric chosen to replace removed unshipped volume, subject to user review).
+- Market comparison is separate future scope, not part of this release: Amarr, Jita, HY-RWO, UALX plus exact locations confirmed by user later. Compare net executable/estimated sales, liquidity and fees, freight/collateral and economic/cash margins without treating inaccessible nullsec order data as known. Challenge premise, confirm three assumptions and goal before implementing.
+- Earlier focused run 52751989855 passed for first financial tranche. New changes require targeted verification then full candidate release gates. No cross-provider reviewer available in this development environment: independent audit NOT PERFORMED. Preserve honest distinction.

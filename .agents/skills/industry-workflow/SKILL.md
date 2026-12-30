@@ -5,6 +5,14 @@ description: Maintain the EVE Industry Manager industrial workflow, financial ac
 
 # Industrial workflow — permanent requirements
 
+## Working method — six habits
+- Aim for a materially better workflow, not decorative 10% changes. Challenge the premise and show concrete alternatives and tradeoffs before redesigning. Do not expand the frozen release merely to chase 10x.
+- For genuinely new or ambiguous scope, paraphrase the objective and three main assumptions in plain language; wait for confirmation. An explicitly approved queue is authorization to continue its reversible steps without asking again. If a new assumption changes the outcome, surface it.
+- Prioritize objective verification (roughly 70% of effort where valuable, not an artificial quota). Use counterexamples, exact fixtures, arithmetic invariants and binary pass/fail checks. Convert repeated root causes to a short reusable rule. No self-assigned quality scores, fabricated checks, or review loops. Internal verification and an internal adversarial pass are not independent auditing.
+- Independent adversarial review: where available send the exact frozen candidate and evidence to a clean context with a model from a different provider; request specific defects, not praise or grades. User decides which criticisms merit action. If no such access, record NOT PERFORMED; do not impersonate an external judge. Fix violations of agreed requirements and stop when release gates pass.
+- Two-way doors: work autonomously on approved reversible development, isolated tests, draft commits and explicitly approved preview publication. One-way doors: explicit approval before destructive actions, real transactions or production promotion. Trust ladder: manual validation, narrow skill with measurable checks, then automate reversible workflow; never use automation to bypass a gate.
+- The user's judgment, taste and final conclusions remain theirs. Research, compare, stress-test and present evidence; don't substitute our preference for their decision. Consolidate/revisit skills when the workflow or model changes rather than piling on rules.
+
 ## Design and continuity
 - Open the existing project before changing architecture; use actual pinned SDE data and ESI data, not invented values. Read the visual-composition skill in parallel. Preserve working features, explicit user overrides and financial semantics.
 - Design → Save/Start → Dashboard. New Plan immediately after TE in the product row creates a genuine empty draft and persists it. It must not erase global settings, accounts, inventory, stations, other saved plans or recorded purchases. Guard unsaved purchase records.
