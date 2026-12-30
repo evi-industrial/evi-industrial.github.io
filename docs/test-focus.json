@@ -1,28 +1,10 @@
 {
-  "reason": "User-approved financial UI refinement and relocation: verify exact cents, distinct profit measures, lot multiplication, persisted choices, purchase fees, ledger disclosure, source price edits, responsive settings. Earlier focused run 52751989855 passed. Prior numeric assertions preserved, navigation/visible structure updated only for explicit removed duplicate UI.",
+  "reason": "Run 52753185044 passed 12 functional and one visual test; the other visual test timed out because its row locator required .price, which becomes .price-editor during a successful edit (error-context shows active textbox in Robotics row). Pin exact same row by stable item type ID, retain every existing value/geometry/edit/reset assertion and timeout. Rerun only that test and finance engine not reached in previous run.",
   "browser": [
-    {
-      "file": "browser/app.spec.ts",
-      "titles": [
-        "Settings industrial profile changes shared material quantities, job time and fee ledger",
-        "original blueprint list price, removal and restoration share the ledger",
-        "actual purchases replace reference cost only after receipt and do not create physical stock",
-        "Finance settings apply only applicable fees and persist",
-        "Dashboard manual reference override updates Design without altering recorded purchase costs",
-        "financial disclosure uses one material row and exact copyable cost columns",
-        "dashboard uses shared profit and material table headers, including narrow project cards",
-        "home and profile navigation preserve draft, cash and economic values are distinguished",
-        "dashboard exposes physical cargo and break-even without silently charging freight",
-        "sale choice and individual courier selection persist",
-        "sale markup has one-percent steps, updates target and keeps break-even fixed on reload",
-        "financial cards reconcile exact sale lot, economic and cash results without double charging installation"
-      ]
-    },
     {
       "file": "browser/visual.spec.ts",
       "titles": [
-        "settings tabs have complete borders and dashboard price editing uses aligned responsive groups",
-        "settings subnavigation stays in one row and product context belongs to pricing card"
+        "settings tabs have complete borders and dashboard price editing uses aligned responsive groups"
       ]
     }
   ],
