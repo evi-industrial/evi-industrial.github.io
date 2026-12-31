@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "c843b0bb73af563647cc47db418cea0bda52b43f",
-  "focusedRun": "52919557078",
+  "focusedCommit": "4d265ff40df7bf1f9a3766d3c3def9029b4367b5",
+  "focusedRun": "52975223284",
   "focusedAttempt": "1",
-  "reason": "User-authorized independent per-material and per-table Jita Buy/Sell restoration. Focused browser and finance checks, cache, persistence, reset, independent scopes, typecheck and build passed. Request exact full release verification and visual evidence. Do not mix Markets; publish only next/."
+  "reason": "All focused checks passed for user-approved inventory station persistence, display-only nested assets and filter, character location and planet strip, and simplified factory cards. Request exact full release gate and render review. Markets remains separate, release only next/."
 }
