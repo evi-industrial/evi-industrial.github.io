@@ -1,5 +1,5 @@
 {
-  "reason": "Live feedback: restore station choices independently by inventory scope, progressive name resolution and explicit failed lookups; display-only complete hangar tree plus plan filter without changing allocation. Verify mocked SSO, nested assets, station switching and warm cache; no Markets code.",
+  "reason": "Live feedback: restore station choices independently by inventory scope, progressive name resolution and explicit failed lookups; display-only complete hangar tree plus plan filter without changing allocation. Verify mocked SSO, nested assets, station switching and warm cache; no Markets code. Typecheck in 52971669865 rejected constructor parameter property under erasableSyntaxOnly; corrected explicit class field. Rerun same tests on corrected code.",
   "browser": [
     {
       "file": "browser/esi.spec.ts",
