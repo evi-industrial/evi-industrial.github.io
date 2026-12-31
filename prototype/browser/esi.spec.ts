@@ -85,6 +85,11 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
     await page.evaluate(()=>window.scrollTo(0,0));
     await expect(page.locator(screen==='connected-capacity'?'.planet-capacity':'.pi-monitor h2')).toBeVisible();
     if(expanded!==undefined)await expect(page.locator('.monitor-pin[open]')).toHaveCount(expanded);
+    if(screen==='connected-colony-collapsed'){
+     const summary=page.locator('.monitor-factory-pin>.monitor-pin-summary');await expect(summary).toBeVisible();
+     const geometry=await summary.evaluate(el=>{const outer=el.getBoundingClientRect();return {height:el.scrollHeight-el.clientHeight,children:Array.from(el.children).map(child=>{const r=child.getBoundingClientRect();return {top:outer.top-r.top,bottom:r.bottom-outer.bottom,left:outer.left-r.left,right:r.right-outer.right};})};});
+     expect(geometry.height).toBeLessThanOrEqual(1);for(const r of geometry.children)for(const overflow of Object.values(r))expect(overflow).toBeLessThanOrEqual(1);
+    }
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({path:'visual-review/'+screen+'-'+locale+'-'+width+'.png',fullPage:true,animations:'disabled'});
    }

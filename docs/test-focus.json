@@ -1,5 +1,5 @@
 {
-  "reason": "Inventory focal run 52971807064 passed. Complete remaining approved Character and PI factory visual corrections in same corrective batch before full release; keep prior inventory assertions, add six-chip geometry and factory known schematic/unconfirmed cycle evidence. Markets deferred.",
+  "reason": "Full release 52979606693 passed. Exact render inspection found closed factory header clipping the second row at 390px in both locales because shared material-block-head fixed height=48px. Only factory summaries get auto height and mobile name spans row one, preview/timer row two. Verify child containment in existing bilingual capture regression; preserve all functional assertions and inventory coverage.",
   "browser": [
     {
       "file": "browser/esi.spec.ts",
