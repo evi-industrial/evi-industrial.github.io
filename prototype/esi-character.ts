@@ -20,7 +20,7 @@ export function activeSkills(raw:unknown):SkillSummary{
  for(const s of skills){if(!s||!safe(s.skill_id)||map.has(s.skill_id)||!Number.isInteger(s.active_skill_level)||s.active_skill_level<0||s.active_skill_level>5)throw Error('Invalid skill record');map.set(s.skill_id,s.active_skill_level);}
  return {accounting:map.get(16622)??0,industry:map.get(3380)??0,advancedIndustry:map.get(3388)??0,reactions:map.get(45746)??0,interplanetaryConsolidation:map.get(2495)??0,planetology:map.get(2406)??0,advancedPlanetology:map.get(2403)??0,manufacturingSlots:1+(map.get(3387)??0)+(map.get(24625)??0),reactionSlots:(map.get(45746)??0)>0?1+(map.get(45748)??0)+(map.get(45749)??0):0};
 }
-export class StationNameError extends Error{constructor(public readonly reason:'permission'|'retry'){super(reason==='permission'?'Station name access unavailable':'Station name lookup failed');}}
+export class StationNameError extends Error{readonly reason:'permission'|'retry';constructor(reason:'permission'|'retry'){super(reason==='permission'?'Station name access unavailable':'Station name lookup failed');this.reason=reason;}}
 export class CharacterData{
  private readonly access:ScopedAccess;private readonly fetcher:typeof fetch;private blockedUntil=0;private readonly publicNames=new Map<string,{name:string;expiresAt:number}>();private readonly responses=new Map<string,{response:Response;expiresAt:number;observedAt:number}>();private readonly observations=new WeakMap<Response,{expiresAt:number;observedAt:number}>();private generation=0;
  clearCache(){this.generation++;this.responses.clear();this.publicNames.clear();}
