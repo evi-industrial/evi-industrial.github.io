@@ -1,5 +1,5 @@
 {
-  "reason": "Restore the previously removed Design price reference interaction in the same canonical plan scope; keep Settings, caching, persistence and independent references. Reuse exact existing live market regressions with added direct click/keyboard checks.",
+  "reason": "Restore per-item controls alongside per-table switches. Prior focused 52852666445: three browser checks passed, new profit assertion failed on unknown live fixture. Keep unknown guard, verify changed known material subtotal and exact row prices, independent overrides, persistence, reset and no extra fetches.",
   "browser": [
     {
       "file": "browser/app.spec.ts",
