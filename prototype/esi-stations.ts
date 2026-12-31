@@ -53,3 +53,17 @@ export function mergeStations(...lists:(readonly StationCandidate[])[]):StationC
  }
  return [...out.values()].sort((a,b)=>(a.name??a.id).localeCompare(b.name??b.id));
 }
+
+// Display-only hangar tree, using the same validated pages. Never add nested/singleton/blueprint assets to manufacturing stock.
+export type StationExtraAsset={key:string;typeId:number;quantity:number;characterId:string;path:{id:number;typeId:number}[]};
+export function stationExtraAssets(batch:StationBatch,stationId:string,blueprints:ReadonlySet<number>):StationExtraAsset[]{
+ if(!batch.stations.some(s=>s.id===stationId))return [];
+ const allIds=new Set(batch.responses.flatMap(r=>r.pages.flatMap(p=>p.assets.map(a=>a.item_id))));const groups=new Map<string,StationExtraAsset>();
+ for(const r of batch.responses){const all=r.pages.flatMap(p=>p.assets),byId=new Map(all.map(a=>[a.item_id,a]));for(const a of all){
+  let root=a;const chain:{id:number;typeId:number}[]=[],seen=new Set<number>([a.item_id]);let invalid=false;
+  while(byId.has(root.location_id)){const parent=byId.get(root.location_id)!;if(seen.has(parent.item_id)||chain.length>=64){invalid=true;break;}seen.add(parent.item_id);chain.unshift({id:parent.item_id,typeId:parent.type_id});root=parent;}
+  if(invalid||allIds.has(root.location_id)||String(root.location_id)!==stationId||root.location_flag!=='Hangar'||!['station','other','item'].includes(root.location_type))continue;
+  if(!chain.length&&!a.is_singleton&&a.is_blueprint_copy!==true&&!blueprints.has(a.type_id))continue;
+  const key=r.characterId+':'+chain.map(x=>x.id).join('/')+':'+a.type_id,old=groups.get(key),quantity=(old?.quantity??0)+a.quantity;if(!Number.isSafeInteger(quantity))throw Error('Invalid display quantity');groups.set(key,{key,typeId:a.type_id,quantity,characterId:r.characterId,path:chain});
+ }}return [...groups.values()];
+}

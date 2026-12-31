@@ -60,3 +60,5 @@ import {searchScope} from './esi-character.ts';
 const lookup=new CharacterData(async(id,force,scope)=>{assert.equal(scope,searchScope);return 'search-token';},async input=>{const url=new URL(String(input));assert.equal(url.pathname,'/characters/123/search/');assert.equal(url.searchParams.get('search'),'HY-RWO');assert.equal(url.searchParams.get('categories'),'structure,station');return Response.json({structure:[1000000000001,1000000000002],station:[]});});assert.deepEqual((await lookup.searchStations('123','HY-RWO')).map(s=>s.id),['1000000000001','1000000000002']);
 
 assert.equal(activeSkills({skills:[{skill_id:16622,active_skill_level:4,trained_skill_level:5}]}).accounting,4);
+
+let transientAttempts=0;const transientStation=new CharacterData(async()=>{transientAttempts++;return 'token';},async()=>new Response('',{status:503}));await assert.rejects(()=>transientStation.station({id:'1000000000001',kind:'structure',characterIds:['123','456'],name:null,systemId:null}),e=>e instanceof Error&&e.message==='Station name lookup failed');assert.equal(transientAttempts,1);

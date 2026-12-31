@@ -23,7 +23,16 @@ import type {Profile} from './industry-profile.ts';
 import {defaultRecipeKey} from '../current-catalog.ts';
 import type {Reference} from '../market.ts';
 import type {Overrides} from '../interactions.ts';
-export type DemoSettings={accentColor?:string;language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;activityProfiles?:Partial<Record<'manufacturing'|'reaction',Profile>>;reactionStation?:string;reprocessingStation?:string;reprocessingTax?:string;piProfiles?:PIProfile[];piSchedule?:PISchedule;piOptions?:PIOptions;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;guestStationId?:string;productionPilot?:string;productionStation?:string;piCommitted?:Record<string,number>};
+export type DemoSettings={accentColor?:string;language:'es'|'en';channel:SaleChannel;stationId:string;inventoryConfirmed:boolean;prices:Overrides;marketMode?:'demo'|'live';livePrices?:Overrides;buyReference?:Reference;sellReference?:Reference;industryProfiles?:Record<string,Profile>;activityProfiles?:Partial<Record<'manufacturing'|'reaction',Profile>>;reactionStation?:string;reprocessingStation?:string;reprocessingTax?:string;piProfiles?:PIProfile[];piSchedule?:PISchedule;piOptions?:PIOptions;iceYieldPpm?:number;iceRich?:boolean;iceRare?:boolean;finance?:FinanceSettings;manualStations?:ManualStations;esiSelection?:EsiSelection;inventoryStationsByScope?:Record<string,string>;guestStationId?:string;productionPilot?:string;productionStation?:string;piCommitted?:Record<string,number>};
+export const inventoryScopeKey=(ids:readonly string[]|null)=>ids===null?'all':'ids:'+([...new Set(ids)].sort().join(','));
+export function selectInventoryScope(settings:DemoSettings,next:EsiSelection,restore=true):DemoSettings{
+ const previous=settings.esiSelection,remembered={...settings.inventoryStationsByScope};
+ if(previous?.stationId)remembered[inventoryScopeKey(previous.characterIds)]=previous.stationId;
+ const key=inventoryScopeKey(next.characterIds),changed=!previous||inventoryScopeKey(previous.characterIds)!==key;
+ const stationId=restore&&changed&&next.stationId===null?remembered[key]??null:next.stationId;
+ if(stationId)remembered[key]=stationId;else delete remembered[key];
+ return {...settings,guestStationId:previous?settings.guestStationId:settings.stationId,esiSelection:{...next,stationId},inventoryStationsByScope:remembered,marketMode:'live',stationId:stationId??'esi-pending'};
+}
 export type SavedPlan={id:string;name:string;draft:Draft;active:boolean;updatedAt:number;legacySourceId?:string;needsReview?:boolean};
 export type Workspace={version:1;settings:DemoSettings;draft:Draft;selectedId:string|null;plans:SavedPlan[];history?:ProjectHistory};
 export const workspaceKey='eim.development.workspace.v1';
@@ -46,6 +55,7 @@ export function readWorkspace(storage:Pick<Storage,'getItem'>,c?:CurrentCatalog)
  if(w.settings.guestStationId!==undefined&&(typeof w.settings.guestStationId!=='string'||!isGuest(w.settings.guestStationId)))throw Error('Unknown guest station');
  if(w.settings.esiSelection!==undefined){const e=w.settings.esiSelection,validId=(id:unknown)=>typeof id==='string'&&/^[1-9]\d*$/.test(id)&&Number.isSafeInteger(Number(id));if(!e||!(e.stationId===null||validId(e.stationId))||!(e.characterIds===null||(Array.isArray(e.characterIds)&&e.characterIds.every(validId)&&new Set(e.characterIds).size===e.characterIds.length))||w.settings.stationId!==(e.stationId??'esi-pending'))throw Error('Invalid ESI selection');}
  else if(!isGuest(w.settings.stationId))throw Error('Unknown inventory station');
+ if(w.settings.inventoryStationsByScope!==undefined){const v=w.settings.inventoryStationsByScope,valid=(id:string)=>/^[1-9]\d*$/.test(id)&&Number.isSafeInteger(Number(id));if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length>1000)throw Error('Invalid inventory station preferences');for(const [key,id] of Object.entries(v)){if(typeof id!=='string'||!valid(id)||!(key==='all'||key.startsWith('ids:')&&key.slice(4).split(',').every(valid)&&inventoryScopeKey(key.slice(4).split(','))===key))throw Error('Invalid inventory station preference');}}
  for(const id of [w.settings.productionPilot,w.settings.productionStation,w.settings.reactionStation,w.settings.reprocessingStation])if(id!==undefined&&(typeof id!=='string'||! /^[1-9]\d*$/.test(id)||!Number.isSafeInteger(Number(id))))throw Error('Invalid production selection');
  if(w.settings.piCommitted!==undefined){if(!w.settings.piCommitted||typeof w.settings.piCommitted!=='object'||Array.isArray(w.settings.piCommitted))throw Error('Invalid PI commitments');for(const [id,n] of Object.entries(w.settings.piCommitted))if(!/^[1-9]\d*$/.test(id)||!Number.isSafeInteger(Number(id))||!Number.isInteger(n)||n<0||n>6)throw Error('Invalid PI commitment');}
  const history=w.history===undefined?undefined:validateHistory(w.history);

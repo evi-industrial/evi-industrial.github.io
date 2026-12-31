@@ -1,17 +1,18 @@
 {
-  "reason": "Restore per-item controls alongside per-table switches. Prior focused 52852666445: three browser checks passed, new profit assertion failed on unknown live fixture. Keep unknown guard, verify changed known material subtotal and exact row prices, independent overrides, persistence, reset and no extra fetches.",
+  "reason": "Live feedback: restore station choices independently by inventory scope, progressive name resolution and explicit failed lookups; display-only complete hangar tree plus plan filter without changing allocation. Verify mocked SSO, nested assets, station switching and warm cache; no Markets code.",
   "browser": [
     {
-      "file": "browser/app.spec.ts",
+      "file": "browser/esi.spec.ts",
       "titles": [
-        "market prices stay cached through navigation and repeated manual refresh",
-        "blueprint and each formula tier retain independent market references",
-        "global reference price uses the same requirements and respects per-plan override",
-        "shipping has its own column and never appears in inventory status"
+        "isolated mocked production-origin SSO, encrypted vault, station and reload",
+        "isolated mocked alternate-path SSO, encrypted vault, station and reload"
       ]
     }
   ],
   "engine": [
-    "app/finance.test.ts"
+    "app/workspace.test.ts",
+    "esi-stations.test.ts",
+    "esi-character.test.ts",
+    "esi-inventory.test.ts"
   ]
 }

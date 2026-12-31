@@ -20,6 +20,7 @@ export function activeSkills(raw:unknown):SkillSummary{
  for(const s of skills){if(!s||!safe(s.skill_id)||map.has(s.skill_id)||!Number.isInteger(s.active_skill_level)||s.active_skill_level<0||s.active_skill_level>5)throw Error('Invalid skill record');map.set(s.skill_id,s.active_skill_level);}
  return {accounting:map.get(16622)??0,industry:map.get(3380)??0,advancedIndustry:map.get(3388)??0,reactions:map.get(45746)??0,interplanetaryConsolidation:map.get(2495)??0,planetology:map.get(2406)??0,advancedPlanetology:map.get(2403)??0,manufacturingSlots:1+(map.get(3387)??0)+(map.get(24625)??0),reactionSlots:(map.get(45746)??0)>0?1+(map.get(45748)??0)+(map.get(45749)??0):0};
 }
+export class StationNameError extends Error{constructor(public readonly reason:'permission'|'retry'){super(reason==='permission'?'Station name access unavailable':'Station name lookup failed');}}
 export class CharacterData{
  private readonly access:ScopedAccess;private readonly fetcher:typeof fetch;private blockedUntil=0;private readonly publicNames=new Map<string,{name:string;expiresAt:number}>();private readonly responses=new Map<string,{response:Response;expiresAt:number;observedAt:number}>();private readonly observations=new WeakMap<Response,{expiresAt:number;observedAt:number}>();private generation=0;
  clearCache(){this.generation++;this.responses.clear();this.publicNames.clear();}
@@ -68,7 +69,7 @@ export class CharacterData{
   const path='/universe/'+(s.kind==='station'?'stations':'structures')+'/'+s.id+'/';
   let raw;
   if(s.kind==='station')raw=await this.get(path,signal);
-  else{for(const id of [...new Set(s.characterIds)]){if(signal?.aborted)throw Error('Cancelled');try{raw=await this.get(path,signal,{id,scope:structureScope});break;}catch(e){if(signal?.aborted||Date.now()<this.blockedUntil)throw e;}}if(!raw)throw Error('Station name unavailable');}
+  else{for(const id of [...new Set(s.characterIds)]){if(signal?.aborted)throw Error('Cancelled');try{raw=await this.get(path,signal,{id,scope:structureScope});break;}catch(e){if(signal?.aborted||Date.now()<this.blockedUntil)throw e;const message=e instanceof Error?e.message:'';if(!/^(Character data HTTP (401|403|404)|Missing character authorization|Character authorization unavailable|Renewed authorization invalid)$/.test(message))throw new StationNameError('retry');}}if(!raw)throw new StationNameError('permission');}
   const system=raw.system_id??raw.solar_system_id;
   if(typeof raw.name!=='string'||!raw.name||!safe(system))throw Error('Unknown station metadata');
   return {...s,name:raw.name,systemId:system,...(safe(raw.type_id)?{typeId:raw.type_id}:{})};
