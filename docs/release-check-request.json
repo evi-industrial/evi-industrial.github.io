@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "4d265ff40df7bf1f9a3766d3c3def9029b4367b5",
-  "focusedRun": "52975223284",
+  "focusedCommit": "66989911402fcbe444b40bb90f1f0c38844975f2",
+  "focusedRun": "52990528975",
   "focusedAttempt": "1",
-  "reason": "All focused checks passed for user-approved inventory station persistence, display-only nested assets and filter, character location and planet strip, and simplified factory cards. Request exact full release gate and render review. Markets remains separate, release only next/."
+  "reason": "Exact focused checks passed without skips or flaky results for mobile factory summary clipping found in visual review. Request full release checks for latest candidate; no bypass."
 }
