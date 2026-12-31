@@ -1,6 +1,6 @@
 {
   "format": "eim-development-candidate",
-  "commit": "4864a12aa7b34cf631a01aa2509840009cbe2b34",
+  "commit": "8eb667fcabb39424d2cea2e09ad2caadb7ce940b",
   "sde": "/tranquility/20261217T111834Z/",
   "files": [
     {
@@ -9,9 +9,9 @@
       "sha256": "56027070a748db90a33c074bf7b9b7f0df66dd38a8a0d3e3a951f79035f9c4a0"
     },
     {
-      "path": "site/assets/app-DDc7Z52Z.js",
-      "bytes": 419379,
-      "sha256": "8844227b07caf577ee1dcc3da9339535af55f76486e0eb95873b47dfab7dcefa"
+      "path": "site/assets/app-J4yMkqUV.js",
+      "bytes": 421460,
+      "sha256": "8812cf4b7ac60addeb84f1f889142ff8f8a1c88b71b7dc2c7254b18494364ff8"
     },
     {
       "path": "site/assets/app-lWE4Vjod.css",
@@ -91,7 +91,7 @@
     {
       "path": "site/index.html",
       "bytes": 889,
-      "sha256": "7b08ab849ad41df38764355b01bf4b59506d7e1a02501695651b3f436d947005"
+      "sha256": "f7c9f9eb001b486e2f7f3a238aac52315f2250ce815a4dc8aa89e4e2b068b688"
     }
   ]
 }
