@@ -1,12 +1,13 @@
 {
-  "reason": "User-approved global 1440px shell across every page including Settings and header. Target shared geometry and actual build button/price/reference rows at desktop and mobile; preserve calculation and price override interactions. Prior Next release confirmed. Markets remains next.",
+  "reason": "Correct FAQ selector from width focused run 53068642763. Add PI maximum savings, plan-local pilot selection, group exclusions and dependency links; exercise shared width and current financial semantics.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
       "titles": [
         "primary and secondary navigation share their respective states and page geometry",
         "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls",
-        "expanded reaction ingredients preserve readable names and shipping header without desktop scroll"
+        "expanded reaction ingredients preserve readable names and shipping header without desktop scroll",
+        "capture optimized PI with configured demonstration characters and prices"
       ]
     },
     {
@@ -14,9 +15,15 @@
       "titles": [
         "component manufacturing recalculates materials and persists selected variant",
         "market prices stay cached through navigation and repeated manual refresh",
-        "shipping has its own column and never appears in inventory status"
+        "shipping has its own column and never appears in inventory status",
+        "PI purchase exclusions persist and reset without changing forecast cost",
+        "original blueprint list price, removal and restoration share the ledger",
+        "activity tabs follow the full selected chain and present optional reaction formulas"
       ]
     }
   ],
-  "engine": []
+  "engine": [
+    "app/workspace.test.ts",
+    "pi-optimizer.test.ts"
+  ]
 }

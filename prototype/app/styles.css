@@ -683,3 +683,16 @@ main{padding-inline:var(--workspace-gutter)}
 .requirements .materials-pane .material-name-line .item{min-width:0;max-width:100%;white-space:normal}
 .requirements .materials-pane .material-name-line .component-inline{flex:none;white-space:nowrap;margin-left:0}
 @media(min-width:901px){.requirements .materials-pane:not([hidden]){grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}}
+
+/* PI controls, independent expenses and dependency links. */
+.pi-cost-breakdown .pi-expense,.pi-cost-breakdown .pi-expense .value{color:#e58c8c}
+.pi-forecast-context .pi-apply{background:#242424;border-color:var(--border);color:var(--text)}
+.pi-forecast-context .pi-apply:hover{background:#303030;border-color:#555}
+.pi-pilot-picker{padding:12px;display:grid;gap:10px;border-bottom:1px solid var(--border)}
+.pi-pilot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px}
+.pi-pilot-grid label{display:flex;align-items:center;gap:7px;padding:7px;border:1px solid var(--border);border-radius:6px;min-width:0}
+.pi-pilot-grid input{width:16px;height:16px;min-height:0;flex:none}.pi-pilot-grid small{margin-left:auto;white-space:nowrap}
+.requirements .blueprint-pane .formula-block .blueprint-action,.requirements .reaction-plan .blueprint-action{width:94px}
+.reaction-dependencies{margin-top:12px}.reaction-dependencies>summary{cursor:pointer;list-style:none}.reaction-dependencies>summary::-webkit-details-marker{display:none}
+.reaction-link-grid{display:grid;gap:10px;padding:12px}.reaction-link-row{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);align-items:center;gap:8px}.reaction-link-node{display:grid;gap:4px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:6px}.reaction-link-node .item{white-space:normal}.reaction-link-node small{padding-left:32px}.reaction-link-targets{display:grid;gap:6px}.reaction-link-arrow{color:var(--muted)}
+@media(max-width:680px){.reaction-link-row{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:4px}.reaction-link-arrow svg{width:24px}.reaction-link-node{padding:5px}.reaction-link-node small{padding-left:0}}
