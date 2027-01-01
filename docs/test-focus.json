@@ -1,5 +1,5 @@
 {
-  "reason": "Correct FAQ selector from width focused run 53068642763. Add PI maximum savings, plan-local pilot selection, group exclusions and dependency links; exercise shared width and current financial semantics.",
+  "reason": "Correct FAQ selector from width focused run 53068642763. Add PI maximum savings, plan-local pilot selection, group exclusions and dependency links; exercise shared width and current financial semantics. Re-run exact scope after 53089935389 TS1005 and correction 9fede893; no additional features. Verify compilation before functional tests.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
