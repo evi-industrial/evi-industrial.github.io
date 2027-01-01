@@ -1,19 +1,18 @@
 {
-  "reason": "Full release 53171760542: 74/75 browser tests passed; the original P0 audit failed on desktop Materials local overflow after restoring the 2:1 grid. Six data columns and exact inline controls retain their data-derived widths; let Materials use the full pane at intermediate widths where a 2:1 split cannot accommodate them. Retain 2:1 wide desktop and accessible mobile local scrolling. No test changes, tolerances, or removed controls. Verify the failed existing audit, original visual evidence, navigation geometry, component and cached market regressions.",
+  "reason": "User-provided character card reference, Jan 1 2027: stronger identity, active pilot status beside observation, larger green balance, matched action sizes, clearer section labels and compact industry metrics. Preserve all information/actions, inline balance label geometry from prior approval, six-colony strip, disclosure, ESI data and all existing tests/tolerances. Verify existing SSO/character geometry and navigation cases.",
   "browser": [
     {
-      "file": "browser/visual.spec.ts",
+      "file": "browser/esi.spec.ts",
       "titles": [
-        "capture desktop and mobile review evidence",
-        "primary and secondary navigation share their respective states and page geometry",
-        "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls"
+        "isolated mocked production-origin SSO, encrypted vault, station and reload",
+        "isolated mocked alternate-path SSO, encrypted vault, station and reload"
       ]
     },
     {
-      "file": "browser/app.spec.ts",
+      "file": "browser/visual.spec.ts",
       "titles": [
-        "component manufacturing recalculates materials and persists selected variant",
-        "market prices stay cached through navigation and repeated manual refresh"
+        "primary and secondary navigation share their respective states and page geometry",
+        "capture desktop and mobile review evidence"
       ]
     }
   ],
