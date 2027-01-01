@@ -1,11 +1,12 @@
 {
-  "reason": "Full release 53169705907: engine, typecheck, build and 74/75 browser checks passed. Desktop visual geometry regression expects 1.8–2.2 main/context ratio; explicit 2.4fr override violated it. Retain global 1440px shell, price column and inline controls, restore 2:1 materials/context. Focus on exact failed visual capture and directly affected component and live price rows. Do not weaken test.",
+  "reason": "Full release 53171760542: 74/75 browser tests passed; the original P0 audit failed on desktop Materials local overflow after restoring the 2:1 grid. Six data columns and exact inline controls retain their data-derived widths; let Materials use the full pane at intermediate widths where a 2:1 split cannot accommodate them. Retain 2:1 wide desktop and accessible mobile local scrolling. No test changes, tolerances, or removed controls. Verify the failed existing audit, original visual evidence, navigation geometry, component and cached market regressions.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
       "titles": [
         "capture desktop and mobile review evidence",
-        "primary and secondary navigation share their respective states and page geometry"
+        "primary and secondary navigation share their respective states and page geometry",
+        "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls"
       ]
     },
     {
