@@ -1,6 +1,6 @@
 {
   "format": "eim-development-candidate",
-  "commit": "f33ea65bcc9cbcfe3bfbb5962071f752d665c3a0",
+  "commit": "ce70025cdaef4683185ce3979777f36ec0e5da69",
   "sde": "/tranquility/20261217T111834Z/",
   "files": [
     {
@@ -9,14 +9,14 @@
       "sha256": "56027070a748db90a33c074bf7b9b7f0df66dd38a8a0d3e3a951f79035f9c4a0"
     },
     {
-      "path": "site/assets/app-2iTfhu_u.js",
-      "bytes": 427142,
-      "sha256": "7deb0d8e6ab7b16de28750f8765c448a79fca12c1e458e82c42c4b135c3641c9"
+      "path": "site/assets/app-CW9nFtED.js",
+      "bytes": 431822,
+      "sha256": "466caec1b518870e68e17ae37dd4351986f93a9acd49cd3c9146ef42cacc2026"
     },
     {
-      "path": "site/assets/app-UrpYEx1x.css",
-      "bytes": 166299,
-      "sha256": "ff63d60b47c0fd2953f91426b45e50a389b1de92406ab9735d708ac385651327"
+      "path": "site/assets/app-DoB4TYRw.css",
+      "bytes": 169945,
+      "sha256": "348abf6671f86e152aaf9e590d889b98f50a5905be14ed1dd60a52ff379ed929"
     },
     {
       "path": "site/assets/barlow-semi-condensed-latin-600-normal-BkLiAYu4.woff2",
@@ -91,7 +91,7 @@
     {
       "path": "site/index.html",
       "bytes": 889,
-      "sha256": "23bd46a50aac5044d0ae3db21645391783fca4d77921ab5c8e9284e66841d0ba"
+      "sha256": "b1ca9fb92677681e08f6ed42947b0696905c99b65a4d33872846ad7e8aa515f1"
     }
   ]
 }
