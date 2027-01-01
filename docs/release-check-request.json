@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "ae71a62d70e5bed9318bf12db202f64986ce52b2",
-  "focusedRun": "53171079790",
+  "focusedCommit": "675327228baaa7025570402dcaf4203f1000d5fa",
+  "focusedRun": "53177451056",
   "focusedAttempt": "1",
-  "reason": "Full run 53169705907 passed engine, typecheck, build and 74/75 browser checks; only the existing Materials context ratio failed. The exact corrective source restores the approved 2:1 grid within the 1440px global shell. Focused run 53171079790 succeeded; request the complete unchanged release gate and candidate-bound visual evidence. Freeze scope: no new Markets work, no POCO automation claim, Next only."
+  "reason": "The responsive Materials composition correction passed the existing focused suite including the previously failing P0 audit. Request unchanged complete release checks and exact candidate visual evidence. Preserve 2:1 wide desktop, full-width intermediate table, accessible mobile local scroll; no test changes. Next only, frozen scope."
 }
