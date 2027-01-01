@@ -1,5 +1,5 @@
 {
-  "reason": "Correct FAQ selector from width focused run 53068642763. Add PI maximum savings, plan-local pilot selection, group exclusions and dependency links; exercise shared width and current financial semantics. Re-run exact scope after 53089935389 TS1005 and correction 9fede893; no additional features. Verify compilation before functional tests.",
+  "reason": "Correct FAQ selector from width focused run 53068642763. Add PI maximum savings, plan-local pilot selection, group exclusions and dependency links; exercise shared width and current financial semantics. Re-run exact scope after 53089935389 TS1005 and correction 9fede893; no additional features. Verify compilation before functional tests. Run 53165768283: typecheck/build succeeded, 9/10 selected browser cases passed. Component manufacturing geometry failed center delta 2.4453125 > 2px (app.spec.ts:199); remove inline baseline offset by making the item-copy button a centered flex container. Keep original tolerance and all checks.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",

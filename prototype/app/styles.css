@@ -679,7 +679,7 @@ main{padding-inline:var(--workspace-gutter)}
 .requirements .materials-pane .material-price-control>.price-editor{flex:1;min-width:65px}
 .requirements .materials-pane .item-reference-control{flex:none}
 .requirements .materials-pane .material-name-line{display:flex;align-items:center;gap:6px;min-width:0}
-.requirements .materials-pane .material-name-line>.value{min-width:0;max-width:100%;text-align:left}
+.requirements .materials-pane .material-name-line>.value{display:flex;align-items:center;min-width:0;max-width:100%;text-align:left}
 .requirements .materials-pane .material-name-line .item{min-width:0;max-width:100%;white-space:normal}
 .requirements .materials-pane .material-name-line .component-inline{flex:none;white-space:nowrap;margin-left:0}
 @media(min-width:901px){.requirements .materials-pane:not([hidden]){grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}}
