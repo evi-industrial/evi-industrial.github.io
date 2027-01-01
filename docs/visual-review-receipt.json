@@ -1,867 +1,645 @@
 {
   "version": 1,
-  "candidate": "8eb667fcabb39424d2cea2e09ad2caadb7ce940b",
-  "run": "52930021880",
+  "candidate": "f33ea65bcc9cbcfe3bfbb5962071f752d665c3a0",
+  "run": "53011357696",
   "attempt": "1",
-  "manifestSha256": "470673aa387b6de3f1c696eadeda38842b331dbf529a3649bf7cc72b727ef27c",
-  "base": "764e0d3b136ec917654e7d927d23180426c8207b",
+  "manifestSha256": "edd266260a9d77e8dc5780123cdd8617ae36211e3b1ee67f7a73fb84c1d4b52e",
+  "base": "1d52cfbf64ff5b88b3a6cbcc692f2f479696d986",
   "reviewer": "ChatGPT internal rendered-candidate reviewer",
   "reviewerKind": "internal-render-reviewer",
-  "reviewedAt": "2026-12-31T08:28:00Z",
-  "reviewScope": "Targeted post-release reference interaction patch. 10 affected screen groups (60 ES/EN screenshots, 1440/1024/390) inspected; all 280 screenshots checked byte hashes and pixel-diff against previous reviewed release. The exact CI renders use demo references; actual mixed Buy/Sell interaction verified by mocked quote browser regression. Additional local live fixture render unavailable due browser administrator restriction. No independent audit or actual user SSO acceptance. No CSS changes.",
+  "reviewedAt": "2027-01-01T01:12:00Z",
+  "reviewScope": "Corrective inventory/character/factory release. 42 exact bilingual render views inspected, plus connected Spanish character card crops at three widths. All 280 manifest PNG hashes verified; compared pixel differences against preceding a51792f candidate. Full size ES/EN 390px closed factory screenshots show corrected two-row content. Connected inventory and six chips tested with mocked SSO and geometry, not live account; guest inventory screenshots only. No independent review.",
   "screens": [
+    "characters",
+    "stock",
+    "connected-capacity",
+    "connected-colony-collapsed",
+    "connected-colony-expanded",
     "design",
-    "blueprints",
-    "formula-chain",
-    "reactions-readable",
-    "reactions-expanded",
-    "pi",
-    "invention",
-    "finance",
-    "finance-expanded",
     "dashboard"
   ],
   "coverage": [
     {
-      "screen": "design",
-      "viewport": 1440,
+      "screen": "characters",
       "locale": "ES",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "characters-ES-1440.png",
+          "sha256": "f38fd1394d3f62b207b61391a6857de7469d71e90f592bfc5ce9b6efa838aeda"
+        }
+      ],
+      "notes": "Guest character screen preserves navigation and setup. Supplemental connected ES character crops at each width inspected: Location heading clear, docking state separate, paired industry metrics and wider planet strip. Six-chip geometry tested, real account not inspected. ES 1440px."
+    },
+    {
+      "screen": "characters",
+      "locale": "ES",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "characters-ES-1024.png",
+          "sha256": "2b61a11868e12cfc6305c30556c5c118a44e2a679f74bb27af946c9d7d505769"
+        }
+      ],
+      "notes": "Guest character screen preserves navigation and setup. Supplemental connected ES character crops at each width inspected: Location heading clear, docking state separate, paired industry metrics and wider planet strip. Six-chip geometry tested, real account not inspected. ES 1024px."
+    },
+    {
+      "screen": "characters",
+      "locale": "ES",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "characters-ES-390.png",
+          "sha256": "24443e18822133aa0665652f624af7fe0e85ab81205761addf847fb55970b7bf"
+        }
+      ],
+      "notes": "Guest character screen preserves navigation and setup. Supplemental connected ES character crops at each width inspected: Location heading clear, docking state separate, paired industry metrics and wider planet strip. Six-chip geometry tested, real account not inspected. ES 390px."
+    },
+    {
+      "screen": "characters",
+      "locale": "EN",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "characters-EN-1440.png",
+          "sha256": "40c8113be38876e4b27698e1f096a52090c05cd19799712d9e94f1038ac27c8c"
+        }
+      ],
+      "notes": "Guest character screen preserves navigation and setup. Supplemental connected ES character crops at each width inspected: Location heading clear, docking state separate, paired industry metrics and wider planet strip. Six-chip geometry tested, real account not inspected. EN 1440px."
+    },
+    {
+      "screen": "characters",
+      "locale": "EN",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "characters-EN-1024.png",
+          "sha256": "e8bfa20ec94e8e633960931c35de0ce02ef876e3072ad4ed51c0826fd2fe49d5"
+        }
+      ],
+      "notes": "Guest character screen preserves navigation and setup. Supplemental connected ES character crops at each width inspected: Location heading clear, docking state separate, paired industry metrics and wider planet strip. Six-chip geometry tested, real account not inspected. EN 1024px."
+    },
+    {
+      "screen": "characters",
+      "locale": "EN",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "characters-EN-390.png",
+          "sha256": "45273081c41c6816ded77f6e3f829d8594e96a0dcb23c3964379e79078e3e237"
+        }
+      ],
+      "notes": "Guest character screen preserves navigation and setup. Supplemental connected ES character crops at each width inspected: Location heading clear, docking state separate, paired industry metrics and wider planet strip. Six-chip geometry tested, real account not inspected. EN 390px."
+    },
+    {
+      "screen": "stock",
+      "locale": "ES",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "stock-ES-1440.png",
+          "sha256": "0c2a38e6293f3f140c19184d78bf5b7408850f264cee644696405094019d5b93"
+        }
+      ],
+      "notes": "Guest inventory filter, row count, copy and stock table visible; narrow view retains local content. Connected nested assets behavior covered by mocked SSO test; no separate connected inventory screenshot in artifact. ES 1440px."
+    },
+    {
+      "screen": "stock",
+      "locale": "ES",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "stock-ES-1024.png",
+          "sha256": "7f170a9aca1b98f2a8480b3e1ee5de5f1cfb8f97cc5a1299262f61c387d5d841"
+        }
+      ],
+      "notes": "Guest inventory filter, row count, copy and stock table visible; narrow view retains local content. Connected nested assets behavior covered by mocked SSO test; no separate connected inventory screenshot in artifact. ES 1024px."
+    },
+    {
+      "screen": "stock",
+      "locale": "ES",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "stock-ES-390.png",
+          "sha256": "5dadf3a3407b60d162fecb0e916204e4f76f4ff98116f9e3fe7711ab99895679"
+        }
+      ],
+      "notes": "Guest inventory filter, row count, copy and stock table visible; narrow view retains local content. Connected nested assets behavior covered by mocked SSO test; no separate connected inventory screenshot in artifact. ES 390px."
+    },
+    {
+      "screen": "stock",
+      "locale": "EN",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "stock-EN-1440.png",
+          "sha256": "ee0f60c1b75cb9158d3c18a6d1cadcccfbd88eadcb78f5f3df39c17eb1257000"
+        }
+      ],
+      "notes": "Guest inventory filter, row count, copy and stock table visible; narrow view retains local content. Connected nested assets behavior covered by mocked SSO test; no separate connected inventory screenshot in artifact. EN 1440px."
+    },
+    {
+      "screen": "stock",
+      "locale": "EN",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "stock-EN-1024.png",
+          "sha256": "f5563c433611b3c642cb44ea103d83e874dfe5e5ddba753cdc4821836a094a80"
+        }
+      ],
+      "notes": "Guest inventory filter, row count, copy and stock table visible; narrow view retains local content. Connected nested assets behavior covered by mocked SSO test; no separate connected inventory screenshot in artifact. EN 1024px."
+    },
+    {
+      "screen": "stock",
+      "locale": "EN",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "stock-EN-390.png",
+          "sha256": "38a30b5a5d0da6a593f7222bbf80da68c4d86687d0f5063a6460300208d76682"
+        }
+      ],
+      "notes": "Guest inventory filter, row count, copy and stock table visible; narrow view retains local content. Connected nested assets behavior covered by mocked SSO test; no separate connected inventory screenshot in artifact. EN 390px."
+    },
+    {
+      "screen": "connected-capacity",
+      "locale": "ES",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-1440.png",
+          "sha256": "d9b8c977049e3ab41cb02ebaf8cf76aef3d7cf1bbd601667081a67a8eda028ea"
+        }
+      ],
+      "notes": "Connected capacity card and controls preserve layout; on narrow screen slots scroll within panel. Expired state and fixture product visible. ES 1440px."
+    },
+    {
+      "screen": "connected-capacity",
+      "locale": "ES",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-1024.png",
+          "sha256": "933bac325088c1d73ce54eba65ae0e69c292c116ad84ca554f923cdddd0bdfbe"
+        }
+      ],
+      "notes": "Connected capacity card and controls preserve layout; on narrow screen slots scroll within panel. Expired state and fixture product visible. ES 1024px."
+    },
+    {
+      "screen": "connected-capacity",
+      "locale": "ES",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "connected-capacity-ES-390.png",
+          "sha256": "1a52c1f83c84fb2816ebf1b77a56f5a7ae54859ab29de865604d160096c7eb17"
+        }
+      ],
+      "notes": "Connected capacity card and controls preserve layout; on narrow screen slots scroll within panel. Expired state and fixture product visible. ES 390px."
+    },
+    {
+      "screen": "connected-capacity",
+      "locale": "EN",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-1440.png",
+          "sha256": "02ec824beade01646e1b23664add2e37b496bd851fa226324b77b6cba96593a9"
+        }
+      ],
+      "notes": "Connected capacity card and controls preserve layout; on narrow screen slots scroll within panel. Expired state and fixture product visible. EN 1440px."
+    },
+    {
+      "screen": "connected-capacity",
+      "locale": "EN",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-1024.png",
+          "sha256": "aae97968a334589465dbd981b959338a5a1851149acdac631008c930e9f372af"
+        }
+      ],
+      "notes": "Connected capacity card and controls preserve layout; on narrow screen slots scroll within panel. Expired state and fixture product visible. EN 1024px."
+    },
+    {
+      "screen": "connected-capacity",
+      "locale": "EN",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "connected-capacity-EN-390.png",
+          "sha256": "099db27352270464788ffa528cd6192834318102213e0a6d232e145931d36524"
+        }
+      ],
+      "notes": "Connected capacity card and controls preserve layout; on narrow screen slots scroll within panel. Expired state and fixture product visible. EN 390px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "locale": "ES",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-1440.png",
+          "sha256": "a8652be26c8eb4fe6ae25db3fcbff701d76da1e08ebed87f6bf8d7b4a3978bf7"
+        }
+      ],
+      "notes": "Factory closed name, output and unconfirmed timer are distinct. Corrected mobile header contains both rows in each language; full-size 390px captures inspected. Extractor and storage retained. ES 1440px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "locale": "ES",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-1024.png",
+          "sha256": "54cc03a43dace6cc831ab02cccbddae88a86b22cb334b2567fe9a408d150bc83"
+        }
+      ],
+      "notes": "Factory closed name, output and unconfirmed timer are distinct. Corrected mobile header contains both rows in each language; full-size 390px captures inspected. Extractor and storage retained. ES 1024px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "locale": "ES",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-ES-390.png",
+          "sha256": "d14a63d593e8290dc137fb583c4d7f4151b63ac157cac427a3b656c57bf1303e"
+        }
+      ],
+      "notes": "Factory closed name, output and unconfirmed timer are distinct. Corrected mobile header contains both rows in each language; full-size 390px captures inspected. Extractor and storage retained. ES 390px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "locale": "EN",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-1440.png",
+          "sha256": "adb9261e36d1b108b140713a065f55014553c8ca9132c92a8bf907187e96fc23"
+        }
+      ],
+      "notes": "Factory closed name, output and unconfirmed timer are distinct. Corrected mobile header contains both rows in each language; full-size 390px captures inspected. Extractor and storage retained. EN 1440px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "locale": "EN",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-1024.png",
+          "sha256": "3ff12bf80a9dd98e37c6fd770a9fe8e0c0fe9a814033137760d523bfb43dd31a"
+        }
+      ],
+      "notes": "Factory closed name, output and unconfirmed timer are distinct. Corrected mobile header contains both rows in each language; full-size 390px captures inspected. Extractor and storage retained. EN 1024px."
+    },
+    {
+      "screen": "connected-colony-collapsed",
+      "locale": "EN",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "connected-colony-collapsed-EN-390.png",
+          "sha256": "7a44e03958662bfd9617b93c6d4950e77cdc18fa399a7155789d226b06047bea"
+        }
+      ],
+      "notes": "Factory closed name, output and unconfirmed timer are distinct. Corrected mobile header contains both rows in each language; full-size 390px captures inspected. Extractor and storage retained. EN 390px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "locale": "ES",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-1440.png",
+          "sha256": "4fccb48f72beab446872d3ffc1676628120eb50e8cbb365483d399a9d00dfbcf"
+        }
+      ],
+      "notes": "Factory expanded three metrics, unknown timer and minimized details; mobile input above output/time. Extractor graph, launchpad and command center retained. ES 1440px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "locale": "ES",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-1024.png",
+          "sha256": "e4bac76e74b9712ec9baa403fc9d66e147ee57e54ea078b318eac4747c4518fb"
+        }
+      ],
+      "notes": "Factory expanded three metrics, unknown timer and minimized details; mobile input above output/time. Extractor graph, launchpad and command center retained. ES 1024px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "locale": "ES",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-ES-390.png",
+          "sha256": "3a31fc7869777bab2e9197d045f658d06084ce5db2006ba333639a164e959987"
+        }
+      ],
+      "notes": "Factory expanded three metrics, unknown timer and minimized details; mobile input above output/time. Extractor graph, launchpad and command center retained. ES 390px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "locale": "EN",
+      "viewport": 1440,
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-1440.png",
+          "sha256": "02508bebb7b5dfe41a98f9adce3fcd28ddb1e13877fb70d3ad8a12822ebb7884"
+        }
+      ],
+      "notes": "Factory expanded three metrics, unknown timer and minimized details; mobile input above output/time. Extractor graph, launchpad and command center retained. EN 1440px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "locale": "EN",
+      "viewport": 1024,
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-1024.png",
+          "sha256": "baabca0791d8103fe358235a845ff27e9ec5d552e3679bc976ad97d7f4d16664"
+        }
+      ],
+      "notes": "Factory expanded three metrics, unknown timer and minimized details; mobile input above output/time. Extractor graph, launchpad and command center retained. EN 1024px."
+    },
+    {
+      "screen": "connected-colony-expanded",
+      "locale": "EN",
+      "viewport": 390,
+      "screenshots": [
+        {
+          "path": "connected-colony-expanded-EN-390.png",
+          "sha256": "02b41c8ee771a89c4a712df273608121db5734feedf0de51382d8dc2a0e41e65"
+        }
+      ],
+      "notes": "Factory expanded three metrics, unknown timer and minimized details; mobile input above output/time. Extractor graph, launchpad and command center retained. EN 390px."
+    },
+    {
+      "screen": "design",
+      "locale": "ES",
+      "viewport": 1440,
       "screenshots": [
         {
           "path": "design-ES-1440.png",
-          "sha256": "8ea01703479099c95776014c94a497965b568add57a43c6e8fa09d4e5546ac69"
+          "sha256": "37ac357e4cb82115dacbf50db20d4fb39d554160d687e335e401e544e3916d6f"
         }
       ],
-      "notes": "Materials table and side summary preserve previously accepted axes; demo price headings remain read-only. Compared same-size previous render: content unchanged outside header clock. ES at 1440px."
+      "notes": "Design material tables, profit hierarchy and summary preserve prior layout; demo values unchanged. ES 1440px."
     },
     {
       "screen": "design",
-      "viewport": 1024,
       "locale": "ES",
+      "viewport": 1024,
       "screenshots": [
         {
           "path": "design-ES-1024.png",
-          "sha256": "8179c301c3256eb8984d3cc23b6bcbe82af74ebd806480bc8abb43473739fcf4"
+          "sha256": "5ebbd3b601173c9000dc0739ef1f20f68ed65934fdb8b011c378f6692e83e064"
         }
       ],
-      "notes": "Materials table and side summary preserve previously accepted axes; demo price headings remain read-only. Compared same-size previous render: content unchanged outside header clock. ES at 1024px."
+      "notes": "Design material tables, profit hierarchy and summary preserve prior layout; demo values unchanged. ES 1024px."
     },
     {
       "screen": "design",
-      "viewport": 390,
       "locale": "ES",
+      "viewport": 390,
       "screenshots": [
         {
           "path": "design-ES-390.png",
-          "sha256": "14beb0286e813984ddefcd886300ed9780e55f801ed2181874cd56212527239a"
+          "sha256": "ebd6bfef83d32a647dfeb15c2728a71eb8694a7a3f4bf6324f6333233707f99d"
         }
       ],
-      "notes": "Materials table and side summary preserve previously accepted axes; demo price headings remain read-only. Compared same-size previous render: content unchanged outside header clock. ES at 390px."
+      "notes": "Design material tables, profit hierarchy and summary preserve prior layout; demo values unchanged. ES 390px."
     },
     {
       "screen": "design",
-      "viewport": 1440,
       "locale": "EN",
+      "viewport": 1440,
       "screenshots": [
         {
           "path": "design-EN-1440.png",
-          "sha256": "7a17b4c06476204c355be6c682962b484766e9a922a422049f17d2bff24d8cf6"
+          "sha256": "8046ddf045ce3d63bc530c6f0edfe4b96c850ebfed545cb6f9f00d3763c51e59"
         }
       ],
-      "notes": "Materials table and side summary preserve previously accepted axes; demo price headings remain read-only. Compared same-size previous render: content unchanged outside header clock. EN at 1440px."
+      "notes": "Design material tables, profit hierarchy and summary preserve prior layout; demo values unchanged. EN 1440px."
     },
     {
       "screen": "design",
-      "viewport": 1024,
       "locale": "EN",
+      "viewport": 1024,
       "screenshots": [
         {
           "path": "design-EN-1024.png",
-          "sha256": "df5463a129d108dacecca853707472e615b5469bd95b96000bb640fc6f51ee1b"
+          "sha256": "9384d0d41e5d15de4a931866edcbaf48656fa526afdfcdaf086e112afabb05ce"
         }
       ],
-      "notes": "Materials table and side summary preserve previously accepted axes; demo price headings remain read-only. Compared same-size previous render: content unchanged outside header clock. EN at 1024px."
+      "notes": "Design material tables, profit hierarchy and summary preserve prior layout; demo values unchanged. EN 1024px."
     },
     {
       "screen": "design",
-      "viewport": 390,
       "locale": "EN",
+      "viewport": 390,
       "screenshots": [
         {
           "path": "design-EN-390.png",
-          "sha256": "ce849e6f7741b48fcbf875711dc3fc32f58048abaccea0282985041bad8e3959"
+          "sha256": "14075e455344687fefe866500b3c20666134357dc09874ef31c27f1757fa9ac2"
         }
       ],
-      "notes": "Materials table and side summary preserve previously accepted axes; demo price headings remain read-only. Compared same-size previous render: content unchanged outside header clock. EN at 390px."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "blueprints-ES-1440.png",
-          "sha256": "71cc25ea837a407f1ec4531fe0b265c02ddcbd0f4193c2d94de16594ff384a1b"
-        }
-      ],
-      "notes": "Blueprint group and summary retain positions; noninteractive demo reference; full suite checks actual independent live table switches. ES at 1440px."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "blueprints-ES-1024.png",
-          "sha256": "1573ab10285815dc053e5989d6c0d60729a7c7b199ae65f2e9d9f1d12db12a0f"
-        }
-      ],
-      "notes": "Blueprint group and summary retain positions; noninteractive demo reference; full suite checks actual independent live table switches. ES at 1024px."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "blueprints-ES-390.png",
-          "sha256": "67b915d4601a266bf1c21eec1762368a92204f65fb9d4acb472d504f6fc79525"
-        }
-      ],
-      "notes": "Blueprint group and summary retain positions; noninteractive demo reference; full suite checks actual independent live table switches. ES at 390px."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "blueprints-EN-1440.png",
-          "sha256": "42b3feb952f913b141097ea4d32afc796eda0aeb5d802ec6c9d0ce06274d9ce8"
-        }
-      ],
-      "notes": "Blueprint group and summary retain positions; noninteractive demo reference; full suite checks actual independent live table switches. EN at 1440px."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "blueprints-EN-1024.png",
-          "sha256": "2724d4a3fef04aff0d7b5817a5c1ab674dfb97d5b07538d6991b8fccd4787a60"
-        }
-      ],
-      "notes": "Blueprint group and summary retain positions; noninteractive demo reference; full suite checks actual independent live table switches. EN at 1024px."
-    },
-    {
-      "screen": "blueprints",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "blueprints-EN-390.png",
-          "sha256": "f9acf5b30f02f825d14ea8c261df74b5ed6a06845bd86bcffe925bd0121b4968"
-        }
-      ],
-      "notes": "Blueprint group and summary retain positions; noninteractive demo reference; full suite checks actual independent live table switches. EN at 390px."
-    },
-    {
-      "screen": "formula-chain",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "formula-chain-ES-1440.png",
-          "sha256": "21b8dbe9cea65f87917aecf6e0b5c1320f840242375f436d7ef0de8db3aa7123"
-        }
-      ],
-      "notes": "Four formula rows with separate advanced/basic groups, no geometry change outside clock. ES at 1440px."
-    },
-    {
-      "screen": "formula-chain",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "formula-chain-ES-1024.png",
-          "sha256": "53172c1967e4ae39c4591c5c97b1f348438dfeeb82b0fb33006dea319925c1d5"
-        }
-      ],
-      "notes": "Four formula rows with separate advanced/basic groups, no geometry change outside clock. ES at 1024px."
-    },
-    {
-      "screen": "formula-chain",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "formula-chain-ES-390.png",
-          "sha256": "b6c1ac54554d2b9bf2a3c2051e1a8c2c40e8baf411bee97ac0d51452b1b0ee7f"
-        }
-      ],
-      "notes": "Four formula rows with separate advanced/basic groups, no geometry change outside clock. ES at 390px."
-    },
-    {
-      "screen": "formula-chain",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "formula-chain-EN-1440.png",
-          "sha256": "2749bdab6512bd7cec94c65dc0b794b5b59823b02d92edac90a176798080cf32"
-        }
-      ],
-      "notes": "Four formula rows with separate advanced/basic groups, no geometry change outside clock. EN at 1440px."
-    },
-    {
-      "screen": "formula-chain",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "formula-chain-EN-1024.png",
-          "sha256": "a4cdf6aa0d58646dece6a2d5c6ea94a4d7c738ea9ea60c72c245ecb0ae0f519b"
-        }
-      ],
-      "notes": "Four formula rows with separate advanced/basic groups, no geometry change outside clock. EN at 1024px."
-    },
-    {
-      "screen": "formula-chain",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "formula-chain-EN-390.png",
-          "sha256": "e3f8352d05b7b3105b3fd56501bcc4871bfbebb801f3476deed98fad83231d1a"
-        }
-      ],
-      "notes": "Four formula rows with separate advanced/basic groups, no geometry change outside clock. EN at 390px."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-readable-ES-1440.png",
-          "sha256": "40efac435a4eefe378cd0251d2877c8c30aa3c5df26052cdfc0e1d4bf025ab7f"
-        }
-      ],
-      "notes": "Expanded ingredient tables and optimizer stay on same axes; mobile local scroll; tiny pointer/focus delta in desktop capture. ES at 1440px."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-readable-ES-1024.png",
-          "sha256": "b73cbedb97fa026cfc3b0d2166dd564513e178fd8ca0c3d699d1cbfb83e3a466"
-        }
-      ],
-      "notes": "Expanded ingredient tables and optimizer stay on same axes; mobile local scroll; tiny pointer/focus delta in desktop capture. ES at 1024px."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-readable-ES-390.png",
-          "sha256": "3e418cda354113d4d4d6961503269bcc4d024b539e0adfeb01e068d122177caf"
-        }
-      ],
-      "notes": "Expanded ingredient tables and optimizer stay on same axes; mobile local scroll; tiny pointer/focus delta in desktop capture. ES at 390px."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-readable-EN-1440.png",
-          "sha256": "00f1d425bcb3d764a1b87db56489589a37a5f7fb7cb935eb81e55dd93e3df3fb"
-        }
-      ],
-      "notes": "Expanded ingredient tables and optimizer stay on same axes; mobile local scroll; tiny pointer/focus delta in desktop capture. EN at 1440px."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-readable-EN-1024.png",
-          "sha256": "1f21906d6fec0efe93920c1beaebba3e3e6367362dae1316b5cd6c63f3a1343f"
-        }
-      ],
-      "notes": "Expanded ingredient tables and optimizer stay on same axes; mobile local scroll; tiny pointer/focus delta in desktop capture. EN at 1024px."
-    },
-    {
-      "screen": "reactions-readable",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-readable-EN-390.png",
-          "sha256": "df094f60034a5bd6376453ac78d4d675630a50ed0f18fb3697e40e279cb5b189"
-        }
-      ],
-      "notes": "Expanded ingredient tables and optimizer stay on same axes; mobile local scroll; tiny pointer/focus delta in desktop capture. EN at 390px."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-ES-1440.png",
-          "sha256": "52288d19a07ac19bf71a4d377f8aef3b2a0ae44be765fe114d00972fba4d5e5a"
-        }
-      ],
-      "notes": "Both tiers expanded and all captured pixels identical to preceding reviewed release. ES at 1440px."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-ES-1024.png",
-          "sha256": "f11501b34f3af46881a144c3d62a1fae3c1210dd03260b2d660fa930f2b78cb4"
-        }
-      ],
-      "notes": "Both tiers expanded and all captured pixels identical to preceding reviewed release. ES at 1024px."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-ES-390.png",
-          "sha256": "45363503cc977aa54fa03c27c519a30f0cd08a2739a72a8a494f4bcb573c503f"
-        }
-      ],
-      "notes": "Both tiers expanded and all captured pixels identical to preceding reviewed release. ES at 390px."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-EN-1440.png",
-          "sha256": "3fda818428cc15453af4cc32003c6b666355327f610c60b892511c861383df10"
-        }
-      ],
-      "notes": "Both tiers expanded and all captured pixels identical to preceding reviewed release. EN at 1440px."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-EN-1024.png",
-          "sha256": "67bddd8b47c131f419f7be370b0d00a68594868aaaa6e3c030b73a63c87dd499"
-        }
-      ],
-      "notes": "Both tiers expanded and all captured pixels identical to preceding reviewed release. EN at 1024px."
-    },
-    {
-      "screen": "reactions-expanded",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "reactions-expanded-EN-390.png",
-          "sha256": "0a05370bb0462db7254fa9d1d619fb1dffca2f909ef3f49ebd59fbb3fb857d41"
-        }
-      ],
-      "notes": "Both tiers expanded and all captured pixels identical to preceding reviewed release. EN at 390px."
-    },
-    {
-      "screen": "pi",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "pi-ES-1440.png",
-          "sha256": "1ef226f80dc110436626315d422ddd1929cc430b2e4bcc9a355159889e442417"
-        }
-      ],
-      "notes": "PI summary, action placement and forecast values unchanged outside clock. ES at 1440px."
-    },
-    {
-      "screen": "pi",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "pi-ES-1024.png",
-          "sha256": "afd77e8fa26e7df258c66c1d297fc541782f0bf11d18c8077cb298c52693b76d"
-        }
-      ],
-      "notes": "PI summary, action placement and forecast values unchanged outside clock. ES at 1024px."
-    },
-    {
-      "screen": "pi",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "pi-ES-390.png",
-          "sha256": "918c8decba5769a69b69e9c5af0ef0a486005c3b4f2016a980c68aee4f12c02f"
-        }
-      ],
-      "notes": "PI summary, action placement and forecast values unchanged outside clock. ES at 390px."
-    },
-    {
-      "screen": "pi",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "pi-EN-1440.png",
-          "sha256": "ec9b1ac5132d90bf67a7d235d52f07b019f97d42f887cbe3197da4da4001fa31"
-        }
-      ],
-      "notes": "PI summary, action placement and forecast values unchanged outside clock. EN at 1440px."
-    },
-    {
-      "screen": "pi",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "pi-EN-1024.png",
-          "sha256": "8bafe2814cf0ce028abd0d3bffce413bfe6df8b0858c581a216ec5bdb8385619"
-        }
-      ],
-      "notes": "PI summary, action placement and forecast values unchanged outside clock. EN at 1024px."
-    },
-    {
-      "screen": "pi",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "pi-EN-390.png",
-          "sha256": "6b566532b6cb073cfa668eed90414f9ee22d44ffcbf0efb57a6eb6318d588e0c"
-        }
-      ],
-      "notes": "PI summary, action placement and forecast values unchanged outside clock. EN at 390px."
-    },
-    {
-      "screen": "invention",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "invention-ES-1440.png",
-          "sha256": "d057cbd9ff249ee795cf9ebfd0e3fbcd912aba4b4ca0f52bb01b0dbf8ffe49f1"
-        }
-      ],
-      "notes": "Invention recipe/ingredients and summary layout unchanged; one tiny desktop icon difference. ES at 1440px."
-    },
-    {
-      "screen": "invention",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "invention-ES-1024.png",
-          "sha256": "6c32c62a20ba6edee78aa7634c7ec1f99c16f5eb162d1bfc64eab4ead73e8e1c"
-        }
-      ],
-      "notes": "Invention recipe/ingredients and summary layout unchanged; one tiny desktop icon difference. ES at 1024px."
-    },
-    {
-      "screen": "invention",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "invention-ES-390.png",
-          "sha256": "2132fa9d20b78edac1782594107326dc206217b1660913cec7d4fb2ffa5901ab"
-        }
-      ],
-      "notes": "Invention recipe/ingredients and summary layout unchanged; one tiny desktop icon difference. ES at 390px."
-    },
-    {
-      "screen": "invention",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "invention-EN-1440.png",
-          "sha256": "15c77805b409656389b23e9eeeb6b374fa3250052d67f457670daeaffc682486"
-        }
-      ],
-      "notes": "Invention recipe/ingredients and summary layout unchanged; one tiny desktop icon difference. EN at 1440px."
-    },
-    {
-      "screen": "invention",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "invention-EN-1024.png",
-          "sha256": "78a31471ebf13861da5738897f56cc5eb93569fcc8ed43231b945f240046794d"
-        }
-      ],
-      "notes": "Invention recipe/ingredients and summary layout unchanged; one tiny desktop icon difference. EN at 1024px."
-    },
-    {
-      "screen": "invention",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "invention-EN-390.png",
-          "sha256": "0e4f8780269208b460fd15dca1096563711c16f2b56a0bae9d97aa614e90029a"
-        }
-      ],
-      "notes": "Invention recipe/ingredients and summary layout unchanged; one tiny desktop icon difference. EN at 390px."
-    },
-    {
-      "screen": "finance",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "finance-ES-1440.png",
-          "sha256": "abed8a9c53b41aad9fce3d0ab2476edb6d53cc55c70dbc097fb6c4236e176801"
-        }
-      ],
-      "notes": "Global settings defaults and method fields unchanged; narrow fields wrap normally. ES at 1440px."
-    },
-    {
-      "screen": "finance",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "finance-ES-1024.png",
-          "sha256": "da0d4aac5140ef5afa823e470b5521da063db2cd1030dc66be70a29af3a74cba"
-        }
-      ],
-      "notes": "Global settings defaults and method fields unchanged; narrow fields wrap normally. ES at 1024px."
-    },
-    {
-      "screen": "finance",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "finance-ES-390.png",
-          "sha256": "5b23025bdb9431e4de276cd03a7ebece2b6477e74f56dcd04f70b31a086e040c"
-        }
-      ],
-      "notes": "Global settings defaults and method fields unchanged; narrow fields wrap normally. ES at 390px."
-    },
-    {
-      "screen": "finance",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-EN-1440.png",
-          "sha256": "26eb25632dae5c546b16b363971c125852e85463a3f5cab2d8c5cea1b5950cfa"
-        }
-      ],
-      "notes": "Global settings defaults and method fields unchanged; narrow fields wrap normally. EN at 1440px."
-    },
-    {
-      "screen": "finance",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-EN-1024.png",
-          "sha256": "fbec993d96be5dc507255f16e52cd2454a8bec081021f8594f33a73a3429a46b"
-        }
-      ],
-      "notes": "Global settings defaults and method fields unchanged; narrow fields wrap normally. EN at 1024px."
-    },
-    {
-      "screen": "finance",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-EN-390.png",
-          "sha256": "d9ce868d0e246cc12cdf5121654fb83e201b4faa6b096d3af1acdbf9a43c34f0"
-        }
-      ],
-      "notes": "Global settings defaults and method fields unchanged; narrow fields wrap normally. EN at 390px."
-    },
-    {
-      "screen": "finance-expanded",
-      "viewport": 1440,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "finance-expanded-ES-1440.png",
-          "sha256": "c39f08fd7a068c8558c505c03ff4b4f61304171593314d0b20e844b6bfceb60b"
-        }
-      ],
-      "notes": "Expanded settings controls and apply/reset maintain layout; sticky header clock is only changed region. ES at 1440px."
-    },
-    {
-      "screen": "finance-expanded",
-      "viewport": 1024,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "finance-expanded-ES-1024.png",
-          "sha256": "8e2f7417890c9a4054f2e3166ede516d2279733f108d572af15cb4ec9663f0dc"
-        }
-      ],
-      "notes": "Expanded settings controls and apply/reset maintain layout; sticky header clock is only changed region. ES at 1024px."
-    },
-    {
-      "screen": "finance-expanded",
-      "viewport": 390,
-      "locale": "ES",
-      "screenshots": [
-        {
-          "path": "finance-expanded-ES-390.png",
-          "sha256": "ecdc272439678c1905440a0017f072c470ff85490bbf554f1ead1b43d58e2bf6"
-        }
-      ],
-      "notes": "Expanded settings controls and apply/reset maintain layout; sticky header clock is only changed region. ES at 390px."
-    },
-    {
-      "screen": "finance-expanded",
-      "viewport": 1440,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-expanded-EN-1440.png",
-          "sha256": "dcb4d1303666e7a5781e93260bc97dcc742e7b4559575bf94aa8778b391007f9"
-        }
-      ],
-      "notes": "Expanded settings controls and apply/reset maintain layout; sticky header clock is only changed region. EN at 1440px."
-    },
-    {
-      "screen": "finance-expanded",
-      "viewport": 1024,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-expanded-EN-1024.png",
-          "sha256": "98fef3a4cef8c94514adfcfad508b515ea3cb0364978ba160936a951ebd7996b"
-        }
-      ],
-      "notes": "Expanded settings controls and apply/reset maintain layout; sticky header clock is only changed region. EN at 1024px."
-    },
-    {
-      "screen": "finance-expanded",
-      "viewport": 390,
-      "locale": "EN",
-      "screenshots": [
-        {
-          "path": "finance-expanded-EN-390.png",
-          "sha256": "9af1b85130af32dcfab4ee3b892760a8babd69c112915fd3e695040b52a49d33"
-        }
-      ],
-      "notes": "Expanded settings controls and apply/reset maintain layout; sticky header clock is only changed region. EN at 390px."
+      "notes": "Design material tables, profit hierarchy and summary preserve prior layout; demo values unchanged. EN 390px."
     },
     {
       "screen": "dashboard",
-      "viewport": 1440,
       "locale": "ES",
+      "viewport": 1440,
       "screenshots": [
         {
           "path": "dashboard-ES-1440.png",
-          "sha256": "478eaeafbd2762c13e0bf854ef79dc8010fbf0612f4010ae760f79e9df36e0dd"
+          "sha256": "a62f3208c8ac66c75c39341ad99ddd5a3e09d9af55134149353702b51b869244"
         }
       ],
-      "notes": "Two profit heroes and compact four KPI row unchanged, sale disclosure and ledger default closed. ES at 1440px."
+      "notes": "Results two profit metrics, product context and shipping cards intact; mobile stacks properly. ES 1440px."
     },
     {
       "screen": "dashboard",
-      "viewport": 1024,
       "locale": "ES",
+      "viewport": 1024,
       "screenshots": [
         {
           "path": "dashboard-ES-1024.png",
-          "sha256": "e1a46fb50d5b85c2ce829f9c03267aef7190574e88e6484b6bf79bf6aa2df7e3"
+          "sha256": "619b0e74f356a2de677a814068cd3c2b1a02db1bbe1272bc20e72e4b9020a769"
         }
       ],
-      "notes": "Two profit heroes and compact four KPI row unchanged, sale disclosure and ledger default closed. ES at 1024px."
+      "notes": "Results two profit metrics, product context and shipping cards intact; mobile stacks properly. ES 1024px."
     },
     {
       "screen": "dashboard",
-      "viewport": 390,
       "locale": "ES",
+      "viewport": 390,
       "screenshots": [
         {
           "path": "dashboard-ES-390.png",
-          "sha256": "064037c1ab48bba7b7bd7a4d1cc64581e05cfe54bfcd1d24a0b8ddaf2c219809"
+          "sha256": "b70c3e0fbddd211562824cfd5a950eb328af19344d13e0fa35cabe5e05fab897"
         }
       ],
-      "notes": "Two profit heroes and compact four KPI row unchanged, sale disclosure and ledger default closed. ES at 390px."
+      "notes": "Results two profit metrics, product context and shipping cards intact; mobile stacks properly. ES 390px."
     },
     {
       "screen": "dashboard",
-      "viewport": 1440,
       "locale": "EN",
+      "viewport": 1440,
       "screenshots": [
         {
           "path": "dashboard-EN-1440.png",
-          "sha256": "420d25a91236315a867ac98644406eaf0552adef6b1da94a2bde471585457be6"
+          "sha256": "89d7675f8a8544f422c0e04fbba50711cfb7b5f13f19dc82702dfa2681300168"
         }
       ],
-      "notes": "Two profit heroes and compact four KPI row unchanged, sale disclosure and ledger default closed. EN at 1440px."
+      "notes": "Results two profit metrics, product context and shipping cards intact; mobile stacks properly. EN 1440px."
     },
     {
       "screen": "dashboard",
-      "viewport": 1024,
       "locale": "EN",
+      "viewport": 1024,
       "screenshots": [
         {
           "path": "dashboard-EN-1024.png",
-          "sha256": "da7ade8facf101411dfac3b6e958b05224d242d42493a25234fe6bd2b552478a"
+          "sha256": "c3ba903341e2bff19717e1d8932e0ce825a6833f021ae4c7c0b587c4eebad760"
         }
       ],
-      "notes": "Two profit heroes and compact four KPI row unchanged, sale disclosure and ledger default closed. EN at 1024px."
+      "notes": "Results two profit metrics, product context and shipping cards intact; mobile stacks properly. EN 1024px."
     },
     {
       "screen": "dashboard",
-      "viewport": 390,
       "locale": "EN",
+      "viewport": 390,
       "screenshots": [
         {
           "path": "dashboard-EN-390.png",
-          "sha256": "ef90db927611e4a53df467c31b8c19965fbbbba28005cecbc7f147f88c087a56"
+          "sha256": "1a1914906f912960eac128cc4cd394d62c27acdd85aef4269a8c6910ad5b26d2"
         }
       ],
-      "notes": "Two profit heroes and compact four KPI row unchanged, sale disclosure and ledger default closed. EN at 390px."
+      "notes": "Results two profit metrics, product context and shipping cards intact; mobile stacks properly. EN 390px."
     }
   ],
   "criteria": {
     "V01": {
       "status": "PASS",
-      "notes": "Peer axes, comparison cards and table/summary layout unchanged on inspected renders.",
+      "notes": "Character grouping and factory KPI grid preserve peer alignment; mobile layout deliberately stacks.",
       "evidence": [
-        "design-ES-1440.png",
-        "dashboard-EN-390.png"
+        "characters-ES-1440.png",
+        "connected-colony-expanded-EN-1024.png"
       ]
     },
     "V02": {
       "status": "PASS",
-      "notes": "No new overlap in inspected demo views. Live switch behavior verified by CI; additional live-mode local render blocked by browser policy, not represented as visually inspected.",
+      "notes": "Previously rejected mobile closed factory header now fits both rows; inspected both full-size phone captures.",
       "evidence": [
-        "design-ES-390.png",
-        "reactions-readable-EN-1024.png"
+        "connected-colony-collapsed-ES-390.png",
+        "connected-colony-collapsed-EN-390.png"
       ]
     },
     "V03": {
       "status": "PASS",
-      "notes": "Browser responsive suite passed; inspected mobile tables retain local overflow and page boundaries.",
+      "notes": "No page overflow in tested responsive fixtures; local planet and material scrolling preserved.",
       "evidence": [
-        "design-ES-390.png",
-        "blueprints-EN-390.png"
+        "connected-capacity-ES-390.png",
+        "stock-EN-390.png"
       ]
     },
     "V04": {
       "status": "PASS",
-      "notes": "Table and summary axes unchanged against previously inspected release; preserved shared control styling.",
+      "notes": "Consistent axes within factory body and existing design/dashboard grids; supplemental character crop confirms separated industry and planet groups.",
       "evidence": [
-        "design-ES-1440.png",
-        "formula-chain-EN-1024.png"
+        "connected-colony-expanded-ES-1440.png",
+        "design-EN-1440.png"
       ]
     },
     "V05": {
       "status": "PASS",
-      "notes": "Existing CSS reused; screenshots show consistent spacing and shared dimensions.",
+      "notes": "Shared headers and spacing retained; only factory header adapts height to actual rows.",
       "evidence": [
-        "blueprints-ES-1440.png",
-        "finance-EN-1024.png"
+        "connected-colony-collapsed-EN-1024.png"
       ]
     },
     "V06": {
       "status": "PASS",
-      "notes": "Material name and value columns retain horizontal workspace and narrow local scroll.",
+      "notes": "Material names and quantity columns stay distinct; factory input/output separate; mobile table locally scrollable.",
       "evidence": [
-        "design-EN-1440.png",
-        "reactions-expanded-ES-1440.png"
+        "stock-ES-390.png",
+        "connected-colony-expanded-EN-390.png"
       ]
     },
     "V07": {
       "status": "PASS",
-      "notes": "Compact material and reference surfaces with no extra card or redundant disclosure in demo.",
+      "notes": "Operational factory data compact, secondary details collapsed. No new unnecessary cards.",
       "evidence": [
-        "design-ES-1440.png",
-        "dashboard-EN-390.png"
+        "connected-colony-expanded-ES-1440.png"
       ]
     },
     "V08": {
       "status": "PASS",
-      "notes": "No new whitespace in inspected views; positions match previous candidate apart from volatile header.",
+      "notes": "No new large gaps in inspected operative panels; guest empty state intentionally sparse.",
       "evidence": [
-        "design-EN-1024.png",
-        "pi-ES-1024.png"
+        "connected-colony-expanded-ES-1024.png",
+        "stock-ES-1440.png"
       ]
     },
     "V09": {
       "status": "PASS",
-      "notes": "No new duplicate text in demo; live item control intentionally duplicates the reference as a scoped action, not redundant configuration.",
+      "notes": "Factory expanded title not repeated with output in header; compact single planet count in supplemental connected crop.",
       "evidence": [
-        "design-ES-1440.png",
-        "finance-EN-1440.png"
+        "connected-colony-expanded-EN-1440.png",
+        "characters-ES-1440.png"
       ]
     },
     "V10": {
       "status": "PASS",
-      "notes": "Prices and reference headings belong to each table, with global reference defaults remaining under Finance.",
+      "notes": "Inventory filter located at stock toolbar; factory secondary information remains nested.",
       "evidence": [
-        "blueprints-ES-1440.png",
-        "finance-ES-1440.png"
+        "stock-EN-1024.png",
+        "connected-colony-expanded-ES-390.png"
       ]
     },
     "V11": {
       "status": "PASS",
-      "notes": "Existing profit hierarchy, reference labels and optimizer grouping unchanged.",
+      "notes": "Output and remaining time lead factory metrics; existing results profit emphasis preserved.",
       "evidence": [
-        "dashboard-EN-1440.png",
-        "reactions-readable-ES-1024.png"
+        "dashboard-ES-1440.png",
+        "connected-colony-expanded-EN-1024.png"
       ]
     },
     "V12": {
       "status": "PASS",
-      "notes": "Ten directly affected screen groups reviewed in ES and EN at 1440, 1024, 390; compared all 280 evidence PNGs with previous version. Demo captures only; mixed live quote interactions covered by browser CI, no real-user ESI acceptance.",
+      "notes": "Inspected 42 bilingual screenshots at three viewport widths plus three connected Spanish character crops; real account and live inventory visual coverage remain unverified.",
       "evidence": [
-        "design-ES-390.png",
-        "finance-expanded-EN-390.png"
+        "connected-colony-collapsed-EN-390.png",
+        "characters-EN-390.png"
       ]
     },
     "V13": {
       "status": "PASS",
-      "notes": "Exact candidate full typecheck, engine, build and browser suite passed. Focused live quote fixture verifies independent item/table switches, reset, reload, known material subtotal, keyboard and cached quotes.",
+      "notes": "Exact candidate full typecheck, engine, build, browser suite and mobile geometry regression passed.",
       "evidence": [
-        "design-ES-1440.png",
-        "CI:52930021880:1"
+        "CI:53011357696:1"
       ]
     },
     "V14": {
       "status": "PASS",
-      "notes": "Existing accessible button names, keyboard and independent references tested by full browser suite; no external accessibility audit or additional live screenshot.",
+      "notes": "Existing keyboard and semantic controls exercised by browser suite; no independent accessibility audit or real account test.",
       "evidence": [
-        "blueprints-EN-390.png",
-        "design-ES-390.png"
+        "stock-ES-390.png",
+        "connected-colony-expanded-ES-390.png"
       ]
     },
     "V15": {
       "status": "PASS",
-      "notes": "Actual exact-candidate screenshot contact sheets inspected and compared pixel-wise with preceding reviewed candidate; 60 scoped bilingual captures with per-file manifest hash checks. Local supplemental live render blocked; no claim of independent or live-account audit.",
+      "notes": "Internal render review of actual exact candidate; all 280 PNG hashes matched manifest and pixel diffs computed against prior candidate; fixed phone defect re-inspected. No independent review.",
       "evidence": [
-        "design-ES-1440.png",
-        "reactions-expanded-EN-390.png"
+        "connected-colony-collapsed-ES-390.png",
+        "connected-colony-collapsed-EN-390.png"
       ]
     }
   }
