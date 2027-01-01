@@ -682,7 +682,7 @@ main{padding-inline:var(--workspace-gutter)}
 .requirements .materials-pane .material-name-line>.value{display:flex;align-items:center;min-width:0;max-width:100%;text-align:left}
 .requirements .materials-pane .material-name-line .item{min-width:0;max-width:100%;white-space:normal}
 .requirements .materials-pane .material-name-line .component-inline{flex:none;white-space:nowrap;margin-left:0}
-@media(min-width:901px){.requirements .materials-pane:not([hidden]){grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}}
+@media(min-width:901px){.requirements .materials-pane:not([hidden]){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 
 /* PI controls, independent expenses and dependency links. */
 .pi-cost-breakdown .pi-expense,.pi-cost-breakdown .pi-expense .value{color:#e58c8c}

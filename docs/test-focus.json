@@ -1,29 +1,20 @@
 {
-  "reason": "Correct FAQ selector from width focused run 53068642763. Add PI maximum savings, plan-local pilot selection, group exclusions and dependency links; exercise shared width and current financial semantics. Re-run exact scope after 53089935389 TS1005 and correction 9fede893; no additional features. Verify compilation before functional tests. Run 53165768283: typecheck/build succeeded, 9/10 selected browser cases passed. Component manufacturing geometry failed center delta 2.4453125 > 2px (app.spec.ts:199); remove inline baseline offset by making the item-copy button a centered flex container. Keep original tolerance and all checks.",
+  "reason": "Full release 53169705907: engine, typecheck, build and 74/75 browser checks passed. Desktop visual geometry regression expects 1.8–2.2 main/context ratio; explicit 2.4fr override violated it. Retain global 1440px shell, price column and inline controls, restore 2:1 materials/context. Focus on exact failed visual capture and directly affected component and live price rows. Do not weaken test.",
   "browser": [
     {
       "file": "browser/visual.spec.ts",
       "titles": [
-        "primary and secondary navigation share their respective states and page geometry",
-        "P0 audit: finance grid, appearance proximity, station labels, scroll ports and percentage controls",
-        "expanded reaction ingredients preserve readable names and shipping header without desktop scroll",
-        "capture optimized PI with configured demonstration characters and prices"
+        "capture desktop and mobile review evidence",
+        "primary and secondary navigation share their respective states and page geometry"
       ]
     },
     {
       "file": "browser/app.spec.ts",
       "titles": [
         "component manufacturing recalculates materials and persists selected variant",
-        "market prices stay cached through navigation and repeated manual refresh",
-        "shipping has its own column and never appears in inventory status",
-        "PI purchase exclusions persist and reset without changing forecast cost",
-        "original blueprint list price, removal and restoration share the ledger",
-        "activity tabs follow the full selected chain and present optional reaction formulas"
+        "market prices stay cached through navigation and repeated manual refresh"
       ]
     }
   ],
-  "engine": [
-    "app/workspace.test.ts",
-    "pi-optimizer.test.ts"
-  ]
+  "engine": []
 }
