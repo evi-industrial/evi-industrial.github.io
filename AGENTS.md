@@ -196,3 +196,5 @@ ESI is optional. Bind injected default browser fetch to globalThis; a Node-only 
 - Header notifications use neutral bell and red unread-count badge; reading clears badge, resolved alerts disappear, recurrence counts again, and switching language does not reset read state. Do not hide unresolved diagnostic details or change the calculation engine.
 
 - Clickable live Jita Buy/Sell headers use independent plan-scoped procurement references for each table/tier; global settings supplies defaults only. Do not change sale reference, other tables, manual overrides or historical paid prices. Give names the leftover column width, compact fixed numeric axes, keep row actions. Reaction ingredient dropdown uses fixed widths, local overflow and no row background hover. Preserve existing layout.
+
+- Approved global workspace maximum is 1440px; shared header/content gutter and centered shell apply to all routes including Settings and future Markets. Keep Material name/Build and exact price/Buy-Sell/reset aligned horizontally; local scroll at constrained viewport widths, no page overflow. Do not change pricing semantics or typography merely to widen the shell.
