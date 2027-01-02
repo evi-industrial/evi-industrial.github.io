@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "675327228baaa7025570402dcaf4203f1000d5fa",
-  "focusedRun": "53177451056",
+  "focusedCommit": "e2e441f7fac5807678f104ee66c4ed50cc2de686",
+  "focusedRun": "53258850606",
   "focusedAttempt": "1",
-  "reason": "The responsive Materials composition correction passed the existing focused suite including the previously failing P0 audit. Request unchanged complete release checks and exact candidate visual evidence. Preserve 2:1 wide desktop, full-width intermediate table, accessible mobile local scroll; no test changes. Next only, frozen scope."
+  "reason": "Character reference refinement and legacy descendant button margin root cause correction passed all requested existing SSO and visual regressions. Preserve all original assertions, tolerances and complete suite. Request exact full release verification and candidate-bound visual evidence; Next only."
 }
