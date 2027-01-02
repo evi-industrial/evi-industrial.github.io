@@ -15,6 +15,8 @@ A successful build, functional test or screenshot capture is not visual approval
 
 ## 2. Mandatory design principles
 
+Desktop first (user priority 2027-01-02): optimize desktop workflows and composition at 1440/1024 first; defer nonblocking mobile-only aesthetic polish to a later release. Retain mobile functionality, local scrolling, readable controls, accessibility and existing assertions; record unverified states honestly rather than calling an uninspected capture PASS. This priority does not waive the release gate.
+
 - Balance visual weight, not arbitrary equal boxes. Equivalent peer controls share axes and dimensions; intentional asymmetry must serve content priority or usability. Align optical centers of text, icons and controls as well as measured geometry.
 - Establish one primary result, one clear next action and visible location. Secondary and supporting information must not compete with the primary hierarchy. Use restrained type/color/spacing rather than extra containers.
 - Horizontal-first: evaluate available width before creating another row. Group compatible metrics and controls inline or in proportional grids. Size columns by actual content and importance; never stretch a sparse label/value pair to opposite edges of a wide container. Prefer a compact local group or content-sized columns. A 2:1 main/context layout is useful where appropriate, not compulsory. Do not shrink the workspace or fonts just to force a layout.
