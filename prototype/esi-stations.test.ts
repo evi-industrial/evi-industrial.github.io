@@ -33,3 +33,12 @@ const partial=await collectStationObservations(['1','2'],new Set([4315]),loadInd
 recovered=true;const complete=await collectStationObservations(['1','2'],new Set([4315]),loadIndividual,()=>{},undefined,()=>now);assert.ok(complete.batch);assert.equal(snapshotFor(complete.batch,'60003760',new Set([4315]),now).quantities[34],180);
 const cancelled=new AbortController();cancelled.abort();await assert.rejects(collectStationObservations(['1','2'],new Set([4315]),loadIndividual,()=>assert.fail('Cancelled observation published'),cancelled.signal,()=>now));
 console.log('PASS independent pilot observations, fail-closed aggregate, recovery and cancellation');
+
+ // Nine pilot scenario: two different failures, seven usable location observations,
+ // then retry the two missing revisions while retaining the seven validated ones.
+ const pilots=Array.from({length:9},(_,i)=>String(i+100));
+ const retained=new Map<string,ReturnType<typeof discoverStations>>(),pilotCalls=new Map<string,number>();let restored=false;
+ const readPilot=async(id:string)=>{const known=retained.get(id);if(known)return known;pilotCalls.set(id,(pilotCalls.get(id)??0)+1);if(!restored&&id==='103')throw Error('HTTP 403');if(!restored&&id==='107')throw Error('HTTP 503');const n=Number(id);const one=discoverStations([id],[response(id,[asset(n*10,60003760,'station',n)])],new Set(),now);retained.set(id,one);return one;};
+ const directory:string[]=[];const incomplete=await collectStationObservations(pilots,new Set(),readPilot,x=>directory.push(...x.characters),undefined,()=>now);assert.equal(incomplete.batch,null);assert.equal(directory.length,7);assert.equal(new Set(directory).size,7);
+ restored=true;const full=await collectStationObservations(pilots,new Set(),readPilot,()=>{},undefined,()=>now);assert.ok(full.batch);assert.equal(snapshotFor(full.batch,'60003760',new Set(),now).quantities[34],936);assert.equal([...pilotCalls.values()].reduce((x,y)=>x+y,0),11);assert.equal(pilotCalls.get('103'),2);assert.equal(pilotCalls.get('107'),2);
+ console.log('PASS nine-pilot mixed failures: seven independent observations, no partial aggregate, two missing reads retried in fixture');

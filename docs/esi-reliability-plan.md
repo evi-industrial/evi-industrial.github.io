@@ -44,3 +44,6 @@ Individual asset observations use existing validators, authorization-scoped encr
 
 ## Implementation checkpoint D (initial lifecycle)
 Move character overview ownership from the Settings view to the app lifetime so initial login fetches authorized core overview and later navigation only consumes it. Derive default pilot docked evidence from that owner instead of an extra independent location effect. Keep successful overview fields if a later field fails, with previous observation time and explicit errors; do not persist failed refresh as a confirmed complete snapshot. Colony detail requests run only while Planetary is visible; retain snapshots when leaving. This is a scoped migration, not completion of all R01–R12 checks. Section-dependency and cold/warm request-count audit remains required.
+
+## Stress evidence request
+Extend existing tests (no new test case or relaxed assertion): same 62-path workload with three overlapping consumers, candidate shared budget, p50/p95 measured under synthetic 8ms latency; production 150ms pacing and exact 420/429/520 deadline recovery; warm browser 20 navigations and runs edit; nine individual validated pilot fixtures with two failures and independent recovery. These tests do not prove real ESI or cross-tab authorization behavior. Exact full release gate remains required.

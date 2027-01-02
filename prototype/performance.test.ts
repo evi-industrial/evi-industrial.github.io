@@ -52,3 +52,23 @@ const paths=[...Array.from({length:44},(_,i)=>'/characters/'+(1+i%9)+'/planets/'
  let recoveryCalls=0;const recovery=new EsiBudget(async()=>{recoveryCalls++;return new Response('retry',{status:recoveryCalls===1?503:200});},Date.now,0,false,4,true);
  const failed=await Promise.all([recovery.fetch(target),recovery.fetch(target)]);assert.deepEqual(failed.map(r=>r.status),[503,503]);assert.equal(recoveryCalls,1);assert.equal((await recovery.fetch(target)).status,200);assert.equal(recoveryCalls,2);
  console.log('PASS shared resource identity, response ownership, cancellation and explicit recovery');
+
+ // Exercise the actual coalescing budget on the same 9-character/44-colony workload.
+ // Three simultaneous consumers per unique path; synthetic latency, no real ESI.
+ async function stress(coalesce:boolean){
+  let active=0,peak=0;const calls=new Map<string,number>(),latencies:number[]=[];
+  const guard=new EsiBudget(async input=>{const path=new URL(String(input)).pathname;calls.set(path,(calls.get(path)??0)+1);active++;peak=Math.max(active,peak);await pause(8);active--;return Response.json({ok:true});},Date.now,0,false,4,coalesce);
+  const started=performance.now();await Promise.all(Array.from({length:3},()=>paths.map(async path=>{const t=performance.now();const result=await (await guard.fetchTimed(origin+path,{},25000)).json();assert.equal(result.ok,true);latencies.push(performance.now()-t);})).flat());
+  latencies.sort((a,b)=>a-b);return {ms:Math.round(performance.now()-started),p50:Math.round(latencies[Math.floor(latencies.length*.5)]),p95:Math.round(latencies[Math.floor(latencies.length*.95)]),network:guard.diagnostics().started,unique:calls.size,peak,queued:guard.diagnostics().queued,inFlight:guard.diagnostics().resources?.inFlight??0,perKey:[...calls.values()]};
+ }
+ const stressBaseline=await stress(false),stressCandidate=await stress(true);
+ assert.equal(stressBaseline.network,186);assert.equal(stressCandidate.network,62);assert.equal(stressCandidate.unique,62);assert.ok(stressCandidate.perKey.every(n=>n===1));assert.equal(stressCandidate.peak,4);assert.equal(stressCandidate.queued,0);assert.equal(stressCandidate.inFlight,0);
+ console.log('PERF 9-pilot 44-colony overlapping consumers '+JSON.stringify({baseline:stressBaseline,candidate:stressCandidate}));
+ // Actual production start spacing (150ms), deterministic rate-recovery check.
+ const starts:number[]=[];const paced=new EsiBudget(async()=>{starts.push(performance.now());return new Response('ok');},Date.now,150,false,4,true);
+ await Promise.all(Array.from({length:5},(_,i)=>paced.fetch(origin+'/universe/types/'+(i+1)+'/')));assert.equal(starts.length,5);
+ // Wall-clock millisecond rounding can be less than one ms; no change to pacing.
+ assert.ok(starts.every((t,i)=>!i||t-starts[i-1]>=149),JSON.stringify(starts));
+ console.log('PERF shared admission pacing '+JSON.stringify(starts.slice(1).map((t,i)=>Math.round(t-starts[i]))));
+ for(const status of [420,429,520]){let clock=100000,calls=0;const paused=new EsiBudget(async()=>{calls++;return new Response(null,{status:calls===1?status:200,headers:{'retry-after':'2'}});},()=>clock,0,false,4,true);assert.equal((await paused.fetch(target)).status,status);await assert.rejects(paused.fetch(target));clock+=1999;await assert.rejects(paused.fetch(target));assert.equal(calls,1);clock++;assert.equal((await paused.fetch(target)).status,200);assert.equal(calls,2);}
+ console.log('PASS candidate stress, pacing and authoritative 420/429/520 recovery');
