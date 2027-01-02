@@ -1,18 +1,19 @@
 {
-  "reason": "Run 53183578059 both mocked SSO cases failed the identical balance geometry assertion at esi.spec.ts:104: 9.953125px vs original 8px limit. Local Chromium reproduction using prior packaged CSS plus candidate character styles measured exact failure and traced it to legacy `.account-panel details button` margin-top:8px leaking onto the inline copyable value. Scope legacy spacing to direct standalone actions, not nested buttons; preserve font sizes and centered geometry. Local isolated DOM/CSS diagnostic with margin removed: max 5.953125px top delta, 6px horizontal gap, zero document overflow across ES/EN 1920/1440/1024/390 and two balance magnitudes (16 cases). Re-run original SSO and visual tests; no test source, tolerance or coverage changes. Full CI 53260278049 passed. Its exact artifact has connected cards in Spanish only; English guest screenshots cannot establish the connected card's bilingual visual integrity. Add capture-only expanded/collapsed character screenshots in ES/EN at 1440/1024/390 within existing alternate-path test, restoring locale, viewport and expansion. No application code, existing assertions, expectations, fixture, timeout, tolerance, or selected coverage changed. Verify original focused cases before exact full evidence.",
+  "reason": "User reported 30px column misalignment between Blueprint and Formula tables on published Next. Both reuse identical colgroup; the later formula-only 94px actions width conflicts with the Blueprint 64px width. Unify the action rail, preserving all three actions and existing 1px visual criteria. Local Chromium isolated DOM/CSS diagnostic using prior packaged application CSS reproduces exactly 30px drift and eliminates it to 0px in 12 combinations (ES/EN, 1440/1024/390, empty/populated), zero document overflow; local full app navigation blocked by browser environment. Existing bilingual formula-chain fixture visibly contains both tables and both tiers; extend that existing visual check to assert shared axes, no new case or weakened criteria. Character release full CI 53268383662 already passed, include its focused regressions without changing its application code.",
   "browser": [
+    {
+      "file": "browser/visual.spec.ts",
+      "titles": [
+        "capture open menus and detailed interface states ES",
+        "capture open menus and detailed interface states EN",
+        "capture desktop and mobile review evidence"
+      ]
+    },
     {
       "file": "browser/esi.spec.ts",
       "titles": [
         "isolated mocked production-origin SSO, encrypted vault, station and reload",
         "isolated mocked alternate-path SSO, encrypted vault, station and reload"
-      ]
-    },
-    {
-      "file": "browser/visual.spec.ts",
-      "titles": [
-        "primary and secondary navigation share their respective states and page geometry",
-        "capture desktop and mobile review evidence"
       ]
     }
   ],
