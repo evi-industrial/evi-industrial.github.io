@@ -8,8 +8,8 @@ const ESI='https://esi.evetech.net';
 const validId=(s:string)=>/^[1-9]\d*$/.test(s)&&Number.isSafeInteger(Number(s));
 export class EsiFailure extends Error {
   readonly kind:'auth'|'rate'|'network'|'response'|'revision'|'cancelled';
-  readonly retryAt?:number;
-  constructor(kind:EsiFailure['kind'],retryAt?:number){super('ESI '+kind);this.name='EsiFailure';this.kind=kind;this.retryAt=retryAt;}
+  readonly retryAt?:number;readonly httpStatus?:number;
+  constructor(kind:EsiFailure['kind'],retryAt?:number,httpStatus?:number){super('ESI '+kind);this.name='EsiFailure';this.kind=kind;this.retryAt=retryAt;this.httpStatus=httpStatus;}
 }
 // Transport only. Tokens remain in the authorization provider; do not persist or log them here.
 export class EsiAssets {
@@ -36,17 +36,17 @@ export class EsiAssets {
       if(this.clock()<this.blockedUntil)throw new EsiFailure('rate',this.blockedUntil);
       let r:Response;
       const init:RequestInit={headers:{Authorization:'Bearer '+token,Accept:'application/json'},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal};
-      try{r=this.fetcher===guardedEsiFetch?await sharedEsiBudget.fetchTimed(url,init,25000):await this.fetcher(url,{...init,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)});}catch{throw new EsiFailure(signal?.aborted?'cancelled':'network');}
+      try{r=this.fetcher===guardedEsiFetch?await sharedEsiBudget.fetchTimed(url,init,25000):await this.fetcher(url,{...init,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)});}catch{if(signal?.aborted)throw new EsiFailure('cancelled');const delay=this.fetcher===guardedEsiFetch?sharedEsiBudget.retryDelay():0;if(delay>0)throw new EsiFailure('rate',this.clock()+delay);throw new EsiFailure('network');}
       if(r.status===401&&!renew)continue;
-      if(r.status===401||r.status===403)throw new EsiFailure('auth');
+      if(r.status===401||r.status===403)throw new EsiFailure('auth',undefined,r.status);
       if(r.status===420||r.status===429){
         const retry=r.headers.get('retry-after'),reset=r.headers.get('x-esi-error-limit-reset');
         const seconds=retry!==null?Number(retry):reset!==null?Number(reset):NaN;
         const date=retry===null?NaN:Date.parse(retry);
         const until=Number.isFinite(seconds)&&seconds>=0?this.clock()+Math.max(1,seconds)*1000:Number.isFinite(date)?Math.max(this.clock()+1000,date):this.clock()+60000;
-        this.blockedUntil=Math.max(this.blockedUntil,until);throw new EsiFailure('rate',this.blockedUntil);
+        this.blockedUntil=Math.max(this.blockedUntil,until);throw new EsiFailure('rate',this.blockedUntil,r.status);
       }
-      if(!r.ok)throw new EsiFailure('response');
+      if(!r.ok)throw new EsiFailure('response',undefined,r.status);
       const pages=Number(r.headers.get('x-pages')),lastModified=r.headers.get('last-modified')??'',expiresAt=cacheExpiry(r.headers,this.clock());
       if(!Number.isSafeInteger(pages)||pages<1||pages>10000||!Number.isFinite(Date.parse(lastModified))||!Number.isFinite(expiresAt))throw new EsiFailure('revision');
       let assets:unknown;try{assets=await r.json();}catch{throw new EsiFailure('response');}

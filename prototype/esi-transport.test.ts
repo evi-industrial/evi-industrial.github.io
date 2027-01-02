@@ -30,3 +30,6 @@ assert.deepEqual(published,['new station']);assert.deepEqual(errors,[]);
 console.log('PASS ESI transport and latest-selection checks');
 
 await transport.character('1');assert.equal(calls.length,2);
+
+const temporaryFailure=new EsiAssets(access,async()=>new Response(null,{status:503}),()=>now);await assert.rejects(temporaryFailure.character('1'),(e:unknown)=>e instanceof EsiFailure&&e.kind==='response'&&e.httpStatus===503);
+const forbidden=new EsiAssets(access,async()=>new Response(null,{status:403}),()=>now);await assert.rejects(forbidden.character('1'),(e:unknown)=>e instanceof EsiFailure&&e.kind==='auth'&&e.httpStatus===403);
