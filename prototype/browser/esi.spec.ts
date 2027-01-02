@@ -105,6 +105,23 @@ for(const alternate of [false,true]) test('isolated mocked '+(alternate?'alterna
   await page.locator('.character-workspace').screenshot({path:'visual-review/characters-connected-'+(alternate?'next':'root')+'-'+width+'.png',animations:'disabled'});
  }
  await page.setViewportSize(originalViewport);
+ // Capture-only: the connected character card must be visually reviewable in both languages.
+ // Preserve the original test, assertions, fixture, viewport, locale and expansion state.
+ if(alternate){
+  const workspace=page.locator('.character-workspace');
+  for(const locale of ['ES','EN']){
+   await page.locator('.language-toggle').getByRole('button',{name:locale,exact:true}).click();
+   for(const width of [1440,1024,390]){
+    await page.setViewportSize({width,height:960});
+    await workspace.screenshot({path:'visual-review/characters-connected-expanded-'+locale+'-'+width+'.png',animations:'disabled'});
+    await page.locator('.character-summary .character-name').click();
+    await workspace.screenshot({path:'visual-review/characters-connected-collapsed-'+locale+'-'+width+'.png',animations:'disabled'});
+    await page.locator('.character-summary .character-name').click();
+   }
+  }
+  await page.locator('.language-toggle').getByRole('button',{name:'ES',exact:true}).click();
+  await page.setViewportSize(originalViewport);
+ }
  await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await expect(page.getByText('Inventario confirmado',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Estación de inventario',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Estación de inventario',{exact:true}).locator('option:checked')).toHaveText('Jita fixture station');await page.locator('.settings-nav').getByRole('button',{name:'Estaciones',exact:true}).click();await expect(page.getByLabel('Estación',{exact:true})).toHaveValue('60003760');await expect(page.getByLabel('Estación',{exact:true}).locator('option[value="1000000000001"]')).toHaveText('HY-RWO - Fixture Sotiyo');const lookup=page.locator('.station-lookup');await page.getByRole('button',{name:'Buscar Estaciones',exact:true}).click();await lookup.getByLabel('Nombre o ID de estación',{exact:true}).fill('1000000000002');await lookup.getByRole('button',{name:'Buscar',exact:true}).click();await expect(page.getByLabel('Estación',{exact:true}).locator('option[value="1000000000002"]')).toHaveText('HY-RWO - Fixture Tatara');await page.locator('.facility-tabs').getByRole('button',{name:'Reacciones',exact:true}).click();await expect(page.getByLabel('Estación',{exact:true})).toHaveValue('');await page.getByRole('button',{name:'Buscar Estaciones',exact:true}).click();await expect(lookup.getByLabel('Nombre o ID de estación',{exact:true})).toHaveValue('');await lookup.getByLabel('Nombre o ID de estación',{exact:true}).fill('1000000000002');await lookup.getByRole('button',{name:'Buscar',exact:true}).click();await expect(page.getByLabel('Estación',{exact:true}).locator('option[value="1000000000002"]')).toHaveText('HY-RWO - Fixture Tatara');await page.getByLabel('Estación',{exact:true}).selectOption('1000000000002');await expect(page.getByLabel('Estructura',{exact:true})).toHaveValue('Tatara');await expect(page.getByLabel('Rigs',{exact:true})).toHaveValue('');await expect(page.getByLabel('Impuesto de estación (%)',{exact:true})).toHaveValue('');await page.locator('.facility-tabs').getByRole('button',{name:'Fabricación',exact:true}).click();await page.getByRole('button',{name:'Buscar Estaciones',exact:true}).click();await expect(lookup.getByLabel('Nombre o ID de estación',{exact:true})).toHaveValue('1000000000002');await lookup.getByLabel('Nombre o ID de estación',{exact:true}).fill('');await page.locator('.settings-nav').getByRole('button',{name:'Inventario',exact:true}).click();await expect(page.getByLabel('Estación de inventario',{exact:true}).locator('option[value="1000000000001"],option[value="1000000000002"]')).toHaveCount(0);await page.locator('.settings-nav').getByRole('button',{name:'Personajes',exact:true}).click();
  await expect(page.locator('.character-summary-colonies')).toHaveCount(0);await expect(page.locator('.character-pi-count')).toContainText('1 / 5');await page.locator('.brand-home').click();await page.locator('.header-account .profile-link').click();await expect(page.locator('.character-profile-popover')).toBeVisible();await page.locator('.character-profile-popover').getByRole('button',{name:'Ajustes del Personaje',exact:true}).click();await expect(page.getByRole('heading',{name:'Personajes',exact:true})).toBeVisible();
