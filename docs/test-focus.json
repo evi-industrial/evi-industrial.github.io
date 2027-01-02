@@ -1,5 +1,5 @@
 {
-  "reason": "User-provided character card reference, Jan 1 2027: stronger identity, active pilot status beside observation, larger green balance, matched action sizes, clearer section labels and compact industry metrics. Preserve all information/actions, inline balance label geometry from prior approval, six-colony strip, disclosure, ESI data and all existing tests/tolerances. Verify existing SSO/character geometry and navigation cases.",
+  "reason": "Run 53183578059 both mocked SSO cases failed the identical balance geometry assertion at esi.spec.ts:104: 9.953125px vs original 8px limit. Local Chromium reproduction using prior packaged CSS plus candidate character styles measured exact failure and traced it to legacy `.account-panel details button` margin-top:8px leaking onto the inline copyable value. Scope legacy spacing to direct standalone actions, not nested buttons; preserve font sizes and centered geometry. Local isolated DOM/CSS diagnostic with margin removed: max 5.953125px top delta, 6px horizontal gap, zero document overflow across ES/EN 1920/1440/1024/390 and two balance magnitudes (16 cases). Re-run original SSO and visual tests; no test source, tolerance or coverage changes.",
   "browser": [
     {
       "file": "browser/esi.spec.ts",
