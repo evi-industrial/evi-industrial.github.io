@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "692f16a4179798ed7a8cbab68ee3baa16400e6c7",
-  "focusedRun": "53269168037",
+  "focusedCommit": "a79846fa5f346507cc454a243984ef0744be3948",
+  "focusedRun": "53293139398",
   "focusedAttempt": "1",
-  "reason": "User authorizes Next release. Blueprint/Formula shared column axes and existing Character SSO regressions passed focused run 53269168037. Prior exact full Character candidate 6dcde08 passed 53268383662; new CSS correction requires exact full release checks and bilingual visual evidence. Preserve all acceptance checks, freeze scope, Next only."
+  "reason": "Approved ESI reliability scope frozen. Stress and browser checks passed run 53288426856, exact-source focused gate passed run 53293139398. Request single full release validation of stable candidate; preserve existing engine/browser and visual gates. Next only; no production promotion for this ESI release. Real ESI incident and independent external audit remain unverified."
 }
