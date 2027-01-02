@@ -1,27 +1,7 @@
 {
-  "reason": "Approved ESI architecture phase A/B: existing shared budget owns in-flight identical GETs, isolated auth headers, per-consumer cancellation and clean recovery; public industry network deadline after admission. Compare same synthetic 20 concurrent reads with and without coalescing; keep established queue, protocol and browser regressions. No production changes. Phase C: individually validate and retain pilot asset batches; expose partial station directory evidence without confirming aggregate stock; retry only missing/expired individual observations. Test simulated one-pilot HTTP 503 and complete recovery; original inventory/SSO and financial assertions remain. Phase D: single app-lifetime character overview ownership, eliminate redundant main docked effect, keep previous observed fields when refresh fails and defer hidden colony details. Retain existing browser checks and cache accounting. Stress extension: actual shared coordinator over 186 intents/62 distinct paths, four lanes, production pacing, three rate codes, nine pilot mixed failures, warm browser twenty navigations. No application code changes, existing assertions preserved. Run 53285494741: both SSO cases passed, new warm navigation check stopped on strict-mode ambiguity (FAQ includes four additional Diseño links). Scope return to the named primary navigation; retain all 20 transitions, zero-request assertions and timing bounds. No application change or relaxed acceptance.",
-  "browser": [
-    {
-      "file": "browser/esi.spec.ts",
-      "titles": [
-        "isolated mocked production-origin SSO, encrypted vault, station and reload",
-        "isolated mocked alternate-path SSO, encrypted vault, station and reload"
-      ]
-    },
-    {
-      "file": "browser/performance.spec.ts",
-      "titles": [
-        "cold price revisions render progressively; warm startup does not request quotes again"
-      ]
-    }
-  ],
+  "reason": "Release gate requires focused evidence on exact source SHA. Successful run 53288426856 at a3f95d9 covered all planned stress and browser tests; verified sole intervening diff is non-executable .agents/skills/industry-workflow/SKILL.md. Reuse that evidence; run only the existing coordinator stress engine file to satisfy the exact-SHA gate, then one full stable-candidate validation. No application changes or relaxed tests.",
+  "browser": [],
   "engine": [
-    "performance.test.ts",
-    "esi-transport.test.ts",
-    "esi-character.test.ts",
-    "esi-stations.test.ts",
-    "esi-production-assets.test.ts",
-    "industry-data.test.ts",
-    "market.test.ts"
+    "performance.test.ts"
   ]
 }
