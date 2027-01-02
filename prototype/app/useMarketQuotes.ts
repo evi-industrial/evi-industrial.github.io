@@ -15,7 +15,7 @@ export function useMarketQuotes(market:JitaMarket,key:string,enabled:boolean,ext
  useEffect(()=>{if(!enabled||!key)return;
   const ctrl=new AbortController(),revision=version+':'+externalVersion,explicit=revision!==previousVersion.current;previousVersion.current=revision;
   const snapshot=market.retained(ids);
-  const at=Date.now();const requested=explicit?ids:ids.filter(id=>{const q=snapshot.get(id),last=attempted.current.get(id);if(requireFresh&&q&&q.expiresAt<=at)return last===undefined||at-last>=60000;return last===undefined&&(!q||at-q.observedAt>=priceReuseMs);});let timer:ReturnType<typeof setTimeout>|undefined;
+  const at=Date.now();const requested=explicit?ids:ids.filter(id=>{const q=snapshot.get(id),last=attempted.current.get(id);if(last!==undefined&&at-last<60000)return false;return !q||q.expiresAt<=at&&(requireFresh||at-q.observedAt>=priceReuseMs);});let timer:ReturnType<typeof setTimeout>|undefined;
   const warm=snapshot.size===ids.length;
   const publish=(finished:boolean)=>{if(ctrl.signal.aborted)return;const q=new Map(snapshot),status=finished?statusFor(q,ids.length):'loading';setState(old=>{const same=old.key===key&&sameQuotes(old.quotes,q);return same&&old.status===status?old:{key,quotes:same?old.quotes:q,status};});};
   if(!requested.length){publish(true);return;}

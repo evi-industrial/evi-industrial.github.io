@@ -1,21 +1,25 @@
 {
-  "reason": "User reported 30px column misalignment between Blueprint and Formula tables on published Next. Both reuse identical colgroup; the later formula-only 94px actions width conflicts with the Blueprint 64px width. Unify the action rail, preserving all three actions and existing 1px visual criteria. Local Chromium isolated DOM/CSS diagnostic using prior packaged application CSS reproduces exactly 30px drift and eliminates it to 0px in 12 combinations (ES/EN, 1440/1024/390, empty/populated), zero document overflow; local full app navigation blocked by browser environment. Existing bilingual formula-chain fixture visibly contains both tables and both tiers; extend that existing visual check to assert shared axes, no new case or weakened criteria. Character release full CI 53268383662 already passed, include its focused regressions without changing its application code.",
+  "reason": "User requested initial character download followed by cached scoped on-demand refresh. Repair station refresh no-op when no station selected; add independent list retry and visible progress/failure, retaining known candidates. Failed source modules may retry only relevant inventory/industry groups; existing caches and ESI rate budget remain in force. Quote key interaction can retry expired/missing data after cooldown rather than permanent attempted suppression. Existing full ESI browser cases and market/ESI engine cases; no test or tolerance weakening. Real friend's HTTP failure unknown.",
   "browser": [
-    {
-      "file": "browser/visual.spec.ts",
-      "titles": [
-        "capture open menus and detailed interface states ES",
-        "capture open menus and detailed interface states EN",
-        "capture desktop and mobile review evidence"
-      ]
-    },
     {
       "file": "browser/esi.spec.ts",
       "titles": [
         "isolated mocked production-origin SSO, encrypted vault, station and reload",
         "isolated mocked alternate-path SSO, encrypted vault, station and reload"
       ]
+    },
+    {
+      "file": "browser/visual.spec.ts",
+      "titles": [
+        "primary and secondary navigation share their respective states and page geometry",
+        "capture desktop and mobile review evidence"
+      ]
     }
   ],
-  "engine": []
+  "engine": [
+    "esi-character.test.ts",
+    "esi-stations.test.ts",
+    "esi-transport.test.ts",
+    "market.test.ts"
+  ]
 }
