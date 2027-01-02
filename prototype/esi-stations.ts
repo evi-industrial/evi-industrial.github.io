@@ -40,6 +40,21 @@ export async function loadStations(api:EsiAssets,ids:readonly string[],blueprint
  return discoverStations(characters,responses,blueprints,clock());
 }
 
+// Individual observations are independent, but accounting requires a complete coherent group.
+// The callback publishes display evidence only. A failed pilot never becomes zero stock.
+export async function collectStationObservations(ids:readonly string[],blueprints:ReadonlySet<number>,read:(id:string)=>Promise<StationBatch>,onObservation:(batch:StationBatch)=>void,signal?:AbortSignal,clock=Date.now){
+ const characters=[...new Set(ids)].sort();
+ const outcomes=await mapConcurrent(characters,4,async id=>{
+  try{const batch=await read(id);if(signal?.aborted)throw Error('Cancelled station discovery');const valid=discoverStations([id],batch.responses,blueprints,clock());if(valid.expiresAt!==batch.expiresAt)throw Error('Cache revision mismatch');onObservation(valid);return {batch:valid,error:null};}
+  catch(error){return {batch:null,error};}
+ });
+ if(signal?.aborted)throw Error('Cancelled station discovery');
+ const failed=outcomes.find(x=>!x.batch);
+ if(failed)return {batch:null,error:failed.error??Error('Incomplete station discovery')};
+ try{return {batch:discoverStations(characters,outcomes.flatMap(x=>x.batch!.responses),blueprints,clock()),error:null};}
+ catch(error){return {batch:null,error};}
+}
+
 // Industrial location discovery is separate from verified personal loose-hangar stock.
 export function stationCandidate(id:string,characterIds:readonly string[]=[]):StationCandidate|null{
  const n=Number(id);if(!/^[1-9]\d*$/.test(id)||!Number.isSafeInteger(n))return null;

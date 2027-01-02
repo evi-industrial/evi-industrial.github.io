@@ -25,3 +25,11 @@ const stale=retainedStationSnapshot(batch,'60003760',new Set([4315]),now,now+100
 import {stationExtraAssets} from './esi-stations.ts';
 const treeBatch=discoverStations(['1','2'],[response('1',[asset(100,60003760,'station',100),asset(101,60003760,'station',1,{type_id:3293,is_singleton:true}),asset(102,101,'item',250,{location_flag:'Cargo'}),asset(103,101,'item',1,{type_id:3293,is_singleton:true}),asset(104,103,'item',10,{location_flag:'Cargo'}),asset(105,60003760,'station',1,{type_id:4315,is_blueprint_copy:true}),asset(106,60003761,'station',99)]),response('2',[asset(200,60003760,'station',20)])],new Set([4315]),now);
 const extras=stationExtraAssets(treeBatch,'60003760',new Set([4315]));assert.equal(snapshotFor(treeBatch,'60003760',new Set([4315]),now).quantities[34],120);assert.equal(extras.find(x=>x.quantity===250)?.path[0].id,101);assert.deepEqual(extras.find(x=>x.quantity===10)?.path.map(x=>x.id),[101,103]);assert.equal(extras.filter(x=>x.typeId===4315).length,1);assert.equal(extras.some(x=>x.quantity===99),false);assert.equal(extras.some(x=>x.quantity===100),false);assert.equal(stationExtraAssets(treeBatch,'60003761',new Set([4315])).length,0);
+
+import {collectStationObservations} from './esi-stations.ts';
+const observed:string[]=[];let recovered=false;
+const loadIndividual=async(id:string)=>{if(id==='2'&&!recovered)throw Error('HTTP 503');return discoverStations([id],[id==='1'?a:b],new Set([4315]),now);};
+const partial=await collectStationObservations(['1','2'],new Set([4315]),loadIndividual,s=>observed.push(...s.characters),undefined,()=>now);assert.equal(partial.batch,null);assert.deepEqual(observed,['1']);assert.ok(partial.error instanceof Error);
+recovered=true;const complete=await collectStationObservations(['1','2'],new Set([4315]),loadIndividual,()=>{},undefined,()=>now);assert.ok(complete.batch);assert.equal(snapshotFor(complete.batch,'60003760',new Set([4315]),now).quantities[34],180);
+const cancelled=new AbortController();cancelled.abort();await assert.rejects(collectStationObservations(['1','2'],new Set([4315]),loadIndividual,()=>assert.fail('Cancelled observation published'),cancelled.signal,()=>now));
+console.log('PASS independent pilot observations, fail-closed aggregate, recovery and cancellation');
