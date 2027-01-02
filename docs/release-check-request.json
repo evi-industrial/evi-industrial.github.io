@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "e2e441f7fac5807678f104ee66c4ed50cc2de686",
-  "focusedRun": "53258850606",
+  "focusedCommit": "34063343b074b42dee3d237a713b5096d31fb395",
+  "focusedRun": "53267489537",
   "focusedAttempt": "1",
-  "reason": "Character reference refinement and legacy descendant button margin root cause correction passed all requested existing SSO and visual regressions. Preserve all original assertions, tolerances and complete suite. Request exact full release verification and candidate-bound visual evidence; Next only."
+  "reason": "Character application full CI 53260278049 passed. Capture-only addition for bilingual connected card evidence passed existing focused tests in 53267489537. Request exact release artifact with expanded/collapsed ES/EN views; no application changes or acceptance assertion changes. Freeze scope. Next only."
 }
