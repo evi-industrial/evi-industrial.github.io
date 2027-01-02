@@ -41,3 +41,6 @@ First reversible slice: retain transport, protocol validators and encrypted cach
 
 ## Implementation checkpoint C
 Individual asset observations use existing validators, authorization-scoped encrypted vault entries and in-memory reuse. A successful pilot contributes station directory evidence even if another pilot fails. Group accounting still requires a complete valid batch; partial locations are labelled unconfirmed, not stock. Existing complete-batch cache remains compatible; no new public private-data cache. Verify the new independent observation tests and application browser regression before declaring R04/R07 passed.
+
+## Implementation checkpoint D (initial lifecycle)
+Move character overview ownership from the Settings view to the app lifetime so initial login fetches authorized core overview and later navigation only consumes it. Derive default pilot docked evidence from that owner instead of an extra independent location effect. Keep successful overview fields if a later field fails, with previous observation time and explicit errors; do not persist failed refresh as a confirmed complete snapshot. Colony detail requests run only while Planetary is visible; retain snapshots when leaving. This is a scoped migration, not completion of all R01–R12 checks. Section-dependency and cold/warm request-count audit remains required.

@@ -4,12 +4,11 @@ import {blueprintScope,planetScope,jobScope} from '../esi-production-assets.ts';
 import {assetScope} from '../accounts.ts';
 import {Value,ItemIcon} from './components.tsx';
 import {planetNames} from './PIMonitor.tsx';
-import {useCharacterOverview} from './useCharacterOverview.ts';
+import type {useCharacterOverview} from './useCharacterOverview.ts';
 import {locationScope,shipScope,walletScope,implantScope} from '../esi-character.ts';
 type T=(es:string,en:string)=>string;
-export function AccountPanel({esi,selection,productionPilot,choosePilot,save,copy,t,names,openPlanetary,visible}:{esi:ReturnType<typeof useEsi>;selection?:EsiSelection;productionPilot?:string;choosePilot:(id:string)=>void;save:(s:EsiSelection)=>void;copy:(s:string)=>void;t:T;names:ReadonlyMap<number,string>;openPlanetary:(id:string)=>void;visible:boolean}){
+export function AccountPanel({esi,overview,selection,productionPilot,choosePilot,save,copy,t,names,openPlanetary}:{esi:ReturnType<typeof useEsi>;overview:ReturnType<typeof useCharacterOverview>;selection?:EsiSelection;productionPilot?:string;choosePilot:(id:string)=>void;save:(s:EsiSelection)=>void;copy:(s:string)=>void;t:T;names:ReadonlyMap<number,string>;openPlanetary:(id:string)=>void}){
  const [removing,setRemoving]=useState<string|null>(null),[expanded,setExpanded]=useState<string[]>([]);
- const overview=useCharacterOverview(esi.characters,visible&&esi.enabled&&esi.accountStatus==='ready',names,esi.characterRefreshVersion);
  const missing=(c:{scopes:string[]},scope:string,failed:boolean)=>!c.scopes.includes(scope)?t('Sin permiso','Not authorized'):failed?t('No disponible','Unavailable'):t('Pendiente','Pending');
  const current=selection?.characterIds??esi.characters.filter(c=>c.scopes.includes(assetScope)).map(c=>c.id);
  return <section className="account-panel"><div className="heading"><h2>{t('Personajes','Characters')}</h2><div className="plan-row-actions">{esi.characters.length>0&&<button type="button" onClick={esi.refreshCharacters}>{t('Consultar Personajes','Pull Character Data')}</button>}<button disabled={!esi.enabled||esi.accountStatus==='loading'||esi.loginPending} onClick={()=>void esi.login()}>{esi.loginPending?t('Conectando…','Connecting…'):esi.characters.length?t('Añadir Personaje','Add Character'):t('Entrar con EVE','Sign in with EVE')}</button></div></div>

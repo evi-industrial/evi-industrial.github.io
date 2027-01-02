@@ -21,6 +21,7 @@ export function PlanetaryPage({visible,settings,profiles,esi,save,t,names,recipe
  const entryKey=entries.map(e=>e.key+':'+e.c.scopes.join(',')).sort().join('|');
  useEffect(()=>{snapshots.current.clear();setResults({});setFailures({});setPending({});setSelected(null);},[fingerprint]);
  useEffect(()=>{
+ if(!visible)return;
  const ctrl=new AbortController(),explicit=previousRefresh.current!==esi.planetaryRefreshVersion;previousRefresh.current=esi.planetaryRefreshVersion;
  const active=new Map<string,Promise<void>>();let epoch:string|null=null,ready=false,timer:ReturnType<typeof setTimeout>|undefined;const requested=new Set<string>();
  const publish=()=>{if(!ctrl.signal.aborted){setResults(Object.fromEntries(snapshots.current));setNow(Date.now());}};
@@ -42,7 +43,7 @@ export function PlanetaryPage({visible,settings,profiles,esi,save,t,names,recipe
  await Promise.all(Array.from({length:Math.min(3,needed.length)},worker));if(ctrl.signal.aborted)return;if(timer!==undefined)clearTimeout(timer);timer=undefined;publish();setRefreshing(false);if(!entries.length&&esi.characters.length)return;
  const alerts=entries.flatMap(e=>{const r=snapshots.current.get(e.key);if(!r)return [];const ends=r.pins.flatMap(p=>p.extractor&&p.expiry!==null?[p.expiry]:[]);return ends.length?[{key:e.key,label:e.c.name+' · '+(r.name??e.p.type),expiresAt:r.expiresAt,programEnd:Math.min(...ends)}]:[];});onPlanetAlerts({fingerprint,entries:alerts});
  };void load();return()=>{ctrl.abort();if(timer!==undefined)clearTimeout(timer);inspectRef.current=()=>{};};
- },[fingerprint,entryKey,esi.planetaryRefreshVersion]);
+ },[fingerprint,entryKey,esi.planetaryRefreshVersion,visible]);
  useEffect(()=>{if(!visible){returnKey.current=null;setSelected(null);return;}setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),60000);return()=>clearInterval(timer);},[visible]);
  const open=(key:string)=>{inspectRef.current(key);returnKey.current=key;returnScroll.current=window.scrollY;setSelected(key);window.scrollTo(0,0);};
  useEffect(()=>{if(!selected&&returnKey.current){const key=returnKey.current;returnKey.current=null;document.querySelector<HTMLElement>('[data-planet-key="'+CSS.escape(key)+'"]')?.focus({preventScroll:true});window.scrollTo(0,returnScroll.current);}},[selected]);
