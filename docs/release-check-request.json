@@ -1,6 +1,6 @@
 {
-  "focusedCommit": "34063343b074b42dee3d237a713b5096d31fb395",
-  "focusedRun": "53267489537",
+  "focusedCommit": "692f16a4179798ed7a8cbab68ee3baa16400e6c7",
+  "focusedRun": "53269168037",
   "focusedAttempt": "1",
-  "reason": "Character application full CI 53260278049 passed. Capture-only addition for bilingual connected card evidence passed existing focused tests in 53267489537. Request exact release artifact with expanded/collapsed ES/EN views; no application changes or acceptance assertion changes. Freeze scope. Next only."
+  "reason": "User authorizes Next release. Blueprint/Formula shared column axes and existing Character SSO regressions passed focused run 53269168037. Prior exact full Character candidate 6dcde08 passed 53268383662; new CSS correction requires exact full release checks and bilingual visual evidence. Preserve all acceptance checks, freeze scope, Next only."
 }
