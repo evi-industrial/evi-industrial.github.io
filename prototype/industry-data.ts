@@ -20,7 +20,7 @@ export class PublicIndustry{
   if(signal?.aborted||this.clock()<this.blockedUntil)throw Error('Industry request paused');
   if(this.cache&&this.cache.expiresAt>this.clock())return this.cache;
   const load=async(path:string)=>{const existing=this.endpointCache.get(path);if(existing&&existing.expires>this.clock())return existing;if(this.clock()<this.blockedUntil)throw Error('Industry request paused');const url=new URL(path,'https://esi.evetech.net');url.searchParams.set('compatibility_date','2026-12-23');url.searchParams.set('user_agent','EVE Industry Manager (https://evi-industrial.github.io/)');
-   const timeout=AbortSignal.timeout(25000);const r=await this.fetcher(url,{credentials:'omit',redirect:'error',cache:'default',referrerPolicy:'no-referrer',signal:signal?AbortSignal.any([signal,timeout]):timeout});
+   const init:RequestInit={credentials:'omit',redirect:'error',cache:'default',referrerPolicy:'no-referrer',signal};const r=this.fetcher===guardedEsiFetch?await sharedEsiBudget.fetchTimed(url,init,25000):await this.fetcher(url,{...init,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(25000)]):AbortSignal.timeout(25000)});
    if(r.status===420||r.status===429){const seconds=Number(r.headers.get('retry-after')??r.headers.get('x-esi-error-limit-reset')??'60');this.blockedUntil=this.clock()+(Number.isFinite(seconds)?Math.max(1,seconds):60)*1000;throw Error('Industry rate limited');}
    if(!r.ok)throw Error('Industry HTTP '+r.status);
    const expires=cacheExpiry(r.headers,this.clock());if(!Number.isFinite(expires)||expires<=this.clock())throw Error('Industry revision unknown');

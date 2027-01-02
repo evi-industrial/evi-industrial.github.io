@@ -1,5 +1,5 @@
 # ESI reliability — proposed architecture and acceptance contract
-Status: PROPOSED, awaiting user's confirmation of objective and three assumptions. No architectural implementation authorized by this document.
+Status: APPROVED by user, implementation in progress. Scope and three assumptions accepted; production release remains separately gated.
 Baseline: source 8b557c4e8181b89322d7becc4a1fff04e1e79ea4; focused run 53280984066 passed for the existing scoped refresh and simulated HTTP 503 recovery patch. Real friend's HTTP response, endpoint, permissions and session logs remain unknown. Independent external review: NOT PERFORMED (no independent model-provider reviewer available in the present tools).
 
 ## Objective and assumptions
@@ -35,3 +35,6 @@ E. Stress and release: run targeted checks first; compare baseline/candidate und
 - R12 Release: exact candidate evidence and scope reviewed, independent external audit status explicit; no staging/root changes without existing gates and user approval.
 
 Stop condition: all agreed mandatory checks verified; unresolved evidence declared; no unrelated UI polish or new optional features in this scope. Markets remains next product module after this reliability block if user confirms priority.
+
+## Implementation checkpoint A/B
+First reversible slice: retain transport, protocol validators and encrypted caches; centralize concurrent identical GET ownership inside the existing shared budget, without a second scheduler. Keys use normalized URL and exact request semantics including authorization headers, only in memory until settlement; no keys or credentials in diagnostics. Different credentials never share private responses. Abort only when the last consumer leaves; late abandoned flights cannot replace new flights. Public industry deadline starts after admission. Existing synthetic workload remains the baseline; new identical 20-intent trial compares network counts under same fake latency. No claim of measured real ESI savings or completed cross-tab private resource coordination. R01–R12 remain open until full evidence.

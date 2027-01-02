@@ -1,5 +1,5 @@
 {
-  "reason": "User requested initial character download followed by cached scoped on-demand refresh. Repair station refresh no-op when no station selected; add independent list retry and visible progress/failure, retaining known candidates. Failed source modules may retry only relevant inventory/industry groups; existing caches and ESI rate budget remain in force. Quote key interaction can retry expired/missing data after cooldown rather than permanent attempted suppression. Existing full ESI browser cases and market/ESI engine cases; no test or tolerance weakening. Real friend's HTTP failure unknown. Add sanitized inventory failure details and regressions in existing alternate-path SSO: initial HTTP 503 inventory failure recovered by inventory-only pull; first industrial structure metadata 503 recovered by station-only pull without another asset download or login. Preserve original successful cases and test count. Record scoped initial/download policy in performance skill.",
+  "reason": "Approved ESI architecture phase A/B: existing shared budget owns in-flight identical GETs, isolated auth headers, per-consumer cancellation and clean recovery; public industry network deadline after admission. Compare same synthetic 20 concurrent reads with and without coalescing; keep established queue, protocol and browser regressions. No production changes.",
   "browser": [
     {
       "file": "browser/esi.spec.ts",
@@ -9,17 +9,19 @@
       ]
     },
     {
-      "file": "browser/visual.spec.ts",
+      "file": "browser/performance.spec.ts",
       "titles": [
-        "primary and secondary navigation share their respective states and page geometry",
-        "capture desktop and mobile review evidence"
+        "cold price revisions render progressively; warm startup does not request quotes again"
       ]
     }
   ],
   "engine": [
+    "performance.test.ts",
+    "esi-transport.test.ts",
     "esi-character.test.ts",
     "esi-stations.test.ts",
-    "esi-transport.test.ts",
+    "esi-production-assets.test.ts",
+    "industry-data.test.ts",
     "market.test.ts"
   ]
 }

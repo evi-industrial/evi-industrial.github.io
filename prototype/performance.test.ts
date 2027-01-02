@@ -30,3 +30,25 @@ const origin='https://esi.evetech.net';const first=priority.fetch(origin+'/unive
 // Representative workload: 9 asset revisions, 44 colonies and 9 cosmetic lookups share four lanes.
 let activeRequests=0,maxActive=0;const requests:string[]=[];const workload=new EsiBudget(async input=>{activeRequests++;maxActive=Math.max(activeRequests,maxActive);requests.push(new URL(String(input)).pathname);await pause(4);activeRequests--;return new Response('ok');},Date.now,0,false,4);
 const paths=[...Array.from({length:44},(_,i)=>'/characters/'+(1+i%9)+'/planets/'+(i+100)+'/'),...Array.from({length:9},(_,i)=>'/universe/systems/'+(i+1000)+'/'),...Array.from({length:9},(_,i)=>'/characters/'+(i+1)+'/assets/')];await Promise.all(paths.map(path=>workload.fetch(origin+path)));assert.equal(maxActive,4);assert.equal(new Set(requests).size,62);assert.equal(workload.diagnostics().queued,0);assert.ok(requests.slice(4,13).every(path=>path.endsWith('/assets/')));console.log('PERF 9-character / 44-colony simulated queue '+JSON.stringify(workload.diagnostics()));
+
+ // Identical workload, baseline versus shared resource manager; simulated traffic, not live ESI.
+ async function duplicateTrial(coalesce:boolean){
+  let network=0;const guard=new EsiBudget(async()=>{network++;await pause(15);return Response.json({value:42});},Date.now,0,false,4,coalesce);
+  const start=performance.now();const results=await Promise.all(Array.from({length:20},()=>guard.fetchTimed(origin+'/characters/1/location/',{headers:{Authorization:'Bearer fixture-a'}},25000).then(r=>r.json())));
+  assert.ok(results.every(x=>x.value===42));return {network,ms:Math.round(performance.now()-start),diagnostics:guard.diagnostics()};
+ }
+ const duplicateBaseline=await duplicateTrial(false),duplicateCandidate=await duplicateTrial(true);assert.equal(duplicateBaseline.network,20);assert.equal(duplicateCandidate.network,1);assert.equal(duplicateCandidate.diagnostics.resources?.shared,19);console.log('PERF identical concurrent resource baseline/candidate '+JSON.stringify({duplicateBaseline,duplicateCandidate}));
+ // Authorization, endpoint parameters and different HTTP freshness modes cannot share a response.
+ let distinct=0;const scoped=new EsiBudget(async(_u,init)=>{distinct++;await pause(5);return new Response(new Headers(init?.headers).get('authorization')??'public');},Date.now,0,false,4,true);
+ const target=origin+'/universe/structures/1000000000001/';
+ const read=(token:string,query='',cache:RequestCache='no-store')=>scoped.fetchTimed(target+query,{headers:{Authorization:token},cache},25000).then(r=>r.text());
+ assert.deepEqual(await Promise.all([read('Bearer a','?b=2&a=1'),read('Bearer a','?a=1&b=2'),read('Bearer b','?a=1&b=2'),read('Bearer a','?a=2&b=2'),read('Bearer a','?a=1&b=2','default')]),['Bearer a','Bearer a','Bearer b','Bearer a','Bearer a']);assert.equal(distinct,4);
+ const exported=JSON.stringify(scoped.diagnostics());assert.ok(!exported.includes('Bearer')&&!exported.includes('1000000000001'));
+ // One cancelled consumer cannot abort a surviving consumer.
+ let sharedCalls=0;const shared=new EsiBudget(async(_u,init)=>{sharedCalls++;await pause(15);assert.ok(!init?.signal?.aborted);return new Response('survivor');},Date.now,0,false,1,true);
+ const stop=new AbortController(),abandoned=shared.fetchTimed(target,{signal:stop.signal},25000),survivor=shared.fetchTimed(target,{},25000);stop.abort();await assert.rejects(abandoned);assert.equal(await (await survivor).text(),'survivor');assert.equal(sharedCalls,1);assert.equal(shared.diagnostics().resources?.inFlight,0);
+ // Entire abandoned flight is cancelled; a new intent is not attached to the cancelled generation.
+ const allStop=new AbortController();const gone=shared.fetchTimed(target,{signal:allStop.signal},25000);allStop.abort();await assert.rejects(gone);assert.equal(await (await shared.fetchTimed(target,{},25000)).text(),'survivor');assert.equal(sharedCalls,2);
+ let recoveryCalls=0;const recovery=new EsiBudget(async()=>{recoveryCalls++;return new Response('retry',{status:recoveryCalls===1?503:200});},Date.now,0,false,4,true);
+ const failed=await Promise.all([recovery.fetch(target),recovery.fetch(target)]);assert.deepEqual(failed.map(r=>r.status),[503,503]);assert.equal(recoveryCalls,1);assert.equal((await recovery.fetch(target)).status,200);assert.equal(recoveryCalls,2);
+ console.log('PASS shared resource identity, response ownership, cancellation and explicit recovery');

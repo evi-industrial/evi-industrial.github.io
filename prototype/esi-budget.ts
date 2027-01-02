@@ -1,4 +1,5 @@
 import {browserStorage,originLock} from './esi-cache.ts';
+import {EsiResourceCoordinator} from './esi-resource.ts';
 import type {PublicStorage} from './esi-cache.ts';
 // Shared queue: prioritize calculation dependencies without increasing the request budget.
 type QueuedRequest={priority:number;queuedAt:number;signal?:AbortSignal|null;run:(slot:number)=>Promise<Response>;resolve:(r:Response)=>void;reject:(e:unknown)=>void;cancel:()=>void};
@@ -11,9 +12,10 @@ export function esiPriority(input:RequestInfo|URL):number{
 }
 // One conservative request budget for all browser ESI clients, no tokens or payloads persisted here.
 export class EsiBudget{
+ private readonly resources?:EsiResourceCoordinator;
  private blockedUntil=0;private lastStart=-Infinity;private admission:Promise<unknown>=Promise.resolve();private readonly lanes:boolean[];private readonly queue:QueuedRequest[]=[];private counts={started:0,finished:0,failed:0,cancelled:0,peakQueued:0,queueMs:0,networkMs:0};
  private readonly fetcher:typeof fetch;private readonly clock:()=>number;private readonly spacing:number;private readonly storage:PublicStorage|undefined;private readonly shared:boolean;
- constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now,spacing=150,shared=false,concurrency=1){this.fetcher=fetcher;this.clock=clock;this.spacing=spacing;this.shared=shared;this.storage=shared?browserStorage():undefined;this.lanes=Array.from({length:Math.max(1,Math.min(4,Math.floor(concurrency)||1))},()=>false);}
+ constructor(fetcher:typeof fetch=globalThis.fetch.bind(globalThis),clock:()=>number=Date.now,spacing=150,shared=false,concurrency=1,coalesce=false){this.fetcher=fetcher;this.clock=clock;this.spacing=spacing;this.shared=shared;this.storage=shared?browserStorage():undefined;this.lanes=Array.from({length:Math.max(1,Math.min(4,Math.floor(concurrency)||1))},()=>false);if(coalesce)this.resources=new EsiResourceCoordinator((input,init,timeout)=>this.enqueue(input,init,timeout));}
  retryDelay(){try{const until=Number(this.storage?.getItem('eim.esi.pause.v1')??0);if(Number.isFinite(until)&&until<=this.clock()+86400000)this.blockedUntil=Math.max(this.blockedUntil,until);}catch{}return Math.max(0,this.blockedUntil-this.clock());}
  private observe(r:Response){
   const now=this.clock(),retry=r.headers.get('retry-after'),reset=r.headers.get('x-esi-error-limit-reset');
@@ -36,10 +38,10 @@ export class EsiBudget{
    this.lastStart=this.clock();try{this.storage?.setItem('eim.esi.last-start.v2',String(this.lastStart));}catch{}
   }));this.admission=task.catch(()=>{});await task;
  }
- fetch:typeof fetch=(input,init)=>this.enqueue(input,init);
+ fetch:typeof fetch=(input,init)=>this.resources?this.resources.request(input,init):this.enqueue(input,init);
  // Network timeout starts after admission, not while waiting in the shared queue.
- fetchTimed(input:RequestInfo|URL,init:RequestInit,timeoutMs:number){return this.enqueue(input,init,timeoutMs);}
- diagnostics(){return {...this.counts,queued:this.queue.length,active:this.lanes.filter(Boolean).length,pauseMs:this.retryDelay()};}
+ fetchTimed(input:RequestInfo|URL,init:RequestInit,timeoutMs:number){return this.resources?this.resources.request(input,init,timeoutMs):this.enqueue(input,init,timeoutMs);}
+ diagnostics(){return {...this.counts,queued:this.queue.length,active:this.lanes.filter(Boolean).length,pauseMs:this.retryDelay(),resources:this.resources?.diagnostics()??null};}
  private pump(){
   for(let slot=0;slot<this.lanes.length;slot++){
    if(this.lanes[slot]||!this.queue.length)continue;
@@ -65,5 +67,5 @@ export class EsiBudget{
   });
  }
 }
-export const sharedEsiBudget=new EsiBudget(globalThis.fetch.bind(globalThis),Date.now,150,true,4);
+export const sharedEsiBudget=new EsiBudget(globalThis.fetch.bind(globalThis),Date.now,150,true,4,true);
 export const guardedEsiFetch:typeof fetch=sharedEsiBudget.fetch;
